@@ -1,19 +1,89 @@
-import {scriptSchema} from '../../shared/scriptSchema';
-import {type ScriptDocument,type Project,makeFrame,makePage} from '../../shared/model';
-export type ValidationIssue={path:string;message:string};
-export function parseScript(text:string):{ok:true;document:ScriptDocument}|{ok:false;issues:ValidationIssue[]}{
- let raw:unknown;try{raw=JSON.parse(text);}catch{return {ok:false,issues:[{path:'$',message:'Неверный JSON: проверьте запятые и кавычки.'}]};}
- const result=scriptSchema.safeParse(raw);if(!result.success)return {ok:false,issues:result.error.issues.map(i=>({path:i.path.join('.'),message:i.message}))};
- const doc=result.data,issues:ValidationIssue[]=[];const ids=new Set<string>();
- const add=(id:string)=>{if(ids.has(id))issues.push({path:id,message:'Повторяющийся идентификатор'});ids.add(id);};
- [...doc.story.characters,...doc.story.locations].forEach(e=>add(e.id));
- const chars=new Set(doc.story.characters.map(c=>c.id)),locations=new Set(doc.story.locations.map(l=>l.id));
- for(const p of doc.pages){add(p.id);for(const f of p.frames){add(f.id);f.texts.forEach(t=>{add(t.id);if(t.speakerId&&!chars.has(t.speakerId))issues.push({path:t.id,message:'Неизвестный говорящий'});});for(const c of f.characterIds)if(!chars.has(c))issues.push({path:f.id,message:`Неизвестный персонаж: ${c}`});for(const l of f.locationIds)if(!locations.has(l))issues.push({path:f.id,message:`Неизвестная локация: ${l}`});}}
- return issues.length?{ok:false,issues}:{ok:true,document:doc};
+import { scriptSchema } from "../../shared/scriptSchema";
+import {
+  type ScriptDocument,
+  type Project,
+  makeFrame,
+  makePage,
+} from "../../shared/model";
+export type ValidationIssue = { path: string; message: string };
+export function parseScript(
+  text: string,
+):
+  | { ok: true; document: ScriptDocument }
+  | { ok: false; issues: ValidationIssue[] } {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return {
+      ok: false,
+      issues: [
+        { path: "$", message: "Неверный JSON: проверьте запятые и кавычки." },
+      ],
+    };
+  }
+  const result = scriptSchema.safeParse(raw);
+  if (!result.success)
+    return {
+      ok: false,
+      issues: result.error.issues.map((i) => ({
+        path: i.path.join("."),
+        message: i.message,
+      })),
+    };
+  const doc = result.data,
+    issues: ValidationIssue[] = [];
+  const ids = new Set<string>();
+  const add = (id: string) => {
+    if (ids.has(id))
+      issues.push({ path: id, message: "Повторяющийся идентификатор" });
+    ids.add(id);
+  };
+  [...doc.story.characters, ...doc.story.locations].forEach((e) => add(e.id));
+  const chars = new Set(doc.story.characters.map((c) => c.id)),
+    locations = new Set(doc.story.locations.map((l) => l.id));
+  for (const p of doc.pages) {
+    add(p.id);
+    for (const f of p.frames) {
+      add(f.id);
+      f.texts.forEach((t) => {
+        add(t.id);
+        if (t.speakerId && !chars.has(t.speakerId))
+          issues.push({ path: t.id, message: "Неизвестный говорящий" });
+      });
+      for (const c of f.characterIds)
+        if (!chars.has(c))
+          issues.push({ path: f.id, message: `Неизвестный персонаж: ${c}` });
+      for (const l of f.locationIds)
+        if (!locations.has(l))
+          issues.push({ path: f.id, message: `Неизвестная локация: ${l}` });
+    }
+  }
+  return issues.length ? { ok: false, issues } : { ok: true, document: doc };
 }
-export function createFromScript(draft:Project,script:ScriptDocument):Project{
- if(draft.styleLocked)throw Error('Для обновления используйте просмотр изменений');
- if(script.comicId!==draft.id)throw Error('Сценарий принадлежит другому комиксу');
- if(JSON.stringify(script.style)!==JSON.stringify(draft.style))throw Error('Стиль сценария отличается от выбранного');
- const p=structuredClone(draft);p.story=structuredClone(script.story);p.pages=script.pages.map(s=>makePage(s.id,s.frames.map(f=>f.id),s.templateId));p.frames=Object.fromEntries(script.pages.flatMap(s=>s.frames.map(f=>[f.id,makeFrame(f)])));p.styleLocked=true;p.exchange.lastAccepted=structuredClone(script);return p;
+export function createFromScript(
+  draft: Project,
+  script: ScriptDocument,
+): Project {
+  if (draft.styleLocked)
+    throw Error("Для обновления используйте просмотр изменений");
+  if (script.comicId !== draft.id)
+    throw Error("Сценарий принадлежит другому комиксу");
+  if (JSON.stringify(script.style) !== JSON.stringify(draft.style))
+    throw Error("Стиль сценария отличается от выбранного");
+  const p = structuredClone(draft);
+  p.story = structuredClone(script.story);
+  p.pages = script.pages.map((s) =>
+    makePage(
+      s.id,
+      s.frames.map((f) => f.id),
+      s.templateId,
+    ),
+  );
+  p.frames = Object.fromEntries(
+    script.pages.flatMap((s) => s.frames.map((f) => [f.id, makeFrame(f)])),
+  );
+  p.styleLocked = true;
+  p.exchange.lastAccepted = structuredClone(script);
+  return p;
 }

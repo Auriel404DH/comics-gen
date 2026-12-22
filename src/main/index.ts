@@ -1,21 +1,71 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
-import path from 'node:path';
-import squirrelStartup from 'electron-squirrel-startup';
-import {registerProjectIpc} from './projects/projectIpc';
-declare const MAIN_WINDOW_VITE_DEV_SERVER_URL:string|undefined;
-declare const MAIN_WINDOW_VITE_NAME:string;
-if(squirrelStartup) app.quit();
-function createWindow(){
-  const win=new BrowserWindow({width:1500,height:960,minWidth:1100,minHeight:720,backgroundColor:'#101116',show:false,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
-  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-  win.webContents.on('will-navigate',e=>e.preventDefault());
-  win.once('ready-to-show',()=>win.show());
-  if(MAIN_WINDOW_VITE_DEV_SERVER_URL) void win.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
-  else void win.loadFile(path.join(__dirname,`../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`));
+import { app, BrowserWindow, ipcMain } from "electron";
+import path from "node:path";
+import squirrelStartup from "electron-squirrel-startup";
+import { registerExportIpc } from "./export/exportIpc";
+import { registerArchiveIpc } from "./projects/archiveIpc";
+import { registerAssetIpc } from "./assets/assetIpc";
+import { registerStyleIpc } from "./styles/styleRepository";
+import { registerProjectIpc } from "./projects/projectIpc";
+declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
+declare const MAIN_WINDOW_VITE_NAME: string;
+if (squirrelStartup) app.quit();
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1500,
+    height: 960,
+    minWidth: 1100,
+    minHeight: 720,
+    backgroundColor: "#101116",
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (e) => e.preventDefault());
+  win.once("ready-to-show", () => win.show());
+  if (MAIN_WINDOW_VITE_DEV_SERVER_URL)
+    void win.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
+  else
+    void win.loadFile(
+      path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
+    );
   win.setMenuBarVisibility(false);
-  let canClose=false;win.on('close',e=>{if(!canClose){e.preventDefault();win.webContents.send('app:before-close');}});
-  ipcMain.on('app:close-ready',()=>{canClose=true;win.close();});
-  ipcMain.on('app:close-failed',async()=>{const {dialog}=await import('electron');const r=await dialog.showMessageBox(win,{type:'warning',message:'Не удалось сохранить проект',buttons:['Вернуться','Закрыть без сохранения'],defaultId:0});if(r.response===1){canClose=true;win.close();}});
+  let canClose = false;
+  win.on("close", (e) => {
+    if (!canClose) {
+      e.preventDefault();
+      win.webContents.send("app:before-close");
+    }
+  });
+  ipcMain.on("app:close-ready", () => {
+    canClose = true;
+    win.close();
+  });
+  ipcMain.on("app:close-failed", async () => {
+    const { dialog } = await import("electron");
+    const r = await dialog.showMessageBox(win, {
+      type: "warning",
+      message: "Не удалось сохранить проект",
+      buttons: ["Вернуться", "Закрыть без сохранения"],
+      defaultId: 0,
+    });
+    if (r.response === 1) {
+      canClose = true;
+      win.close();
+    }
+  });
 }
-app.whenReady().then(()=>{ipcMain.handle('app:info',()=>({version:app.getVersion()}));registerProjectIpc();createWindow();});
-app.on('window-all-closed',()=>app.quit());
+app.whenReady().then(() => {
+  ipcMain.handle("app:info", () => ({ version: app.getVersion() }));
+  registerProjectIpc();
+  registerStyleIpc();
+  registerAssetIpc();
+  registerArchiveIpc();
+  registerExportIpc();
+  createWindow();
+});
+app.on("window-all-closed", () => app.quit());

@@ -1,10 +1,140 @@
-import {z} from 'zod';import {styleSchema,storySchema,scriptFrameSchema,textStyleSchema,scriptSchema} from './scriptSchema';
-const id=z.string().regex(/^[A-Za-z0-9_-]+$/);const number=z.number().finite();
-const rect=z.object({x:number,y:number,width:number.positive(),height:number.positive()});
-const lettering=z.object({id,sourceTextId:id.optional(),kind:z.enum(['dialogue','caption','sfx']),text:z.string(),rect,tail:z.object({x:number,y:number}).optional(),style:textStyleSchema});
-export const variantSchema=z.object({id,assetId:id,crop:z.object({scale:number.min(1).max(20),offsetX:number,offsetY:number}),lettering:z.array(lettering)});
-export const frameSchema=scriptFrameSchema.extend({variants:z.array(variantSchema),activeVariantId:id.optional(),prompt:z.object({text:z.string(),sourceRevision:number,manuallyEdited:z.boolean()}),referenceIds:z.array(id)});
-export const pageSchema=z.object({id,templateId:z.string(),frameIds:z.array(id).max(8),background:z.string(),margin:number.min(0).max(200),gutter:number.min(0).max(100)});
-const safePath=z.string().refine(s=>!!s&&!s.includes('\\')&&!s.includes(':')&&!s.startsWith('/')&&s.split('/').every(c=>c!=='.'&&c!=='..'&&c!==''),'Небезопасный путь ресурса');
-const asset=z.object({id,path:safePath,mime:z.string(),width:number.positive(),height:number.positive(),previewPath:safePath.optional(),thumbnailPath:safePath.optional()});
-export const projectSchema=z.object({schemaVersion:z.literal(1),id,revision:number.int().nonnegative(),story:storySchema,style:styleSchema,styleLocked:z.boolean(),pages:z.array(pageSchema),frames:z.record(z.string(),frameSchema),assets:z.record(z.string(),asset),trash:z.array(z.object({id,kind:z.enum(['page','frame','variant']),deletedAt:z.string(),parentId:id.optional(),index:number.int().nonnegative(),page:pageSchema.optional(),frames:z.array(frameSchema).optional(),frame:frameSchema.optional(),variant:variantSchema.optional()})),exchange:z.object({revision:number.int().nonnegative(),lastAccepted:scriptSchema.nullable(),lastExported:scriptSchema.nullable()})});
+import { z } from "zod";
+import {
+  styleSchema,
+  storySchema,
+  scriptFrameSchema,
+  textStyleSchema,
+  scriptSchema,
+} from "./scriptSchema";
+const id = z.string().regex(/^[A-Za-z0-9_-]+$/);
+const number = z.number().finite();
+const rect = z.object({
+  x: number,
+  y: number,
+  width: number.positive(),
+  height: number.positive(),
+});
+const lettering = z.object({
+  id,
+  sourceTextId: id.optional(),
+  kind: z.enum(["dialogue", "caption", "sfx"]),
+  text: z.string(),
+  rect,
+  tail: z.object({ x: number, y: number }).optional(),
+  style: textStyleSchema,
+});
+export const variantSchema = z.object({
+  id,
+  assetId: id,
+  crop: z.object({
+    scale: number.min(1).max(20),
+    offsetX: number,
+    offsetY: number,
+  }),
+  lettering: z.array(lettering),
+});
+export const frameSchema = scriptFrameSchema.extend({
+  variants: z.array(variantSchema),
+  activeVariantId: id.optional(),
+  prompt: z.object({
+    text: z.string(),
+    sourceRevision: number,
+    manuallyEdited: z.boolean(),
+  }),
+  referenceIds: z.array(id),
+});
+export const pageSchema = z.object({
+  id,
+  templateId: z.string(),
+  frameIds: z.array(id).max(8),
+  background: z.string(),
+  margin: number.min(0).max(200),
+  gutter: number.min(0).max(100),
+});
+const safePath = z
+  .string()
+  .refine(
+    (s) =>
+      !!s &&
+      !s.includes("\\") &&
+      !s.includes(":") &&
+      !s.startsWith("/") &&
+      s.split("/").every((c) => c !== "." && c !== ".." && c !== ""),
+    "Небезопасный путь ресурса",
+  );
+const asset = z.object({
+  id,
+  path: safePath,
+  mime: z.string(),
+  width: number.positive(),
+  height: number.positive(),
+  previewPath: safePath.optional(),
+  thumbnailPath: safePath.optional(),
+});
+export const projectSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    id,
+    revision: number.int().nonnegative(),
+    story: storySchema,
+    style: styleSchema,
+    styleLocked: z.boolean(),
+    pages: z.array(pageSchema),
+    frames: z.record(z.string(), frameSchema),
+    assets: z.record(z.string(), asset),
+    trash: z.array(
+      z.object({
+        id,
+        kind: z.enum(["page", "frame", "variant"]),
+        deletedAt: z.string(),
+        parentId: id.optional(),
+        index: number.int().nonnegative(),
+        page: pageSchema.optional(),
+        frames: z.array(frameSchema).optional(),
+        frame: frameSchema.optional(),
+        variant: variantSchema.optional(),
+      }),
+    ),
+    exchange: z.object({
+      revision: number.int().nonnegative(),
+      lastAccepted: scriptSchema.nullable(),
+      lastExported: scriptSchema.nullable(),
+    }),
+  })
+  .superRefine((p, ctx) => {
+    const report = (message: string) =>
+      ctx.addIssue({ code: "custom", message });
+    const refs = [
+      ...p.story.assetIds,
+      ...p.style.exampleAssetIds,
+      ...p.story.characters.flatMap((c) => c.assetIds),
+      ...p.story.locations.flatMap((l) => l.assetIds),
+    ];
+    const used = new Set<string>();
+    for (const page of p.pages)
+      for (const id of page.frameIds) {
+        if (!p.frames[id]) report(`Кадр ${id} не найден`);
+        if (used.has(id)) report(`Кадр ${id} указан дважды`);
+        used.add(id);
+      }
+    const checkFrame = (f: (typeof p.frames)[string]) => {
+      if (
+        f.activeVariantId &&
+        !f.variants.some((v) => v.id === f.activeVariantId)
+      )
+        report("Активный вариант не найден");
+      for (const v of f.variants) refs.push(v.assetId);
+      refs.push(...f.referenceIds);
+    };
+    for (const [id, f] of Object.entries(p.frames)) {
+      if (id !== f.id) report("Идентификатор кадра не совпадает с ключом");
+      checkFrame(f);
+    }
+    for (const t of p.trash) {
+      if (t.frame) checkFrame(t.frame);
+      for (const f of t.frames ?? []) checkFrame(f);
+      if (t.variant) refs.push(t.variant.assetId);
+    }
+    for (const id of refs)
+      if (!p.assets[id]) report(`Изображение ${id} не найдено`);
+  });

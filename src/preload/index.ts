@@ -1,4 +1,31 @@
-import { contextBridge, ipcRenderer } from 'electron';
-import type { DesktopBridge } from '../shared/bridge';
-const bridge:DesktopBridge={getAppInfo:()=>ipcRenderer.invoke('app:info'),createProject:()=>ipcRenderer.invoke('project:create'),openProject:()=>ipcRenderer.invoke('project:open'),saveProject:p=>ipcRenderer.invoke('project:save',p),readScriptFile:()=>ipcRenderer.invoke('script:read'),copyText:text=>ipcRenderer.invoke('clipboard:write',text),saveText:(name,text)=>ipcRenderer.invoke('text:save',name,text),onBeforeClose:callback=>{ipcRenderer.on('app:before-close',()=>{callback().then(()=>ipcRenderer.send('app:close-ready')).catch(()=>ipcRenderer.send('app:close-failed'));});}};
-contextBridge.exposeInMainWorld('comics',bridge);
+import { contextBridge, ipcRenderer } from "electron";
+import type { DesktopBridge } from "../shared/bridge";
+const bridge: DesktopBridge = {
+  chooseExportDirectory: () => ipcRenderer.invoke("export:choose"),
+  writeExportFile: (token, relative, bytes, overwrite) =>
+    ipcRenderer.invoke("export:write", token, relative, bytes, overwrite),
+  saveArchive: () => ipcRenderer.invoke("archive:save"),
+  openArchive: () => ipcRenderer.invoke("archive:open"),
+  importImage: (file) => ipcRenderer.invoke("asset:import", file),
+  readAsset: (a, o) => ipcRenderer.invoke("asset:read", a, o),
+  saveOriginal: (id) => ipcRenderer.invoke("asset:original", id),
+  saveBundle: (text, ids) => ipcRenderer.invoke("prompt:bundle", text, ids),
+  listStyles: () => ipcRenderer.invoke("styles:list"),
+  saveStyle: (style) => ipcRenderer.invoke("styles:save", style),
+  selectLibraryStyle: (id) => ipcRenderer.invoke("styles:select", id),
+  getAppInfo: () => ipcRenderer.invoke("app:info"),
+  createProject: () => ipcRenderer.invoke("project:create"),
+  openProject: () => ipcRenderer.invoke("project:open"),
+  saveProject: (p) => ipcRenderer.invoke("project:save", p),
+  readScriptFile: () => ipcRenderer.invoke("script:read"),
+  copyText: (text) => ipcRenderer.invoke("clipboard:write", text),
+  saveText: (name, text) => ipcRenderer.invoke("text:save", name, text),
+  onBeforeClose: (callback) => {
+    ipcRenderer.on("app:before-close", () => {
+      callback()
+        .then(() => ipcRenderer.send("app:close-ready"))
+        .catch(() => ipcRenderer.send("app:close-failed"));
+    });
+  },
+};
+contextBridge.exposeInMainWorld("comics", bridge);

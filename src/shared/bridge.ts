@@ -1,12 +1,35 @@
-import type {Project} from './model';
+import type { Project, Style, Asset } from "./model";
 export interface DesktopBridge {
- getAppInfo():Promise<{version:string}>;
- createProject():Promise<Project|null>;
- openProject():Promise<Project|null>;
- saveProject(project:Project):Promise<void>;
- readScriptFile():Promise<string|null>;
- copyText(text:string):Promise<void>;
- saveText(name:string,text:string):Promise<void>;
- onBeforeClose(callback:()=>Promise<void>):void;
+  getAppInfo(): Promise<{ version: string }>;
+  createProject(): Promise<Project | null>;
+  openProject(): Promise<Project | null>;
+  saveProject(project: Project): Promise<void>;
+  readScriptFile(): Promise<string | null>;
+  copyText(text: string): Promise<void>;
+  saveText(name: string, text: string): Promise<void>;
+  onBeforeClose(callback: () => Promise<void>): void;
+  listStyles(): Promise<Style[]>;
+  saveStyle(style: Style): Promise<void>;
+  selectLibraryStyle(id: string): Promise<Project>;
+  importImage(file?: {
+    name: string;
+    bytes: Uint8Array;
+  }): Promise<Asset | null>;
+  readAsset(asset: Asset, original?: boolean): Promise<string>;
+  saveOriginal(assetId: string): Promise<void>;
+  saveBundle(text: string, assetIds: string[]): Promise<void>;
+  saveArchive(): Promise<void>;
+  openArchive(): Promise<Project | null>;
+  chooseExportDirectory(): Promise<string | null>;
+  writeExportFile(
+    token: string,
+    relative: string,
+    bytes: Uint8Array,
+    overwrite: boolean,
+  ): Promise<"saved" | "skipped">;
 }
-declare global { interface Window { comics:DesktopBridge } }
+declare global {
+  interface Window {
+    comics: DesktopBridge;
+  }
+}

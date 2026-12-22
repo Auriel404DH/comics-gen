@@ -82,11 +82,18 @@ export function createFromScript(
   validateScriptResources(draft, script);
   if (draft.styleLocked)
     throw Error("Для обновления используйте просмотр изменений");
-  if (script.comicId !== draft.id)
+  const standalone =
+    script.comicId !== draft.id &&
+    script.baseExchangeRevision === null &&
+    draft.exchange.revision === 0 &&
+    !draft.exchange.lastAccepted &&
+    !draft.exchange.lastExported;
+  if (script.comicId !== draft.id && !standalone)
     throw Error("Сценарий принадлежит другому комиксу");
-  if (JSON.stringify(script.style) !== JSON.stringify(draft.style))
+  if (!standalone && JSON.stringify(script.style) !== JSON.stringify(draft.style))
     throw Error("Стиль сценария отличается от выбранного");
   const p = structuredClone(draft);
+  if (standalone) p.style = structuredClone(script.style);
   p.story = structuredClone(script.story);
   p.pages = script.pages.map((s) =>
     makePage(
@@ -100,5 +107,6 @@ export function createFromScript(
   );
   p.styleLocked = true;
   p.exchange.lastAccepted = structuredClone(script);
+  p.exchange.lastAccepted.comicId = p.id;
   return projectSchema.parse(p);
 }

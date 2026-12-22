@@ -76,6 +76,12 @@ export function ImportScriptDialog({
             <p className="warning">
               Стиль будет зафиксирован для этой истории.
             </p>
+            {initial.document.comicId !== p.id && (
+              <p>
+                Новый сценарий будет привязан к текущему пустому проекту.
+                Будет использован стиль «{initial.document.style.name}» из файла.
+              </p>
+            )}
             <button
               className="primary"
               onClick={() => {

@@ -28,6 +28,24 @@ function valid() {
   };
 }
 describe("script import boundary", () => {
+  it("imports a standalone script into an empty project and binds future exchanges", () => {
+    const doc = { ...valid(), schemaVersion: 1 as const };
+    doc.style.name = "Winter Light";
+    const p = createProject();
+    const next = createFromScript(p, doc);
+    expect(next.id).toBe(p.id);
+    expect(next.style.name).toBe("Winter Light");
+    expect(next.exchange.lastAccepted?.comicId).toBe(p.id);
+    expect(next.frames.f1.action).toBe("A cat opens a door.");
+    expect(p.style.name).not.toBe("Winter Light");
+    expect(() => createFromScript(next, doc)).toThrow();
+  });
+  it("does not bind an update from another comic to an empty project", () => {
+    const doc = { ...valid(), schemaVersion: 1 as const, baseExchangeRevision: 1 };
+    expect(() => createFromScript(createProject(), doc)).toThrow(
+      "Сценарий принадлежит другому комиксу",
+    );
+  });
   it("accepts a complete story and freezes the existing style", () => {
     const doc = valid();
     const p = createProject();

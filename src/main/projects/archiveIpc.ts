@@ -1,0 +1,30 @@
+import { dialog, ipcMain } from "electron";
+import path from "node:path";
+import { readProjectArchive, writeProjectArchive } from "./projectArchive";
+import { requireRoot, setActiveRoot } from "./projectIpc";
+export function registerArchiveIpc() {
+  ipcMain.handle("archive:save", async () => {
+    const r = await dialog.showSaveDialog({
+      defaultPath: "comic.comicproj",
+      filters: [{ name: "Проект комикса", extensions: ["comicproj"] }],
+    });
+    if (!r.canceled && r.filePath)
+      await writeProjectArchive(requireRoot(), r.filePath);
+  });
+  ipcMain.handle("archive:open", async () => {
+    const file = await dialog.showOpenDialog({
+      filters: [{ name: "Проект комикса", extensions: ["comicproj"] }],
+      properties: ["openFile"],
+    });
+    if (file.canceled) return null;
+    const dir = await dialog.showOpenDialog({
+      title: "Родительская папка для рабочей копии",
+      properties: ["openDirectory", "createDirectory"],
+    });
+    if (dir.canceled) return null;
+    const root = path.join(dir.filePaths[0], `comic-${Date.now()}`);
+    const p = await readProjectArchive(file.filePaths[0], root);
+    setActiveRoot(root);
+    return p;
+  });
+}

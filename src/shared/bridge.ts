@@ -10,6 +10,8 @@ export interface DesktopBridge {
   onBeforeClose(callback: () => Promise<void>): void;
   listStyles(): Promise<Style[]>;
   saveStyle(style: Style): Promise<void>;
+  addStyleExample(style: Style): Promise<Style>;
+  readStyleExample(styleId: string, assetId: string): Promise<string>;
   selectLibraryStyle(id: string): Promise<Project>;
   importImage(file?: {
     name: string;

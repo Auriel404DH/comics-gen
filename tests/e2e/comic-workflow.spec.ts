@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 test("create story, import script, add picture, edit lettering and export clean PNG", async () => {
+  test.setTimeout(60000);
   const root = await mkdtemp(path.join(os.tmpdir(), "Комикс тест-")),
     output = await mkdtemp(path.join(os.tmpdir(), "comic-export-"));
   const app = await electron.launch({
@@ -109,6 +110,75 @@ test("create story, import script, add picture, edit lettering and export clean 
       .getByRole("complementary", { name: "Настройки" })
       .locator("textarea")
       .fill("Stay with me.");
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const c = document.createElement("canvas");
+          c.width = 400;
+          c.height = 600;
+          const ctx = c.getContext("2d")!;
+          ctx.fillStyle = "#885c67";
+          ctx.fillRect(0, 0, 400, 600);
+          c.toBlob((blob) => {
+            const dt = new DataTransfer();
+            dt.items.add(
+              new File([blob!], "alternative.png", { type: "image/png" }),
+            );
+            document
+              .querySelector("main")!
+              .dispatchEvent(
+                new DragEvent("drop", { bubbles: true, dataTransfer: dt }),
+              );
+            resolve();
+          });
+        }),
+    );
+    await expect(
+      page.getByRole("button", { name: "Вариант 2", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Реплика 1:", exact: false })
+      .click();
+    await expect(
+      page
+        .getByRole("complementary", { name: "Настройки" })
+        .locator("textarea"),
+    ).toHaveValue("Hello, little one.");
+    await page.getByRole("button", { name: "Вариант 1", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Реплика 1:", exact: false })
+      .click();
+    await expect(
+      page
+        .getByRole("complementary", { name: "Настройки" })
+        .locator("textarea"),
+    ).toHaveValue("Stay with me.");
+    await expect(page.locator(".status")).toContainText("Всё сохранено");
+    const updated = {
+      ...script,
+      baseExchangeRevision: 0,
+      pages: structuredClone(script.pages),
+    };
+    updated.pages[0].frames[0].texts[0].text = "A new line from ChatGPT.";
+    await page
+      .getByRole("button", { name: "Импорт сценария", exact: true })
+      .click();
+    await page
+      .getByRole("textbox", { name: "JSON сценария" })
+      .fill(JSON.stringify(updated));
+    await page
+      .getByRole("button", { name: "Проверить и посмотреть изменения" })
+      .click();
+    await expect(page.getByText("В редакторе", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Применить изменения" }).click();
+    await page
+      .getByRole("button", { name: "Реплика 1:", exact: false })
+      .click();
+    await expect(
+      page
+        .getByRole("complementary", { name: "Настройки" })
+        .locator("textarea"),
+    ).toHaveValue("Stay with me.");
     await page
       .getByRole("button", { name: "Экспорт PNG", exact: true })
       .click();
@@ -127,13 +197,58 @@ test("create story, import script, add picture, edit lettering and export clean 
       path.join(output, "pages/without-text/page-01.png"),
     );
     expect(clean.equals(png)).toBe(false);
-    const sameCrop=await app.evaluate(async({nativeImage},args)=>{
-      const fs=await import('node:fs/promises');
-      const image=nativeImage.createFromBuffer(await fs.readFile(args.page));
-      const panel=nativeImage.createFromBuffer(await fs.readFile(args.panel));
-      return image.crop({x:32,y:32,width:1016,height:1856}).toBitmap().equals(panel.toBitmap());
-    },{page:path.join(output,'pages/without-text/page-01.png'),panel:path.join(output,'frames/without-text/page-01-frame-01.png')});
-    expect(sameCrop).toBe(true);
+    const sameCrop = await app.evaluate(
+      async ({ nativeImage }, args) => {
+        const image = nativeImage.createFromBuffer(Buffer.from(args.page));
+        const panel = nativeImage.createFromBuffer(Buffer.from(args.panel));
+        const crop = image.crop({ x: 32, y: 32, width: 1016, height: 1856 }),
+          a = crop.toBitmap(),
+          b = panel.toBitmap();
+        let count = 0,
+          first = -1;
+        for (let i = 0; i < Math.min(a.length, b.length); i++)
+          if (a[i] !== b[i]) {
+            count++;
+            if (first < 0) first = i;
+          }
+        return {
+          same: a.equals(b),
+          crop: crop.getSize(),
+          panel: panel.getSize(),
+          count,
+          first,
+          a: [...a.subarray(Math.max(0, first - 4), first + 12)],
+          b: [...b.subarray(Math.max(0, first - 4), first + 12)],
+        };
+      },
+      {
+        page: [...clean],
+        panel: [
+          ...(await readFile(
+            path.join(output, "frames/without-text/page-01-frame-01.png"),
+          )),
+        ],
+      },
+    );
+    console.log(sameCrop);
+    expect(sameCrop).toMatchObject({ same: true });
+    await page.getByRole("button", { name: "Закрыть", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Экспорт PNG", exact: true })
+      .click();
+    await page.locator(".modal select").last().selectOption("3840");
+    await page.getByRole("checkbox").check();
+    await page
+      .getByRole("button", { name: "Экспортировать", exact: true })
+      .click();
+    await expect(page.getByRole("status")).toContainText("Сохранено: 4", {
+      timeout: 20000,
+    });
+    const large = await readFile(
+      path.join(output, "pages/with-text/page-01.png"),
+    );
+    expect(large.readUInt32BE(16)).toBe(2160);
+    expect(large.readUInt32BE(20)).toBe(3840);
     await page.getByRole("button", { name: "Закрыть", exact: true }).click();
     await page.screenshot({
       path: "test-results/comic-editor.png",

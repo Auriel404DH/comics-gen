@@ -2,9 +2,13 @@ import type { ForgeConfig } from "@electron-forge/shared-types";
 import { VitePlugin } from "@electron-forge/plugin-vite";
 import { MakerSquirrel } from "@electron-forge/maker-squirrel";
 import { MakerZIP } from "@electron-forge/maker-zip";
+import checksums from "electron/checksums.json";
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    download: { checksums },
+    icon: "resources/app.ico",
+    extraResource: ["resources", "docs/formats"],
     ignore: [
       /^\/(\.npm-cache|\.superpowers|\.git|docs|tests|test-results|playwright-report)(\/|$)/,
     ],

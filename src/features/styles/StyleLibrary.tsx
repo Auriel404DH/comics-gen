@@ -3,12 +3,53 @@ import { StyleTextDefaults } from "./StyleTextDefaults";
 import { useEffect, useState } from "react";
 import type { Style } from "../../shared/model";
 import { defaultStyle } from "../../shared/model";
+import { buildStyleTestPrompt } from "../prompts/buildPrompt";
 import {
   changeProject,
   flushProject,
   setProject,
   showError,
 } from "../projects/projectStore";
+function StylePreview({ style: s, id }: { style: Style; id?: string }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    let active = true,
+      objectUrl: string | undefined;
+    if (id)
+      window.comics
+        .readStyleExample(s.id, id)
+        .then((url) => {
+          if (active) setUrl(url);
+        })
+        .catch(() => {});
+    else if (s.id.startsWith("preset-"))
+      presetExample(s.name).then((file) => {
+        objectUrl = URL.createObjectURL(
+          new Blob([file.bytes as BlobPart], { type: "image/png" }),
+        );
+        if (active) setUrl(objectUrl);
+      });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [s.id, id, s.name]);
+  return url ? (
+    <img
+      src={url}
+      alt={id ? "Пример стиля" : "Схематический пример пресета"}
+      style={{
+        width: "100%",
+        height: 140,
+        objectFit: "cover",
+        borderRadius: 6,
+        marginBottom: 12,
+      }}
+    />
+  ) : (
+    <div className="info-card">Нет примера</div>
+  );
+}
 export function StyleLibrary({
   locked,
   onSelect,
@@ -67,6 +108,48 @@ export function StyleLibrary({
             }
           />
           <StyleTextDefaults style={editing} onChange={setEditing} />
+          <div className="style-grid">
+            {editing.exampleAssetIds.map((id) => (
+              <div key={id}>
+                <StylePreview style={editing} id={id} />
+                <button
+                  onClick={() =>
+                    setEditing({
+                      ...editing,
+                      exampleAssetIds: editing.exampleAssetIds.filter(
+                        (a) => a !== id,
+                      ),
+                    })
+                  }
+                >
+                  Убрать пример
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="row" style={{ margin: "16px 0" }}>
+            <button
+              onClick={() =>
+                window.comics
+                  .copyText(buildStyleTestPrompt(editing))
+                  .catch(showError)
+              }
+            >
+              Копировать тестовый запрос
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  setEditing(await window.comics.addStyleExample(editing));
+                  await refresh();
+                } catch (e) {
+                  showError(e);
+                }
+              }}
+            >
+              Загрузить пример из ChatGPT
+            </button>
+          </div>
           <div className="row">
             <button
               onClick={async () => {
@@ -88,9 +171,10 @@ export function StyleLibrary({
       <div className="style-grid" style={{ marginTop: 20 }}>
         {styles.map((s, i) => (
           <div className="card" key={s.id}>
+            <StylePreview style={s} id={s.exampleAssetIds[0]} />
             <div
               style={{
-                height: 110,
+                height: 0,
                 borderRadius: 6,
                 background: [
                   "linear-gradient(130deg,#d9bc79,#272e38)",
@@ -101,7 +185,7 @@ export function StyleLibrary({
                 display: "grid",
                 placeItems: "center",
                 color: "#ffffff99",
-                fontSize: 35,
+                fontSize: 0,
               }}
             >
               ◈

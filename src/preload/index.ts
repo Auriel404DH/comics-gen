@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { DesktopBridge } from "../shared/bridge";
 const bridge: DesktopBridge = {
+  addStyleExample: (style) => ipcRenderer.invoke("styles:example", style),
+  readStyleExample: (styleId, assetId) =>
+    ipcRenderer.invoke("styles:read-example", styleId, assetId),
   chooseExportDirectory: () => ipcRenderer.invoke("export:choose"),
   writeExportFile: (token, relative, bytes, overwrite) =>
     ipcRenderer.invoke("export:write", token, relative, bytes, overwrite),

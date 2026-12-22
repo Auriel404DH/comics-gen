@@ -1,0 +1,50 @@
+import { it, expect } from "vitest";
+import { createProject, makeFrame, makePage } from "../../shared/model";
+import { exportScript } from "./exportScript";
+import { previewImport, applyImport } from "./mergeScript";
+it("preserves local variant text by default and rejects a different comic", () => {
+  const p = createProject();
+  p.styleLocked = true;
+  p.pages = [makePage("p", ["f"])];
+  p.frames.f = makeFrame({
+    id: "f",
+    action: "Old",
+    composition: "",
+    characterIds: [],
+    locationIds: [],
+    texts: [{ id: "t", kind: "dialogue", text: "Original" }],
+  });
+  p.frames.f.variants = [
+    {
+      id: "v",
+      assetId: "a",
+      crop: { scale: 1, offsetX: 0, offsetY: 0 },
+      lettering: [
+        {
+          id: "l",
+          sourceTextId: "t",
+          kind: "dialogue",
+          text: "My text",
+          rect: { x: 0.1, y: 0.1, width: 0.5, height: 0.1 },
+          style: p.style.letteringDefaults.dialogue,
+        },
+      ],
+    },
+  ];
+  p.frames.f.activeVariantId = "v";
+  const base = exportScript(p);
+  p.exchange.lastExported = structuredClone(base);
+  const incoming = structuredClone(base);
+  incoming.pages[0].frames[0].texts[0].text = "Incoming";
+  const preview = previewImport(p, incoming);
+  expect(preview.conflicts.length).toBeGreaterThan(0);
+  const next = applyImport(p, preview, {});
+  expect(next.frames.f.variants[0].lettering[0].text).toBe("My text");
+  expect(next.frames.f.variants[0].assetId).toBe("a");
+  expect(() => previewImport(p, { ...incoming, comicId: "other" })).toThrow();
+  expect(exportScript(next).variantTextOverrides[0].text).toBe("My text");
+});
+it('keeps variants when a frame moves off a page removed by an incoming script',()=>{
+ const p=createProject();p.styleLocked=true;p.pages=[makePage('old',['f'])];p.frames.f=makeFrame({id:'f',action:'A',composition:'',characterIds:[],locationIds:[],texts:[]});p.frames.f.variants=[{id:'v',assetId:'image',crop:{scale:2,offsetX:4,offsetY:5},lettering:[]}];p.frames.f.activeVariantId='v';const base=exportScript(p);p.exchange.lastExported=structuredClone(base);const incoming=structuredClone(base);incoming.pages[0].id='new';const next=applyImport(p,previewImport(p,incoming),{});expect(next.pages[0].id).toBe('new');expect(next.frames.f.activeVariantId).toBe('v');expect(next.frames.f.variants[0].crop.scale).toBe(2);
+});
+it('rejects applying an import preview after local changes',()=>{const p=createProject();const incoming=exportScript(p);const preview=previewImport(p,incoming);p.revision++;expect(()=>applyImport(p,preview,{})).toThrow('изменился');});

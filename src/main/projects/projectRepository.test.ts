@@ -1,0 +1,6 @@
+import {it,expect,afterEach} from 'vitest';
+import {mkdtemp,rm,writeFile,readFile} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';
+import {ProjectRepository} from './projectRepository';import {createProject} from '../../shared/model';
+const dirs:string[]=[];afterEach(async()=>{for(const d of dirs.splice(0))await rm(d,{recursive:true,force:true});});
+it('round trips Cyrillic paths and ignores a late stale save',async()=>{const root=await mkdtemp(path.join(os.tmpdir(),'Комиксы с пробелами-'));dirs.push(root);const repo=new ProjectRepository();const p=createProject();await repo.create(root,p);p.revision=4;p.story.title='Latest';await repo.save(root,p);p.revision=3;p.story.title='Old';await repo.save(root,p);expect((await repo.load(root)).story.title).toBe('Latest');});
+it('recovers the last valid manifest and reports corruption instead of making an empty project',async()=>{const root=await mkdtemp(path.join(os.tmpdir(),'comic-'));dirs.push(root);const repo=new ProjectRepository();const p=createProject();await repo.create(root,p);p.revision=1;await repo.save(root,p);await writeFile(path.join(root,'manifest.json'),'{');expect((await repo.load(root)).id).toBe(p.id);expect(JSON.parse(await readFile(path.join(root,'manifest.previous.json'),'utf8')).id).toBe(p.id);});

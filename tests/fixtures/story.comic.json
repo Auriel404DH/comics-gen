@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "comicId": "cb897e5b-10b8-4b4e-8ab0-5eaa72e818ac",
+  "baseExchangeRevision": null,
+  "style": {
+    "id": "f1c91503-898e-4ec0-8506-8709ba8c317a",
+    "name": "Ink Comic",
+    "description": "Expressive ink comic illustration, clean bold outlines, limited warm palette, cinematic light.",
+    "exampleAssetIds": [],
+    "letteringDefaults": {
+      "dialogue": {
+        "fontId": "comic-sans",
+        "fontSize": 30,
+        "color": "#161616",
+        "align": "center",
+        "outlineColor": "#111111",
+        "outlineWidth": 0,
+        "background": "#ffffff",
+        "borderColor": "#171717",
+        "borderWidth": 2
+      },
+      "caption": {
+        "fontId": "comic-sans",
+        "fontSize": 30,
+        "color": "#161616",
+        "align": "center",
+        "outlineColor": "#111111",
+        "outlineWidth": 0,
+        "background": "#ffffff",
+        "borderColor": "#171717",
+        "borderWidth": 2
+      },
+      "sfx": {
+        "fontId": "comic-sans",
+        "fontSize": 30,
+        "color": "#f8dc65",
+        "align": "center",
+        "outlineColor": "#111111",
+        "outlineWidth": 2,
+        "background": "transparent",
+        "borderColor": "#171717",
+        "borderWidth": 0
+      }
+    }
+  },
+  "story": {
+    "title": "The Last Light",
+    "idea": "A robot finds a tiny plant.",
+    "plot": "A robot brings a plant home.",
+    "setting": "An abandoned city",
+    "details": "",
+    "characters": [],
+    "locations": [],
+    "assetIds": []
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "frames": [
+        {
+          "id": "frame-1",
+          "action": "A small robot discovers a plant in a ruined city.",
+          "composition": "Wide cinematic view",
+          "characterIds": [],
+          "locationIds": [],
+          "texts": [
+            {
+              "id": "text-1",
+              "kind": "caption",
+              "text": "Even here, something was growing."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variantTextOverrides": []
+}

@@ -1,18 +1,39 @@
 import Konva from "konva";
-import { loadFonts } from "../lettering/fonts";
+import { loadFonts, fontFamilyFor } from "../lettering/fonts";
 import type { SceneDescription } from "./buildScene";
+const previews = new Map<string, Promise<HTMLImageElement>>();
 export async function resolveImages(
   scene: SceneDescription,
+  quality: "editor" | "export" = "export",
 ): Promise<Map<string, HTMLImageElement>> {
   const map = new Map<string, HTMLImageElement>();
   await Promise.all(
     scene.panels
       .filter((p) => p.asset)
       .map(async (p) => {
-        const src = await window.comics.readAsset(p.asset!);
-        const img = new Image();
-        img.src = src;
-        await img.decode();
+        const key = p.asset!.id + ":" + (p.asset!.editorPath ?? p.asset!.path);
+        const load = async () => {
+          const src = await window.comics.readAsset(
+            p.asset!,
+            false,
+            quality === "editor",
+          );
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          return img;
+        };
+        let task = quality === "editor" ? previews.get(key) : undefined;
+        if (!task) {
+          task = load();
+          if (quality === "editor") {
+            previews.set(key, task);
+            task.catch(() => previews.delete(key));
+            if (previews.size > 12)
+              previews.delete(previews.keys().next().value!);
+          }
+        }
+        const img = await task;
         map.set(p.asset!.id, img);
       }),
   );
@@ -26,6 +47,7 @@ export function drawScene(
   scene: SceneDescription,
   images: Map<string, HTMLImageElement>,
   scale = 1,
+  interactive = false,
 ) {
   const stage = new Konva.Stage({
     container,
@@ -81,7 +103,7 @@ export function drawScene(
           frameId: p.frameId,
         }),
       );
-    } else
+    } else if (interactive)
       group.add(
         new Konva.Text({
           text: "＋ Добавить картинку",
@@ -145,8 +167,7 @@ export function drawScene(
           text: t.text,
           width: w,
           height: h,
-          fontFamily:
-            t.style.fontId === "comic-sans" ? "Comic Neue" : t.style.fontId,
+          fontFamily: fontFamilyFor(t.style.fontId),
           fontSize: t.style.fontSize,
           fill: t.style.color,
           align: t.style.align,

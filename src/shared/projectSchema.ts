@@ -40,6 +40,13 @@ export const frameSchema = scriptFrameSchema.extend({
     text: z.string(),
     sourceRevision: number,
     manuallyEdited: z.boolean(),
+    config: z
+      .object({
+        mode: z.enum(["initial", "refine", "fresh"]),
+        notes: z.string(),
+        referenceIds: z.array(id),
+      })
+      .optional(),
   }),
   referenceIds: z.array(id),
 });
@@ -70,6 +77,7 @@ const asset = z.object({
   height: number.positive(),
   previewPath: safePath.optional(),
   thumbnailPath: safePath.optional(),
+  editorPath: safePath.optional(),
 });
 export const projectSchema = z
   .object({
@@ -129,6 +137,16 @@ export const projectSchema = z
     for (const [id, f] of Object.entries(p.frames)) {
       if (id !== f.id) report("Идентификатор кадра не совпадает с ключом");
       checkFrame(f);
+      if (!used.has(id)) report(`Кадр ${id} не привязан к странице`);
+      const characters = new Set(p.story.characters.map((c) => c.id)),
+        locations = new Set(p.story.locations.map((l) => l.id));
+      for (const id of f.characterIds)
+        if (!characters.has(id)) report(`Неизвестный персонаж ${id}`);
+      for (const id of f.locationIds)
+        if (!locations.has(id)) report(`Неизвестная локация ${id}`);
+      for (const t of f.texts)
+        if (t.speakerId && !characters.has(t.speakerId))
+          report(`Неизвестный говорящий ${t.speakerId}`);
     }
     for (const t of p.trash) {
       if (t.frame) checkFrame(t.frame);

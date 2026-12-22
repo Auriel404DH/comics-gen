@@ -19,7 +19,7 @@ it("round trips Cyrillic paths and ignores a late stale save", async () => {
   await repo.save(root, p);
   p.revision = 3;
   p.story.title = "Old";
-  await repo.save(root, p);
+  await expect(repo.save(root, p)).rejects.toThrow("STALE");
   expect((await repo.load(root)).story.title).toBe("Latest");
 });
 it("recovers the last valid manifest and reports corruption instead of making an empty project", async () => {
@@ -74,4 +74,15 @@ it("does not replace a healthy backup with a corrupt recovered manifest", async 
       await readFile(path.join(root, "manifest.previous.json"), "utf8"),
     ).id,
   ).toBe(p.id);
+});
+it("rejects equal-revision content from another writer", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "comic-writer-"));
+  dirs.push(root);
+  const p = createProject(),
+    one = new ProjectRepository(),
+    two = new ProjectRepository();
+  await one.create(root, p);
+  await two.load(root);
+  p.story.title = "Other writer";
+  await expect(two.save(root, p)).rejects.toThrow("STALE");
 });

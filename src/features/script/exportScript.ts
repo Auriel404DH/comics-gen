@@ -1,5 +1,7 @@
 import type { Project, ScriptDocument } from "../../shared/model";
 export function exportScript(p: Project): ScriptDocument {
+  if (!p.pages.some((page) => page.frameIds.length))
+    throw Error("Добавьте хотя бы один кадр перед экспортом сценария");
   return {
     schemaVersion: 1,
     comicId: p.id,

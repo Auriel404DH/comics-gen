@@ -1,7 +1,8 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import type { Project } from "../../shared/model";
 import { planExport, type ExportOptions } from "./exportPlan";
-import { renderPng } from "./renderPng";
+import { createPngRenderer } from "./renderPng";
+import { loadFonts } from "../lettering/fonts";
 import { buildScene } from "../editor/buildScene";
 import { textOverflows } from "../lettering/layoutLettering";
 import { showError } from "../projects/projectStore";
@@ -22,13 +23,39 @@ export function ExportDialog({
     [busy, setBusy] = useState(false),
     [overwrite, setOverwrite] = useState(false);
   const cancel = useRef(false);
-  const missingFonts = [
+  const [actualMissing, setActualMissing] = useState<string[]>([]),
+    [checkingFonts, setCheckingFonts] = useState(true);
+  useEffect(() => {
+    let active = true;
+    loadFonts(
+      Object.values(p.frames).flatMap((f) =>
+        f.variants.flatMap((v) => v.lettering.map((t) => t.style.fontId)),
+      ),
+    )
+      .then((result) => {
+        if (active) {
+          setActualMissing(result.missing);
+          setCheckingFonts(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setActualMissing(["Comic Neue"]);
+          setCheckingFonts(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [p]);
+  const unknownFonts = [
     ...new Set(
       Object.values(p.frames).flatMap((f) =>
         f.variants.flatMap((v) => v.lettering.map((t) => t.style.fontId)),
       ),
     ),
   ].filter((id) => !["comic-sans", "Arial", "Georgia"].includes(id));
+  const missingFonts = [...new Set([...unknownFonts, ...actualMissing])];
   const empty = Object.values(p.frames).filter(
       (f) => !f.activeVariantId,
     ).length,
@@ -38,6 +65,7 @@ export function ExportDialog({
         panel.lettering.filter((t) => textOverflows(t, panel.rect)),
       ).length;
   async function run() {
+    const renderer = createPngRenderer();
     try {
       const token = await window.comics.chooseExportDirectory();
       if (!token) return;
@@ -55,7 +83,7 @@ export function ExportDialog({
         if (cancel.current) break;
         const j = jobs[i];
         setProgress(`${i + 1} / ${jobs.length} · ${j.filename}`);
-        const bytes = await renderPng(
+        const bytes = await renderer.render(
           buildScene(p, j.pageId, { includeText: j.includeText }),
           j.region,
           j.pageHeight,
@@ -76,6 +104,7 @@ export function ExportDialog({
       showError(e);
       setProgress(String(e));
     } finally {
+      renderer.dispose();
       setBusy(false);
     }
   }
@@ -135,7 +164,7 @@ export function ExportDialog({
         <div className="row">
           <button
             className="primary"
-            disabled={busy || !p.pages.length}
+            disabled={busy || checkingFonts || !p.pages.length}
             onClick={run}
           >
             Экспортировать{empty ? " как есть" : ""}

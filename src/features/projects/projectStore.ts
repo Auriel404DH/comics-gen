@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Project } from "../../shared/model";
 import { createAutosave } from "./autosave";
+import { projectSchema } from "../../shared/projectSchema";
 type State = { project: Project | null; error: string; saveState: string };
 let state: State = { project: null, error: "", saveState: "" };
 const listeners = new Set<() => void>();
@@ -8,7 +9,13 @@ const emit = () => listeners.forEach((f) => f());
 const autosave = createAutosave(
   async (p) => {
     await window.comics.saveProject(p);
-    state = { ...state, saveState: "Всё сохранено" };
+    state = {
+      ...state,
+      saveState:
+        state.project?.id === p.id && state.project.revision <= p.revision
+          ? "Всё сохранено"
+          : state.saveState,
+    };
     emit();
   },
   (e) => {
@@ -25,11 +32,14 @@ export function changeProject(update: (p: Project) => Project) {
   try {
     const next = update(structuredClone(state.project));
     next.revision = state.project.revision + 1;
-    state = { ...state, project: next, saveState: "Сохранение…" };
+    const validated = projectSchema.parse(next);
+    state = { ...state, project: validated, saveState: "Сохранение…" };
     autosave.schedule(next);
     emit();
+    return true;
   } catch (e) {
     showError(e);
+    return false;
   }
 }
 export function showError(e: unknown) {

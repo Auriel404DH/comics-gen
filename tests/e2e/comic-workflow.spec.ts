@@ -230,7 +230,6 @@ test("create story, import script, add picture, edit lettering and export clean 
         ],
       },
     );
-    console.log(sameCrop);
     expect(sameCrop).toMatchObject({ same: true });
     await page.getByRole("button", { name: "Закрыть", exact: true }).click();
     await page
@@ -249,6 +248,31 @@ test("create story, import script, add picture, edit lettering and export clean 
     );
     expect(large.readUInt32BE(16)).toBe(2160);
     expect(large.readUInt32BE(20)).toBe(3840);
+    await page.getByRole("button", { name: "Закрыть", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Запрос для ChatGPT", exact: true })
+      .click();
+    await page.getByLabel("Режим генерации").selectOption("refine");
+    await expect(
+      page.getByRole("button", { name: "Копировать запрос", exact: true }),
+    ).toBeDisabled();
+    await page
+      .getByRole("button", { name: "Пересобрать промпт", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Принять новую версию", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Копировать запрос", exact: true }),
+    ).toBeEnabled();
+    await page
+      .getByRole("button", { name: "Копировать запрос", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Закрыть", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Запрос для ChatGPT", exact: true })
+      .click();
+    await expect(page.getByLabel("Режим генерации")).toHaveValue("refine");
     await page.getByRole("button", { name: "Закрыть", exact: true }).click();
     await page.screenshot({
       path: "test-results/comic-editor.png",

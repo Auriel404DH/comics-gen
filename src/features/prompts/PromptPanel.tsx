@@ -4,7 +4,6 @@ import {
   buildPrompt,
   selectReferences,
   buildScenarioPrompt,
-  buildStyleTestPrompt,
 } from "./buildPrompt";
 import {
   changeProject,
@@ -20,72 +19,79 @@ export function PromptPanel({
   frameId?: string;
   onClose: () => void;
 }) {
-  const f = frameId ? p.frames[frameId] : undefined;
-  const [mode, setMode] = useState<"initial" | "refine" | "fresh">("initial"),
-    [notes, setNotes] = useState(""),
+  const f = frameId ? p.frames[frameId] : undefined,
+    c = f?.prompt.config;
+  const [mode, setMode] = useState<"initial" | "refine" | "fresh">(
+      c?.mode ?? "initial",
+    ),
+    [notes, setNotes] = useState(c?.notes ?? ""),
     [refs, setRefs] = useState<string[]>(
-      f
-        ? f.referenceIds.length
-          ? f.referenceIds
-          : selectReferences(p, f.id)
-        : p.style.exampleAssetIds,
-    ),
-    [text, setText] = useState(
-      f?.prompt.text ||
+      c?.referenceIds ??
         (f
-          ? buildPrompt(p, f.id, "initial", "", refs)
-          : buildScenarioPrompt(p)),
+          ? f.referenceIds.length
+            ? f.referenceIds
+            : selectReferences(p, f.id)
+          : p.style.exampleAssetIds),
+    );
+  const [text, setText] = useState(
+      f?.prompt.text ||
+        (f ? buildPrompt(p, f.id, mode, notes, refs) : buildScenarioPrompt(p)),
     ),
+    [pending, setPending] = useState<string | null>(null),
     [message, setMessage] = useState(""),
-    [pending, setPending] = useState<string | null>(null);
-  function rebuild(m = mode) {
-    const next = f
-      ? buildPrompt(p, f.id, m, notes, refs)
-      : buildScenarioPrompt(p);
-    if (text && text !== next) {
-      setPending(next);
-      return;
-    }
-    setText(next);
+    [acknowledged, setAcknowledged] = useState(f?.prompt.sourceRevision !== -1);
+  const signature = JSON.stringify({ mode, notes, refs });
+  const [built, setBuilt] = useState(signature);
+  const stale = signature !== built || !acknowledged || pending !== null;
+  function saveDraft(value = text, manual = true) {
+    if (f)
+      return changeProject((q) => {
+        q.frames[f.id].prompt = {
+          text: value,
+          sourceRevision: q.revision,
+          manuallyEdited: manual,
+          config: { mode, notes, referenceIds: refs },
+        };
+        q.frames[f.id].referenceIds = refs;
+        return q;
+      });
+    return true;
   }
-  async function copy() {
-    try {
-      if (f)
-        changeProject((q) => {
-          q.frames[f.id].prompt = {
-            text,
-            sourceRevision: q.revision,
-            manuallyEdited: true,
-          };
-          q.frames[f.id].referenceIds = refs;
-          return q;
-        });
-      await window.comics.copyText(text);
-      setMessage("Запрос скопирован");
-    } catch (e) {
-      showError(e);
-    }
+  function accept(value: string, manual: boolean) {
+    setText(value);
+    setPending(null);
+    setBuilt(signature);
+    setAcknowledged(true);
+    saveDraft(value, manual);
+  }
+  function rebuild() {
+    const next = f
+      ? buildPrompt(p, f.id, mode, notes, refs)
+      : buildScenarioPrompt(p);
+    if (text && text !== next) setPending(next);
+    else accept(next, false);
+  }
+  function close() {
+    if (!stale) saveDraft();
+    onClose();
   }
   return (
     <div className="modal-backdrop">
       <div className="modal">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h2>{f ? "Запрос для кадра" : "Создать сценарий в ChatGPT"}</h2>
-          <button onClick={onClose}>Закрыть</button>
+          <button onClick={close}>Закрыть</button>
         </div>
         <p className="muted">
-          Отправьте запрос в чат этого комикса. Картинку затем перетащите в
-          кадр.
+          Отправьте запрос в чат этого комикса. Здесь можно проверить текст и
+          все прикрепляемые референсы.
         </p>
         {f && (
           <>
             <select
+              aria-label="Режим генерации"
               value={mode}
-              onChange={(e) => {
-                const m = e.target.value as typeof mode;
-                setMode(m);
-                rebuild(m);
-              }}
+              onChange={(e) => setMode(e.target.value as typeof mode)}
             >
               <option value="initial">Создать кадр</option>
               <option value="refine">Доработать текущую картинку</option>
@@ -101,8 +107,8 @@ export function PromptPanel({
               {Object.values(p.assets).map((a) => (
                 <label key={a.id} className="row">
                   <input
-                    style={{ width: 16 }}
                     type="checkbox"
+                    style={{ width: 16 }}
                     checked={refs.includes(a.id)}
                     onChange={(e) =>
                       setRefs(
@@ -116,8 +122,19 @@ export function PromptPanel({
                 </label>
               ))}
             </div>
-            <button onClick={() => rebuild()}>Пересобрать промпт</button>
+            <button onClick={rebuild}>Пересобрать промпт</button>
           </>
+        )}
+        {stale && (
+          <div className="warning">
+            <p>
+              Параметры, референсы или контекст изменились. Пересоберите запрос
+              либо явно подтвердите использование текущего текста.
+            </p>
+            <button onClick={() => accept(text, true)}>
+              Использовать текущий текст с этими настройками
+            </button>
+          </div>
         )}
         <label>Итоговый промпт · можно редактировать</label>
         <textarea
@@ -125,54 +142,45 @@ export function PromptPanel({
           value={text}
           onChange={(e) => {
             setText(e.target.value);
-            if (f)
-              changeProject((q) => {
-                q.frames[f.id].prompt = {
-                  text: e.target.value,
-                  sourceRevision: q.revision,
-                  manuallyEdited: true,
-                };
-                q.frames[f.id].referenceIds = refs;
-                return q;
-              });
+            if (!stale) saveDraft(e.target.value, true);
           }}
         />
         {pending !== null && (
           <div className="card">
-            <h3>Пересборка промпта</h3>
-            <label>Новая версия · текущая версия остаётся в поле выше</label>
-            <textarea className="prompt" readOnly value={pending} />
+            <label>Новая версия · текущая остаётся в поле выше</label>
+            <textarea readOnly className="prompt" value={pending} />
             <div className="row">
-              <button
-                onClick={() => {
-                  setText(pending);
-                  if (f)
-                    changeProject((q) => {
-                      q.frames[f.id].prompt = {
-                        text: pending,
-                        sourceRevision: q.revision,
-                        manuallyEdited: false,
-                      };
-                      return q;
-                    });
-                  setPending(null);
-                }}
-              >
+              <button onClick={() => accept(pending, false)}>
                 Принять новую версию
               </button>
-              <button onClick={() => setPending(null)}>
-                Сохранить текущую
+              <button onClick={() => accept(text, true)}>
+                Сохранить текущую версию
               </button>
             </div>
           </div>
         )}
         <div className="row">
-          <button className="primary" onClick={copy}>
+          <button
+            className="primary"
+            disabled={stale}
+            onClick={async () => {
+              try {
+                if (saveDraft()) {
+                  await window.comics.copyText(text);
+                  setMessage("Запрос скопирован");
+                }
+              } catch (e) {
+                showError(e);
+              }
+            }}
+          >
             Копировать запрос
           </button>
           <button
+            disabled={stale}
             onClick={async () => {
               try {
+                if (!saveDraft()) return;
                 await flushProject();
                 const current = f?.variants.find(
                   (v) => v.id === f.activeVariantId,

@@ -24,7 +24,8 @@ export function ImportScriptDialog({
       return;
     }
     try {
-      if (p.styleLocked) setPreview(previewImport(p, result.document));
+      if (p.styleLocked || p.pages.length || Object.keys(p.frames).length)
+        setPreview(previewImport(p, result.document));
       else {
         createFromScript(p, result.document);
         setInitial(result);
@@ -78,8 +79,8 @@ export function ImportScriptDialog({
             <button
               className="primary"
               onClick={() => {
-                changeProject((q) => createFromScript(q, initial.document));
-                onClose();
+                if (changeProject((q) => createFromScript(q, initial.document)))
+                  onClose();
               }}
             >
               Импортировать
@@ -92,6 +93,16 @@ export function ImportScriptDialog({
               Добавить: {preview.additions.length} · Изменить:{" "}
               {preview.updates.length} · В корзину: {preview.deletions.length}
             </p>
+            <p>Удаляемых страниц: {preview.pageDeletions.length}</p>
+            <details>
+              <summary>Структура страниц из чата</summary>
+              {preview.incoming.pages.map((s, i) => (
+                <p key={s.id}>
+                  {i + 1}. {s.id} · {s.frames.length} кадров ·{" "}
+                  {s.templateId ?? "Автошаблон"}
+                </p>
+              ))}
+            </details>
             {preview.deletions.length > 0 && (
               <p className="warning">
                 Подтверждая импорт, вы переносите отсутствующие кадры в корзину.
@@ -132,8 +143,8 @@ export function ImportScriptDialog({
               className="primary"
               onClick={() => {
                 try {
-                  changeProject((q) => applyImport(q, preview, choices));
-                  onClose();
+                  if (changeProject((q) => applyImport(q, preview, choices)))
+                    onClose();
                 } catch (e) {
                   setError(String(e));
                 }

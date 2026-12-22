@@ -60,9 +60,17 @@ export function restoreEntity(
   if (t.kind === "page") {
     if (p.pages.some((s) => s.id === t.page!.id))
       throw Error("Страница с таким ID уже существует");
+    if ((t.frames ?? []).some((f) => !!p.frames[f.id]))
+      throw Error(
+        "Кадр с таким ID уже существует. Новая версия не будет перезаписана.",
+      );
     p.pages.splice(t.index, 0, t.page!);
     for (const f of t.frames ?? []) p.frames[f.id] = f;
   } else if (t.kind === "frame") {
+    if (p.frames[t.frame!.id])
+      throw Error(
+        "Кадр с таким ID уже существует. Уберите его в корзину перед восстановлением старого.",
+      );
     const page = p.pages.find((s) => s.id === (target?.pageId ?? t.parentId));
     if (!page || page.frameIds.length >= 8)
       throw Error("Выберите страницу, где меньше 8 кадров");
@@ -72,6 +80,8 @@ export function restoreEntity(
   } else {
     const f = p.frames[t.parentId!];
     if (!f) throw Error("Сначала восстановите кадр");
+    if (f.variants.some((v) => v.id === t.variant!.id))
+      throw Error("Вариант с таким ID уже существует");
     f.variants.splice(t.index, 0, t.variant!);
     f.activeVariantId = t.variant!.id;
   }
@@ -81,5 +91,23 @@ export function restoreEntity(
 export function purgeTrash(project: Project, ids: string[]): Project {
   const p = structuredClone(project);
   p.trash = p.trash.filter((t) => !ids.includes(t.id));
+  const used = new Set([
+    ...p.story.assetIds,
+    ...p.style.exampleAssetIds,
+    ...p.story.characters.flatMap((c) => c.assetIds),
+    ...p.story.locations.flatMap((l) => l.assetIds),
+  ]);
+  const frame = (f: Project["frames"][string]) => {
+    f.variants.forEach((v) => used.add(v.assetId));
+    f.referenceIds.forEach((id) => used.add(id));
+  };
+  Object.values(p.frames).forEach(frame);
+  for (const t of p.trash) {
+    if (t.frame) frame(t.frame);
+    t.frames?.forEach(frame);
+    if (t.variant) used.add(t.variant.assetId);
+  }
+  for (const id of Object.keys(p.assets))
+    if (!used.has(id)) delete p.assets[id];
   return p;
 }

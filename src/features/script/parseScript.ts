@@ -5,6 +5,16 @@ import {
   makeFrame,
   makePage,
 } from "../../shared/model";
+import { projectSchema } from "../../shared/projectSchema";
+export function validateScriptResources(p: Project, script: ScriptDocument) {
+  for (const id of [
+    ...script.story.assetIds,
+    ...script.style.exampleAssetIds,
+    ...script.story.characters.flatMap((c) => c.assetIds),
+    ...script.story.locations.flatMap((l) => l.assetIds),
+  ])
+    if (!p.assets[id]) throw Error(`Референс ${id} отсутствует в проекте`);
+}
 export type ValidationIssue = { path: string; message: string };
 export function parseScript(
   text: string,
@@ -65,6 +75,11 @@ export function createFromScript(
   draft: Project,
   script: ScriptDocument,
 ): Project {
+  if (draft.pages.length || Object.keys(draft.frames).length)
+    throw Error(
+      "Существующие кадры требуют просмотра изменений, чтобы сохранить их в корзине",
+    );
+  validateScriptResources(draft, script);
   if (draft.styleLocked)
     throw Error("Для обновления используйте просмотр изменений");
   if (script.comicId !== draft.id)
@@ -85,5 +100,5 @@ export function createFromScript(
   );
   p.styleLocked = true;
   p.exchange.lastAccepted = structuredClone(script);
-  return p;
+  return projectSchema.parse(p);
 }

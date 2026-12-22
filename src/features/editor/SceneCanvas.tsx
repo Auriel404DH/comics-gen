@@ -22,7 +22,7 @@ export function SceneCanvas({
     let stage: Konva.Stage | undefined,
       cancel = false;
     const scene = buildScene(p, pageId, { includeText: true });
-    resolveImages(scene)
+    resolveImages(scene, "editor")
       .then((images) => {
         if (cancel || !host.current) return;
         const width = Math.max(
@@ -34,7 +34,7 @@ export function SceneCanvas({
             ),
           ),
           scale = width / 1080;
-        stage = drawScene(host.current, scene, images, scale);
+        stage = drawScene(host.current, scene, images, scale, true);
         stage.on("click tap", (e) => {
           let node: Konva.Node = e.target;
           while (node && !node.getAttr("frameId") && node !== stage)

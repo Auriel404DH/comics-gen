@@ -29,16 +29,27 @@ export class ProjectRepository {
     const work = (this.queues.get(root) ?? Promise.resolve())
       .catch(() => {})
       .then(async () => {
-        if (snapshot.revision < (this.revisions.get(root) ?? -1)) return;
+        if (snapshot.revision < (this.revisions.get(root) ?? -1))
+          throw Error("STALE_REVISION: проект на диске новее");
         let backup: string | undefined;
+        let current: Project | undefined;
         try {
-          projectSchema.parse(
+          current = projectSchema.parse(
             JSON.parse(
               await readFile(path.join(root, "manifest.json"), "utf8"),
             ),
           );
           backup = path.join(root, "manifest.previous.json");
         } catch {}
+        if (
+          current &&
+          (snapshot.revision < current.revision ||
+            (snapshot.revision === current.revision &&
+              JSON.stringify(snapshot) !== JSON.stringify(current)))
+        )
+          throw Error(
+            "STALE_REVISION: другая версия уже сохранена. Откройте проект заново.",
+          );
         await atomicWrite(
           path.join(root, "manifest.json"),
           JSON.stringify(snapshot, null, 2),

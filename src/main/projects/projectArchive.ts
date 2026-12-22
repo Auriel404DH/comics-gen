@@ -10,13 +10,14 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import {Transform} from 'node:stream';
-import {crc32} from 'node:zlib';
+import { Transform } from "node:stream";
+import { crc32 } from "node:zlib";
 import yauzl from "yauzl";
 import yazl from "yazl";
 import { ProjectRepository } from "./projectRepository";
 import { projectSchema } from "../../shared/projectSchema";
 import type { Project } from "../../shared/model";
+import sharp from "sharp";
 export function validateArchivePath(name: string) {
   if (
     !name ||
@@ -39,7 +40,7 @@ export async function writeProjectArchive(root: string, destination: string) {
   const files = [
     ...new Set(
       Object.values(p.assets).flatMap((a) =>
-        [a.path, a.previewPath, a.thumbnailPath].filter(
+        [a.path, a.previewPath, a.thumbnailPath, a.editorPath].filter(
           (s): s is string => !!s,
         ),
       ),
@@ -67,6 +68,19 @@ export async function writeProjectArchive(root: string, destination: string) {
 export async function readProjectArchive(
   source: string,
   destination: string,
+  validateImage: (file: string) => Promise<void> = async (file) => {
+    if ((await stat(file)).size > 100 * 1024 * 1024)
+      throw Error("Изображение превышает 100 МБ");
+    const bytes = await readFile(file);
+    const image = sharp(bytes, {
+      limitInputPixels: 40_000_000,
+      failOn: "error",
+    });
+    const metadata = await image.metadata();
+    if (!["png", "jpeg", "webp"].includes(metadata.format ?? ""))
+      throw Error("Неподдерживаемое изображение в архиве");
+    await image.raw().toBuffer();
+  },
 ): Promise<Project> {
   try {
     await stat(destination);
@@ -125,10 +139,26 @@ export async function readProjectArchive(
                 (res, rej) =>
                   zip.openReadStream(entry, (e, s) => (e ? rej(e) : res(s!))),
               );
-              let checksum=0,size=0;
-              const verify=new Transform({transform(chunk:Buffer,_encoding,callback){size+=chunk.length;if(size>entry.uncompressedSize){callback(Error('Размер записи ZIP не совпадает'));return;}checksum=crc32(chunk,checksum);callback(null,chunk);}});
-              await pipeline(input,verify,createWriteStream(target, { flags: "wx" }));
-              if(checksum!==entry.crc32||size!==entry.uncompressedSize)throw Error('Повреждённая запись ZIP');
+              let checksum = 0,
+                size = 0;
+              const verify = new Transform({
+                transform(chunk: Buffer, _encoding, callback) {
+                  size += chunk.length;
+                  if (size > entry.uncompressedSize) {
+                    callback(Error("Размер записи ZIP не совпадает"));
+                    return;
+                  }
+                  checksum = crc32(chunk, checksum);
+                  callback(null, chunk);
+                },
+              });
+              await pipeline(
+                input,
+                verify,
+                createWriteStream(target, { flags: "wx" }),
+              );
+              if (checksum !== entry.crc32 || size !== entry.uncompressedSize)
+                throw Error("Повреждённая запись ZIP");
               zip.readEntry();
             })().catch(fail);
           });
@@ -140,10 +170,16 @@ export async function readProjectArchive(
       JSON.parse(await readFile(path.join(temp, "manifest.json"), "utf8")),
     );
     for (const a of Object.values(p.assets))
-      for (const relative of [a.path, a.previewPath, a.thumbnailPath])
+      for (const relative of [
+        a.path,
+        a.previewPath,
+        a.thumbnailPath,
+        a.editorPath,
+      ])
         if (relative) {
           validateArchivePath(relative);
           await stat(path.join(temp, relative));
+          if (validateImage) await validateImage(path.join(temp, relative));
         }
     await rename(temp, destination);
     return p;

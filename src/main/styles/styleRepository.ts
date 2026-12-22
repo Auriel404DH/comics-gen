@@ -8,6 +8,7 @@ import { styleSchema } from "../../shared/scriptSchema";
 import { atomicWrite } from "../projects/atomicWrite";
 import { repository, requireRoot, activeRoot } from "../projects/projectIpc";
 type Entry = { style: Style; assets: Record<string, Asset> };
+const stagedExamples = new Map<string, Asset>();
 const root = () => path.join(app.getPath("userData"), "styles");
 async function load(): Promise<Entry[]> {
   try {
@@ -45,9 +46,9 @@ export function registerStyleIpc() {
       for (const id of style.exampleAssetIds) {
         const a = p?.assets[id];
         if (!a) {
-          const existing = entries.find((e) => e.style.id === style.id)?.assets[
-            id
-          ];
+          const existing =
+            stagedExamples.get(id) ??
+            entries.find((e) => e.style.id === style.id)?.assets[id];
           if (existing) {
             assets[id] = existing;
             continue;
@@ -63,6 +64,7 @@ export function registerStyleIpc() {
           path: `assets/${id}.png`,
           previewPath: undefined,
           thumbnailPath: undefined,
+          editorPath: undefined,
         };
       }
     }
@@ -102,12 +104,10 @@ export function registerStyleIpc() {
     if (r.canceled) return style;
     if ((await stat(r.filePaths[0])).size > 100 * 1024 * 1024)
       throw Error("Файл превышает 100 МБ");
-    const { image, size } = decodeImage(await readFile(r.filePaths[0]));
+    const { image, size } = await decodeImage(await readFile(r.filePaths[0]));
     const id = randomUUID();
     await mkdir(path.join(root(), "assets"), { recursive: true });
     await writeFile(path.join(root(), "assets", `${id}.png`), image.toPNG());
-    const entries = await load(),
-      existing = entries.find((e) => e.style.id === style.id);
     const a: Asset = {
       id,
       path: `assets/${id}.png`,
@@ -116,22 +116,14 @@ export function registerStyleIpc() {
       height: size.height,
     };
     style.exampleAssetIds.push(id);
-    const assets = { ...existing?.assets, [id]: a };
-    await atomicWrite(
-      path.join(root(), "library.json"),
-      JSON.stringify(
-        [...entries.filter((e) => e.style.id !== style.id), { style, assets }],
-        null,
-        2,
-      ),
-    );
+    stagedExamples.set(id, a);
     return style;
   });
   ipcMain.handle(
     "styles:read-example",
     async (_e, styleId: string, id: string) => {
       const entry = (await load()).find((e) => e.style.id === styleId),
-        a = entry?.assets[id];
+        a = stagedExamples.get(id) ?? entry?.assets[id];
       if (!a || !/^assets\/[A-Za-z0-9_-]+\.png$/.test(a.path))
         throw Error("Пример не найден");
       return `data:image/png;base64,${(await readFile(path.join(root(), a.path))).toString("base64")}`;

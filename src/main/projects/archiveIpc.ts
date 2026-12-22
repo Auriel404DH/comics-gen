@@ -2,6 +2,10 @@ import { dialog, ipcMain } from "electron";
 import path from "node:path";
 import { readProjectArchive, writeProjectArchive } from "./projectArchive";
 import { requireRoot, setActiveRoot } from "./projectIpc";
+import { activeRoot, repository } from "./projectIpc";
+import { independentArchiveCopy } from "../../features/projects/archiveCopy";
+import { readFile } from "node:fs/promises";
+import { decodeImage } from "../assets/imageInfo";
 export function registerArchiveIpc() {
   ipcMain.handle("archive:save", async () => {
     const r = await dialog.showSaveDialog({
@@ -23,7 +27,28 @@ export function registerArchiveIpc() {
     });
     if (dir.canceled) return null;
     const root = path.join(dir.filePaths[0], `comic-${Date.now()}`);
-    const p = await readProjectArchive(file.filePaths[0], root);
+    let p = await readProjectArchive(file.filePaths[0], root, async (file) => {
+      await decodeImage(await readFile(file));
+    });
+    const current = activeRoot ? await repository.load(activeRoot) : null;
+    const same = current?.id === p.id;
+    const choice = await dialog.showMessageBox({
+      type: "question",
+      message: same ? "Этот комикс уже открыт" : "Как открыть архив?",
+      buttons: [
+        same ? "Открыть текущий проект" : "Продолжить этот комикс",
+        "Создать независимую копию",
+        "Отмена",
+      ],
+      defaultId: 0,
+      cancelId: 2,
+    });
+    if (choice.response === 2) return null;
+    if (choice.response === 0 && same) return current;
+    if (choice.response === 1) {
+      p = independentArchiveCopy(p);
+      await repository.save(root, p);
+    }
     setActiveRoot(root);
     return p;
   });

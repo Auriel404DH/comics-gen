@@ -58,6 +58,8 @@ export function registerProjectIpc() {
   });
   ipcMain.handle("text:save", async (_e, name: string, text: string) => {
     const r = await dialog.showSaveDialog({ defaultPath: path.basename(name) });
-    if (!r.canceled && r.filePath) await writeFile(r.filePath, text, "utf8");
+    if (r.canceled || !r.filePath) return false;
+    await writeFile(r.filePath, text, "utf8");
+    return true;
   });
 }

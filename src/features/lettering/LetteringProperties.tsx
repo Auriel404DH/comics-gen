@@ -1,5 +1,6 @@
 import type { Project, Lettering, TextStyle } from "../../shared/model";
 import { changeProject } from "../projects/projectStore";
+import { transferTextToScript } from "./letteringCommands";
 export function LetteringProperties({
   project: p,
   frameId,
@@ -143,9 +144,7 @@ export function LetteringProperties({
             const f = q.frames[frameId],
               v = f.variants.find((v) => v.id === f.activeVariantId)!,
               t = v.lettering.find((t) => t.id === textId)!;
-            const original = f.texts.find((x) => x.id === t.sourceTextId);
-            if (original) original.text = t.text;
-            return q;
+            return transferTextToScript(q, frameId, v.id, textId);
           })
         }
       >

@@ -26,6 +26,7 @@ export function addVariant(
     ),
   });
   f.activeVariantId = id;
+  if (f.prompt.text) f.prompt.sourceRevision = -1;
   return p;
 }
 export function setActiveVariant(
@@ -37,5 +38,7 @@ export function setActiveVariant(
   if (!p.frames[id].variants.some((v) => v.id === variantId))
     throw Error("Вариант не найден");
   p.frames[id].activeVariantId = variantId;
+  if (p.frames[id].prompt.text && p.frames[id].prompt.config?.mode === "refine")
+    p.frames[id].prompt.sourceRevision = -1;
   return p;
 }

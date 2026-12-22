@@ -8,6 +8,7 @@ export type Asset = {
   height: number;
   previewPath?: string;
   thumbnailPath?: string;
+  editorPath?: string;
 };
 export type TextKind = "dialogue" | "caption" | "sfx";
 export type TextStyle = {
@@ -53,6 +54,11 @@ export type PromptDraft = {
   text: string;
   sourceRevision: number;
   manuallyEdited: boolean;
+  config?: {
+    mode: "initial" | "refine" | "fresh";
+    notes: string;
+    referenceIds: Id[];
+  };
 };
 export type Frame = {
   id: Id;

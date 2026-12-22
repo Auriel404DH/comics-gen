@@ -40,7 +40,7 @@ export function registerAssetIpc() {
           throw Error("Файл превышает 100 МБ");
         bytes = await readFile(r.filePaths[0]);
       }
-      const { ext, image, size } = decodeImage(bytes);
+      const { ext, image, size } = await decodeImage(bytes);
       const id = randomUUID(),
         folder = path.join(requireRoot(), "assets");
       await mkdir(folder, { recursive: true });
@@ -49,6 +49,7 @@ export function registerAssetIpc() {
         path: `assets/${id}.${ext}`,
         previewPath: `assets/${id}-preview.png`,
         thumbnailPath: `assets/${id}-thumb.png`,
+        editorPath: `assets/${id}-editor.png`,
         mime: `image/${ext === "jpg" ? "jpeg" : ext}`,
         width: size.width,
         height: size.height,
@@ -62,16 +63,33 @@ export function registerAssetIpc() {
         path.join(requireRoot(), asset.thumbnailPath!),
         image.resize({ width: 200 }).toPNG(),
       );
+      const ratio = Math.min(1, 2048 / Math.max(size.width, size.height));
+      await writeFile(
+        path.join(requireRoot(), asset.editorPath!),
+        image
+          .resize({
+            width: Math.max(1, Math.round(size.width * ratio)),
+            height: Math.max(1, Math.round(size.height * ratio)),
+          })
+          .toPNG(),
+      );
       return asset;
     },
   );
-  ipcMain.handle("asset:read", async (_e, a: Asset, original = false) => {
-    const file = await resolveAsset(
-      original ? a.path : (a.previewPath ?? a.path),
-    );
-    const data = await readFile(file);
-    return `data:${original ? a.mime : a.previewPath ? "image/png" : a.mime};base64,${data.toString("base64")}`;
-  });
+  ipcMain.handle(
+    "asset:read",
+    async (_e, a: Asset, original = false, small = false) => {
+      const file = await resolveAsset(
+        original
+          ? a.path
+          : small
+            ? (a.editorPath ?? a.thumbnailPath ?? a.previewPath ?? a.path)
+            : (a.previewPath ?? a.path),
+      );
+      const data = await readFile(file);
+      return `data:${original ? a.mime : a.previewPath ? "image/png" : a.mime};base64,${data.toString("base64")}`;
+    },
+  );
   ipcMain.handle("asset:original", async (_e, id: string) => {
     const p = await repository.load(requireRoot()),
       a = p.assets[id];

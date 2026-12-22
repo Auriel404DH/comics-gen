@@ -6,7 +6,7 @@ export interface DesktopBridge {
   saveProject(project: Project): Promise<void>;
   readScriptFile(): Promise<string | null>;
   copyText(text: string): Promise<void>;
-  saveText(name: string, text: string): Promise<void>;
+  saveText(name: string, text: string): Promise<boolean>;
   onBeforeClose(callback: () => Promise<void>): void;
   listStyles(): Promise<Style[]>;
   saveStyle(style: Style): Promise<void>;
@@ -17,7 +17,11 @@ export interface DesktopBridge {
     name: string;
     bytes: Uint8Array;
   }): Promise<Asset | null>;
-  readAsset(asset: Asset, original?: boolean): Promise<string>;
+  readAsset(
+    asset: Asset,
+    original?: boolean,
+    editorPreview?: boolean,
+  ): Promise<string>;
   saveOriginal(assetId: string): Promise<void>;
   saveBundle(text: string, assetIds: string[]): Promise<void>;
   saveArchive(): Promise<void>;

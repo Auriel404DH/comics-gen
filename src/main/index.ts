@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
+import { mkdirSync } from "node:fs";
 import squirrelStartup from "electron-squirrel-startup";
 import { registerExportIpc } from "./export/exportIpc";
 import { registerArchiveIpc } from "./projects/archiveIpc";
@@ -8,7 +9,21 @@ import { registerStyleIpc } from "./styles/styleRepository";
 import { registerProjectIpc } from "./projects/projectIpc";
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string;
-if (squirrelStartup) app.quit();
+if (process.env.COMIC_TEST_ROOT && !app.isPackaged) {
+  const data = path.join(process.env.COMIC_TEST_ROOT, ".app-data");
+  mkdirSync(data, { recursive: true });
+  app.setPath("userData", data);
+}
+const ownsInstance = app.requestSingleInstanceLock();
+if (squirrelStartup || !ownsInstance) app.quit();
+app.on("second-instance", () => {
+  const win = BrowserWindow.getAllWindows()[0];
+  if (win) {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  }
+});
 function createWindow() {
   const win = new BrowserWindow({
     width: 1500,
@@ -59,13 +74,14 @@ function createWindow() {
     }
   });
 }
-app.whenReady().then(() => {
-  ipcMain.handle("app:info", () => ({ version: app.getVersion() }));
-  registerProjectIpc();
-  registerStyleIpc();
-  registerAssetIpc();
-  registerArchiveIpc();
-  registerExportIpc();
-  createWindow();
-});
+if (ownsInstance && !squirrelStartup)
+  app.whenReady().then(() => {
+    ipcMain.handle("app:info", () => ({ version: app.getVersion() }));
+    registerProjectIpc();
+    registerStyleIpc();
+    registerAssetIpc();
+    registerArchiveIpc();
+    registerExportIpc();
+    createWindow();
+  });
 app.on("window-all-closed", () => app.quit());

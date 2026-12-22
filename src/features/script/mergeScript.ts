@@ -4,10 +4,13 @@ import {
   type Project,
   type ScriptDocument,
   type Frame,
+  createProject,
 } from "../../shared/model";
 import { trashEntity } from "../projects/trashCommands";
 import { exportScript } from "./exportScript";
 import { layoutLettering } from "../lettering/layoutLettering";
+import { validateScriptResources } from "./parseScript";
+import { projectSchema } from "../../shared/projectSchema";
 export type Conflict = {
   key: string;
   entityId: string;
@@ -23,6 +26,7 @@ export type ImportPreview = {
   additions: string[];
   updates: string[];
   deletions: string[];
+  pageDeletions: string[];
 };
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -34,11 +38,20 @@ export function previewImport(
     throw Error("Другой комикс: создайте отдельный проект");
   if (!same(incoming.style, p.style))
     throw Error("Стиль текущего комикса менять нельзя");
-  if (incoming.baseExchangeRevision !== p.exchange.revision)
+  validateScriptResources(p, incoming);
+  if (
+    incoming.baseExchangeRevision !== p.exchange.revision &&
+    !(
+      !p.styleLocked &&
+      incoming.baseExchangeRevision === null &&
+      p.exchange.revision === 0
+    )
+  )
     throw Error(
       "Устаревшая база обмена. Экспортируйте актуальный сценарий и повторите изменения в чате.",
     );
   const base = p.exchange.lastExported ?? p.exchange.lastAccepted;
+  const baseStory = base?.story ?? createProject().story;
   const preview: ImportPreview = {
     baseRevision: p.revision,
     incoming: structuredClone(incoming),
@@ -46,8 +59,36 @@ export function previewImport(
     additions: [],
     updates: [],
     deletions: [],
+    pageDeletions: p.pages
+      .filter((s) => !incoming.pages.some((n) => n.id === s.id))
+      .map((s) => s.id),
   };
-  const local = exportScript(p);
+  const local = { story: p.story };
+  const localLayout = p.pages.map((s) => ({
+    id: s.id,
+    templateId: s.templateId,
+    frameIds: s.frameIds,
+  }));
+  const sourceLayout = (doc: ScriptDocument | null | undefined) =>
+    doc?.pages.map((s) => ({
+      id: s.id,
+      templateId: s.templateId ?? `grid-${s.frames.length}`,
+      frameIds: s.frames.map((f) => f.id),
+    }));
+  if (
+    base &&
+    !same(localLayout, sourceLayout(base)) &&
+    !same(sourceLayout(incoming), sourceLayout(base)) &&
+    !same(localLayout, sourceLayout(incoming))
+  )
+    preview.conflicts.push({
+      key: "layout",
+      entityId: "Страницы",
+      field: "Порядок и расположение кадров",
+      local: localLayout,
+      incoming: sourceLayout(incoming),
+      defaultChoice: "local",
+    });
   const baseFrames = base?.pages.flatMap((s) => s.frames) ?? [];
   const incomingIds = new Set(
     incoming.pages.flatMap((s) => s.frames.map((f) => f.id)),
@@ -65,8 +106,8 @@ export function previewImport(
   ] as const) {
     if (
       !same(local.story[key], incoming.story[key]) &&
-      !same(local.story[key], base?.story[key]) &&
-      !same(incoming.story[key], base?.story[key])
+      !same(local.story[key], baseStory[key]) &&
+      !same(incoming.story[key], baseStory[key])
     )
       preview.conflicts.push({
         key: `story.${key}`,
@@ -141,6 +182,7 @@ export function applyImport(
   let p = structuredClone(project);
   const incoming = preview.incoming,
     base = p.exchange.lastExported ?? p.exchange.lastAccepted;
+  const baseStory = base?.story ?? createProject().story;
   const choose = (key: string) => choices[key] ?? "local";
   for (const key of [
     "title",
@@ -156,28 +198,54 @@ export function applyImport(
     const conflict = preview.conflicts.some((c) => c.key === `story.${key}`);
     if (conflict && choose(`story.${key}`) === "local") continue;
     if (
-      same(incoming.story[key], base?.story[key]) &&
-      !same(p.story[key], base?.story[key])
+      same(incoming.story[key], baseStory[key]) &&
+      !same(p.story[key], baseStory[key])
     )
       continue;
     Object.assign(p.story, { [key]: structuredClone(incoming.story[key]) });
   }
-  for (const id of preview.deletions) p = trashEntity(p, "frame", id);
-  const oldPages = new Map(p.pages.map((s) => [s.id, s]));
-  for (const old of p.pages.filter(
-    (s) => !incoming.pages.some((n) => n.id === s.id),
-  )) {
-    // Frames still present in the incoming story are moving, not being deleted.
-    const retained=new Set(incoming.pages.flatMap(s=>s.frames.map(f=>f.id)));
-    p.pages.find(s=>s.id===old.id)!.frameIds=old.frameIds.filter(id=>!retained.has(id));
-    p = trashEntity(p, "page", old.id);
-  }
-  p.pages = incoming.pages.map((s) => ({
-    ...structuredClone(oldPages.get(s.id) ?? makePage(s.id, [])),
+  const baseLayout = base?.pages.map((s) => ({
+    id: s.id,
     templateId: s.templateId ?? `grid-${s.frames.length}`,
     frameIds: s.frames.map((f) => f.id),
   }));
+  const incomingLayout = incoming.pages.map((s) => ({
+    id: s.id,
+    templateId: s.templateId ?? `grid-${s.frames.length}`,
+    frameIds: s.frames.map((f) => f.id),
+  }));
+  const keepLocalLayout =
+    base &&
+    (same(incomingLayout, baseLayout) ||
+      (preview.conflicts.some((c) => c.key === "layout") &&
+        choose("layout") === "local"));
+  const targetLayout = keepLocalLayout
+    ? p.pages.map((s) => ({
+        id: s.id,
+        templateId: s.templateId,
+        frameIds: s.frameIds,
+      }))
+    : incomingLayout;
+  const retained = new Set(targetLayout.flatMap((s) => s.frameIds));
+  const oldPages = new Map(p.pages.map((s) => [s.id, s]));
+  for (const old of p.pages.filter(
+    (s) => !targetLayout.some((n) => n.id === s.id),
+  )) {
+    // Frames still present in the incoming story are moving, not being deleted.
+    p.pages.find((s) => s.id === old.id)!.frameIds = old.frameIds.filter(
+      (id) => !retained.has(id),
+    );
+    p = trashEntity(p, "page", old.id);
+  }
+  for (const id of Object.keys(p.frames).filter((id) => !retained.has(id)))
+    p = trashEntity(p, "frame", id);
+  p.pages = targetLayout.map((s) => ({
+    ...structuredClone(oldPages.get(s.id) ?? makePage(s.id, [])),
+    templateId: s.templateId,
+    frameIds: [...s.frameIds],
+  }));
   for (const f of incoming.pages.flatMap((s) => s.frames)) {
+    if (!retained.has(f.id)) continue;
     if (!p.frames[f.id]) {
       p.frames[f.id] = makeFrame(f);
       continue;
@@ -202,7 +270,7 @@ export function applyImport(
     for (const v of old.variants) {
       for (const t of [...v.lettering]) {
         if (!t.sourceTextId) continue;
-        const next = f.texts.find((s) => s.id === t.sourceTextId),
+        const next = old.texts.find((s) => s.id === t.sourceTextId),
           before = bf?.texts.find((s) => s.id === t.sourceTextId);
         const conflict = preview.conflicts.some(
           (c) => c.key === `${v.id}.${t.id}`,
@@ -218,8 +286,10 @@ export function applyImport(
         )
           t.text = next.text;
       }
-      const absent = f.texts.filter(
-        (t) => !v.lettering.some((l) => l.sourceTextId === t.id),
+      const absent = old.texts.filter(
+        (t) =>
+          !bf?.texts.some((b) => b.id === t.id) &&
+          !v.lettering.some((l) => l.sourceTextId === t.id),
       );
       v.lettering.push(
         ...layoutLettering(absent, p.style, {
@@ -234,5 +304,7 @@ export function applyImport(
   }
   p.exchange.lastAccepted = structuredClone(incoming);
   p.exchange.lastExported = null;
-  return p;
+  p.exchange.revision++;
+  p.styleLocked = true;
+  return projectSchema.parse(p);
 }

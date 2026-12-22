@@ -5,7 +5,7 @@ import { MakerZIP } from "@electron-forge/maker-zip";
 import checksums from "electron/checksums.json";
 const config: ForgeConfig = {
   packagerConfig: {
-    asar: true,
+    asar: { unpack: "**/*.{node,dll}" },
     download: { checksums },
     icon: "resources/app.ico",
     extraResource: ["resources", "docs/formats"],

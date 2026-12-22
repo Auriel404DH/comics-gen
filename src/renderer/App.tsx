@@ -60,9 +60,9 @@ export function App() {
       setFrameId(undefined);
       setTextId(undefined);
     }
-    if(frameId && p?.frames[frameId]) {
-      const owner=p.pages.find(s=>s.frameIds.includes(frameId));
-      if(owner && owner.id!==pageId)setPageId(owner.id);
+    if (frameId && p?.frames[frameId]) {
+      const owner = p.pages.find((s) => s.frameIds.includes(frameId));
+      if (owner && owner.id !== pageId) setPageId(owner.id);
     }
   }, [p?.id, p?.pages, pageId, frameId]);
   const page = p?.pages.find((s) => s.id === pageId);
@@ -107,24 +107,42 @@ export function App() {
     if (!p) return;
     void action(async () => {
       let doc = exportScript(p);
-      changeProject((q) => {
-        q.exchange.revision++;
-        doc = exportScript(q);
-        q.exchange.lastExported = structuredClone(doc);
-        return q;
-      });
       await flushProject();
-      await window.comics.saveText(
+      const next = structuredClone(p);
+      next.exchange.revision++;
+      doc = exportScript(next);
+      const saved = await window.comics.saveText(
         "scenario.comic.json",
         JSON.stringify(doc, null, 2),
       );
+      if (saved) {
+        changeProject((q) => {
+          if (q.revision !== p.revision)
+            throw Error(
+              "Проект изменился во время экспорта. Экспортируйте сценарий заново.",
+            );
+          q.exchange.revision = next.exchange.revision;
+          q.exchange.lastExported = structuredClone(doc);
+          return q;
+        });
+        await flushProject();
+      }
     });
   }
   async function dropped(e: React.DragEvent) {
     e.preventDefault();
-    let targetId=frameId;
-    const canvas=document.querySelector('[aria-label="Страница комикса"] canvas');
-    if(p&&page&&canvas){const bounds=canvas.getBoundingClientRect();const x=(e.clientX-bounds.left)*1080/bounds.width,y=(e.clientY-bounds.top)*1920/bounds.height;for(const [id,r]of layoutPage(page))if(x>=r.x&&x<=r.x+r.width&&y>=r.y&&y<=r.y+r.height)targetId=id;}
+    let targetId = frameId;
+    const canvas = document.querySelector(
+      '[aria-label="Страница комикса"] canvas',
+    );
+    if (p && page && canvas) {
+      const bounds = canvas.getBoundingClientRect();
+      const x = ((e.clientX - bounds.left) * 1080) / bounds.width,
+        y = ((e.clientY - bounds.top) * 1920) / bounds.height;
+      for (const [id, r] of layoutPage(page))
+        if (x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height)
+          targetId = id;
+    }
     if (!p || !targetId) {
       showError("Сначала выберите кадр");
       return;
@@ -136,7 +154,10 @@ export function App() {
         name: file.name,
         bytes: new Uint8Array(await file.arrayBuffer()),
       });
-      if (a) {changeProject((q) => addVariant(q, targetId!, a));select(targetId!);}
+      if (a) {
+        changeProject((q) => addVariant(q, targetId!, a));
+        select(targetId!);
+      }
     });
   }
   return (
@@ -609,22 +630,47 @@ export function App() {
                   onClick={() =>
                     action(async () => {
                       await flushProject();
-                      const text = p.pages
+                      const packets = p.pages
                         .flatMap((s) => s.frameIds)
-                        .map(
-                          (id, i) =>
-                            `PANEL ${i + 1}\n${buildPrompt(p, id, "initial", "", p.frames[id].referenceIds.length ? p.frames[id].referenceIds : selectReferences(p, id))}`,
-                        )
-                        .join("\n\n---\n\n");
-                      await window.comics.saveBundle(text, [
-                        ...new Set(
-                          Object.values(p.frames).flatMap((f) =>
-                            f.referenceIds.length
-                              ? f.referenceIds
-                              : selectReferences(p, f.id),
-                          ),
-                        ),
-                      ]);
+                        .map((id) => {
+                          const f = p.frames[id],
+                            c = f.prompt.config,
+                            refs =
+                              c?.referenceIds ??
+                              (f.referenceIds.length
+                                ? f.referenceIds
+                                : selectReferences(p, id)),
+                            current = f.variants.find(
+                              (v) => v.id === f.activeVariantId,
+                            )?.assetId;
+                          if (f.prompt.text && f.prompt.sourceRevision < 0)
+                            throw Error(
+                              "Есть устаревшие промпты. Проверьте и подтвердите их в соответствующих кадрах.",
+                            );
+                          return {
+                            text:
+                              f.prompt.text ||
+                              buildPrompt(
+                                p,
+                                id,
+                                c?.mode ?? "initial",
+                                c?.notes ?? "",
+                                refs,
+                              ),
+                            refs: [
+                              ...(c?.mode === "refine" && current
+                                ? [current]
+                                : []),
+                              ...refs.filter((r) => r !== current),
+                            ],
+                          };
+                        });
+                      await window.comics.saveBundle(
+                        packets
+                          .map((packet, i) => `PANEL ${i + 1}\n${packet.text}`)
+                          .join("\n\n---\n\n"),
+                        [...new Set(packets.flatMap((packet) => packet.refs))],
+                      );
                     })
                   }
                 >

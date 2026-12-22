@@ -32,6 +32,15 @@ it("preserves local variant text by default and rejects a different comic", () =
     },
   ];
   p.frames.f.activeVariantId = "v";
+  for (const f of Object.values(p.frames))
+    for (const v of f.variants)
+      p.assets[v.assetId] = {
+        id: v.assetId,
+        path: `assets/${v.assetId}.png`,
+        mime: "image/png",
+        width: 100,
+        height: 100,
+      };
   const base = exportScript(p);
   p.exchange.lastExported = structuredClone(base);
   const incoming = structuredClone(base);
@@ -44,7 +53,58 @@ it("preserves local variant text by default and rejects a different comic", () =
   expect(() => previewImport(p, { ...incoming, comicId: "other" })).toThrow();
   expect(exportScript(next).variantTextOverrides[0].text).toBe("My text");
 });
-it('keeps variants when a frame moves off a page removed by an incoming script',()=>{
- const p=createProject();p.styleLocked=true;p.pages=[makePage('old',['f'])];p.frames.f=makeFrame({id:'f',action:'A',composition:'',characterIds:[],locationIds:[],texts:[]});p.frames.f.variants=[{id:'v',assetId:'image',crop:{scale:2,offsetX:4,offsetY:5},lettering:[]}];p.frames.f.activeVariantId='v';const base=exportScript(p);p.exchange.lastExported=structuredClone(base);const incoming=structuredClone(base);incoming.pages[0].id='new';const next=applyImport(p,previewImport(p,incoming),{});expect(next.pages[0].id).toBe('new');expect(next.frames.f.activeVariantId).toBe('v');expect(next.frames.f.variants[0].crop.scale).toBe(2);
+it("keeps variants when a frame moves off a page removed by an incoming script", () => {
+  const p = createProject();
+  p.styleLocked = true;
+  p.pages = [makePage("old", ["f"])];
+  p.frames.f = makeFrame({
+    id: "f",
+    action: "A",
+    composition: "",
+    characterIds: [],
+    locationIds: [],
+    texts: [],
+  });
+  p.frames.f.variants = [
+    {
+      id: "v",
+      assetId: "image",
+      crop: { scale: 2, offsetX: 4, offsetY: 5 },
+      lettering: [],
+    },
+  ];
+  p.frames.f.activeVariantId = "v";
+  for (const f of Object.values(p.frames))
+    for (const v of f.variants)
+      p.assets[v.assetId] = {
+        id: v.assetId,
+        path: `assets/${v.assetId}.png`,
+        mime: "image/png",
+        width: 100,
+        height: 100,
+      };
+  const base = exportScript(p);
+  p.exchange.lastExported = structuredClone(base);
+  const incoming = structuredClone(base);
+  incoming.pages[0].id = "new";
+  const next = applyImport(p, previewImport(p, incoming), {});
+  expect(next.pages[0].id).toBe("new");
+  expect(next.frames.f.activeVariantId).toBe("v");
+  expect(next.frames.f.variants[0].crop.scale).toBe(2);
 });
-it('rejects applying an import preview after local changes',()=>{const p=createProject();const incoming=exportScript(p);const preview=previewImport(p,incoming);p.revision++;expect(()=>applyImport(p,preview,{})).toThrow('изменился');});
+it("rejects applying an import preview after local changes", () => {
+  const p = createProject();
+  p.pages = [makePage("page", ["frame"])];
+  p.frames.frame = makeFrame({
+    id: "frame",
+    action: "",
+    composition: "",
+    characterIds: [],
+    locationIds: [],
+    texts: [],
+  });
+  const incoming = exportScript(p);
+  const preview = previewImport(p, incoming);
+  p.revision++;
+  expect(() => applyImport(p, preview, {})).toThrow("изменился");
+});

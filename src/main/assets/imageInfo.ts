@@ -1,21 +1,20 @@
 import { nativeImage } from "electron";
-export function decodeImage(bytes: Buffer) {
+import sharp from "sharp";
+export async function decodeImage(bytes: Buffer) {
   if (bytes.length > 100 * 1024 * 1024) throw Error("Файл превышает 100 МБ");
-  const ext = bytes
-    .subarray(0, 8)
-    .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-    ? "png"
-    : bytes[0] === 255 && bytes[1] === 216
-      ? "jpg"
-      : bytes.toString("ascii", 0, 4) === "RIFF" &&
-          bytes.toString("ascii", 8, 12) === "WEBP"
-        ? "webp"
-        : null;
-  if (!ext) throw Error("Поддерживаются только PNG, JPEG, WebP");
-  const image = nativeImage.createFromBuffer(bytes);
+  const pipeline = sharp(bytes, {
+    limitInputPixels: 40_000_000,
+    failOn: "error",
+  });
+  const metadata = await pipeline.metadata();
+  const ext = metadata.format === "jpeg" ? "jpg" : metadata.format;
+  if (!["png", "jpg", "webp"].includes(ext ?? ""))
+    throw Error("Поддерживаются только PNG, JPEG, WebP");
+  const { data, info } = await pipeline
+    .autoOrient()
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  const image = nativeImage.createFromBuffer(data);
   if (image.isEmpty()) throw Error("Не удалось прочитать изображение");
-  const size = image.getSize();
-  if (size.width * size.height > 40_000_000)
-    throw Error("Изображение превышает 40 мегапикселей");
-  return { ext, image, size };
+  return { ext: ext!, image, size: { width: info.width, height: info.height } };
 }

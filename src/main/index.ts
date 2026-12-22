@@ -7,6 +7,7 @@ import { registerArchiveIpc } from "./projects/archiveIpc";
 import { registerAssetIpc } from "./assets/assetIpc";
 import { registerStyleIpc } from "./styles/styleRepository";
 import { registerProjectIpc } from "./projects/projectIpc";
+import { isAllowedDevReload } from "./navigationPolicy";
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string;
 if (process.env.COMIC_TEST_ROOT && !app.isPackaged) {
@@ -40,7 +41,17 @@ function createWindow() {
     },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  win.webContents.on("will-navigate", (e) => e.preventDefault());
+  if (!app.isPackaged)
+    win.webContents.on("console-message", (event) => {
+      if (event.level === "error")
+        console.error(
+          `[renderer] ${event.message} (${event.sourceId}:${event.lineNumber})`,
+        );
+    });
+  win.webContents.on("will-navigate", (e) => {
+    if (!isAllowedDevReload(e.url, MAIN_WINDOW_VITE_DEV_SERVER_URL))
+      e.preventDefault();
+  });
   win.once("ready-to-show", () => win.show());
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL)
     void win.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);

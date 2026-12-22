@@ -12,7 +12,8 @@
     "make": "electron-forge make",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:dev": "playwright test -c playwright.dev.config.ts"
   },
   "dependencies": {
     "@fontsource/comic-neue": "5.3.1",

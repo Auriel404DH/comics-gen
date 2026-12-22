@@ -29,10 +29,13 @@ npm run typecheck
 npm test
 npm run build
 npm run test:e2e
+npm run test:dev
 npm run make
 ```
 
 E2E запускаются после build и проверяют production bundles, без dev server. Тестовые папки создаются во временном каталоге и удаляются после тестов. Артефакты и скриншоты — в test-results.
+
+`npm run test:dev` отдельно проверяет первый показ интерфейса через живой Vite-сервер — тот же режим, что и `npm start`, без ручного обновления окна. После этой проверки для запуска production E2E снова выполните `npm run build`.
 
 ## Что поддерживается
 

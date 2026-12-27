@@ -1,3 +1,4 @@
+import { makeCustom, panelAppearance } from "./panelLayout";
 import { uid, makePage, makeFrame, type Project } from "../../shared/model";
 export function addPage(project: Project, index: number): Project {
   const p = structuredClone(project);
@@ -24,7 +25,9 @@ export function addFrame(
     texts: [],
   });
   page.frameIds.splice(index, 0, id);
-  page.templateId = `grid-${page.frameIds.length}`;
+  if (page.templateId !== "custom")
+    page.templateId = `grid-${page.frameIds.length}`;
+  else page.layoutNeedsAdaptation = true;
   return p;
 }
 export function moveFrame(
@@ -39,10 +42,24 @@ export function moveFrame(
   if (!to || !from) throw Error("Кадр или страница не найдены");
   if (to !== from && to.frameIds.length >= 8)
     throw Error("На странице максимум 8 кадров");
+  const placement =
+    from.templateId === "custom" ? panelAppearance(from, id) : undefined;
   from.frameIds = from.frameIds.filter((f) => f !== id);
   to.frameIds.splice(Math.max(0, index), 0, id);
-  from.templateId = `grid-${from.frameIds.length}`;
-  to.templateId = `grid-${to.frameIds.length}`;
+  if (from.templateId !== "custom")
+    from.templateId = `grid-${from.frameIds.length}`;
+  if (to.templateId !== "custom") to.templateId = `grid-${to.frameIds.length}`;
+  else if (placement && to !== from) {
+    to.panelLayouts ??= {};
+    to.panelLayouts[id] = {
+      ...placement,
+      zIndex:
+        Math.max(-1, ...Object.values(to.panelLayouts).map((r) => r.zIndex)) +
+        1,
+    };
+  }
+  if (from.templateId === "custom") from.layoutNeedsAdaptation = true;
+  if (to.templateId === "custom") to.layoutNeedsAdaptation = true;
   return p;
 }
 export function reorderPages(project: Project, pageIds: string[]): Project {
@@ -65,8 +82,19 @@ export function applyTemplate(
 ): Project {
   const p = structuredClone(project),
     page = p.pages.find((s) => s.id === id)!;
-  if (!new RegExp(`^(grid|hero)-${page.frameIds.length}$`).test(templateId))
+  if (templateId === "custom") {
+    makeCustom(page);
+    return p;
+  }
+  if (
+    !new RegExp(
+      `^(grid|hero|cinema|focus|inset)-${page.frameIds.length}$`,
+    ).test(templateId)
+  )
     throw Error("Шаблон не соответствует числу кадров");
   page.templateId = templateId;
+  delete page.layoutNeedsAdaptation;
+  delete page.panelLayouts;
+  delete page.layoutGeneration;
   return p;
 }

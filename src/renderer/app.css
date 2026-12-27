@@ -396,3 +396,160 @@ select:focus-visible {
   outline: 2px solid #bfe98a;
   outline-offset: 2px;
 }
+.project-home {
+  padding: 48px;
+  max-width: 1600px;
+  margin: auto;
+}
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+.project-card {
+  background: #1a1b22;
+  border: 1px solid #33343f;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.project-cover {
+  height: 210px;
+  background: #22232c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777888;
+}
+.project-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.project-card-body {
+  padding: 20px;
+}
+.project-card .row {
+  flex-wrap: wrap;
+}
+.project-path {
+  overflow-wrap: anywhere;
+  color: #9c9eac;
+}
+.saves-dialog {
+  width: min(720px, 90vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 28px;
+}
+.saves-dialog fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.saves-dialog select {
+  width: 100%;
+}
+.composition-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: 100%;
+}
+.composition-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.composition-tools label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 12px;
+}
+.composition-tools input {
+  width: auto;
+}
+.composition-hint {
+  max-width: 600px;
+  margin: 8px 0 12px;
+  font-size: 12px;
+  color: #a4a6b0;
+  text-align: center;
+}
+.panel-layer-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.panel-controls {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #363740;
+  margin-bottom: 14px;
+}
+.layout-suggestions > button {
+  width: 100%;
+}
+.manual-layout {
+  margin: 14px 0;
+}
+.manual-layout summary,
+.layout-save summary {
+  cursor: pointer;
+  color: #a5a9b5;
+  font-size: 12px;
+  padding: 8px 0;
+}
+.layout-gallery {
+  width: min(1050px, 94vw);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.layout-gallery-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+}
+.layout-gallery-heading h2 {
+  margin-top: 0;
+}
+.layout-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+.layout-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid #3c4148;
+}
+.layout-choice:hover {
+  border-color: #c0ef71;
+}
+.layout-miniature {
+  width: 100%;
+  height: 245px;
+}
+.layout-choice strong {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.layout-save {
+  border-top: 1px solid #343740;
+  padding-top: 8px;
+}

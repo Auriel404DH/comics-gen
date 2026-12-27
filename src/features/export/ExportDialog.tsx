@@ -84,7 +84,10 @@ export function ExportDialog({
         const j = jobs[i];
         setProgress(`${i + 1} / ${jobs.length} · ${j.filename}`);
         const bytes = await renderer.render(
-          buildScene(p, j.pageId, { includeText: j.includeText }),
+          buildScene(p, j.pageId, {
+            includeText: j.includeText,
+            frameId: j.frameId,
+          }),
           j.region,
           j.pageHeight,
         );

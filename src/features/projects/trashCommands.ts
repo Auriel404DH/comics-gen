@@ -30,7 +30,9 @@ export function trashEntity(
       frame: p.frames[id],
     });
     page.frameIds = page.frameIds.filter((f) => f !== id);
-    page.templateId = `grid-${page.frameIds.length}`;
+    if (page.templateId !== "custom")
+      page.templateId = `grid-${page.frameIds.length}`;
+    else page.layoutNeedsAdaptation = true;
     delete p.frames[id];
   } else {
     const f = Object.values(p.frames).find((f) =>
@@ -76,7 +78,9 @@ export function restoreEntity(
       throw Error("Выберите страницу, где меньше 8 кадров");
     p.frames[t.frame!.id] = t.frame!;
     page.frameIds.splice(target?.index ?? t.index, 0, t.frame!.id);
-    page.templateId = `grid-${page.frameIds.length}`;
+    if (page.templateId !== "custom")
+      page.templateId = `grid-${page.frameIds.length}`;
+    else page.layoutNeedsAdaptation = true;
   } else {
     const f = p.frames[t.parentId!];
     if (!f) throw Error("Сначала восстановите кадр");

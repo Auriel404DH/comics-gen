@@ -91,11 +91,17 @@ test("create story, import script, add picture, edit lettering and export clean 
         canvas.toBlob(async (blob) => {
           const dt = new DataTransfer();
           dt.items.add(new File([blob!], "panel.png", { type: "image/png" }));
-          document
-            .querySelector("main")!
-            .dispatchEvent(
-              new DragEvent("drop", { bubbles: true, dataTransfer: dt }),
-            );
+          const bounds = document
+            .querySelector('[aria-label="Страница комикса"] canvas')!
+            .getBoundingClientRect();
+          document.querySelector("main")!.dispatchEvent(
+            new DragEvent("drop", {
+              bubbles: true,
+              dataTransfer: dt,
+              clientX: bounds.left + bounds.width / 2,
+              clientY: bounds.top + bounds.height / 2,
+            }),
+          );
           resolve();
         }),
       );
@@ -124,11 +130,17 @@ test("create story, import script, add picture, edit lettering and export clean 
             dt.items.add(
               new File([blob!], "alternative.png", { type: "image/png" }),
             );
-            document
-              .querySelector("main")!
-              .dispatchEvent(
-                new DragEvent("drop", { bubbles: true, dataTransfer: dt }),
-              );
+            const bounds = document
+              .querySelector('[aria-label="Страница комикса"] canvas')!
+              .getBoundingClientRect();
+            document.querySelector("main")!.dispatchEvent(
+              new DragEvent("drop", {
+                bubbles: true,
+                dataTransfer: dt,
+                clientX: bounds.left + bounds.width / 2,
+                clientY: bounds.top + bounds.height / 2,
+              }),
+            );
             resolve();
           });
         }),

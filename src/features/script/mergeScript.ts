@@ -1,3 +1,4 @@
+import { scenarioId } from "./scriptIdentity";
 import {
   makeFrame,
   makePage,
@@ -11,6 +12,7 @@ import { exportScript } from "./exportScript";
 import { layoutLettering } from "../lettering/layoutLettering";
 import { validateScriptResources } from "./parseScript";
 import { projectSchema } from "../../shared/projectSchema";
+import { variantTextChange } from "./variantTextChange";
 export type Conflict = {
   key: string;
   entityId: string;
@@ -34,6 +36,12 @@ export function previewImport(
   p: Project,
   incoming: ScriptDocument,
 ): ImportPreview {
+  if (
+    p.exchange.scenarioId &&
+    incoming.scenarioId &&
+    p.exchange.scenarioId !== incoming.scenarioId
+  )
+    throw Error("Другой сценарий: создайте отдельный комикс");
   if (incoming.comicId !== p.id)
     throw Error("Другой комикс: создайте отдельный проект");
   if (!same(incoming.style, p.style))
@@ -148,21 +156,20 @@ export function previewImport(
         });
     for (const v of old.variants)
       for (const t of v.lettering) {
-        const next = f.texts.find((s) => s.id === t.sourceTextId),
-          before = bf?.texts.find((s) => s.id === t.sourceTextId);
+        const change = variantTextChange(f, v.id, t, incoming, base);
+        if (change && !preview.updates.includes(f.id))
+          preview.updates.push(f.id);
         if (
-          t.sourceTextId &&
-          (!next ||
-            (!same(next.text, before?.text) &&
-              t.text !== next.text &&
-              t.text !== before?.text))
+          change &&
+          (change.text === null ||
+            (t.text !== change.text && t.text !== change.before))
         )
           preview.conflicts.push({
             key: `${v.id}.${t.id}`,
             entityId: f.id,
             field: `Вариант ${v.id.slice(0, 8)} · текст`,
             local: t.text,
-            incoming: next?.text ?? "(удалить)",
+            incoming: change.text ?? "(удалить)",
             defaultChoice: "local",
           });
       }
@@ -243,6 +250,11 @@ export function applyImport(
     ...structuredClone(oldPages.get(s.id) ?? makePage(s.id, [])),
     templateId: s.templateId,
     frameIds: [...s.frameIds],
+    ...(s.templateId === "custom" &&
+    oldPages.has(s.id) &&
+    !same(oldPages.get(s.id)!.frameIds, s.frameIds)
+      ? { layoutNeedsAdaptation: true }
+      : {}),
   }));
   for (const f of incoming.pages.flatMap((s) => s.frames)) {
     if (!retained.has(f.id)) continue;
@@ -269,22 +281,17 @@ export function applyImport(
     }
     for (const v of old.variants) {
       for (const t of [...v.lettering]) {
-        if (!t.sourceTextId) continue;
-        const next = old.texts.find((s) => s.id === t.sourceTextId),
-          before = bf?.texts.find((s) => s.id === t.sourceTextId);
+        const change = variantTextChange(old, v.id, t, incoming, base);
+        if (!change) continue;
         const conflict = preview.conflicts.some(
           (c) => c.key === `${v.id}.${t.id}`,
         );
         if (conflict && choose(`${v.id}.${t.id}`) === "local") continue;
-        if (!next) {
+        if (change.text === null) {
           v.lettering = v.lettering.filter((x) => x.id !== t.id);
           continue;
         }
-        if (
-          next.text !== before?.text &&
-          (t.text === before?.text || choose(`${v.id}.${t.id}`) === "incoming")
-        )
-          t.text = next.text;
+        t.text = change.text;
       }
       const absent = old.texts.filter(
         (t) =>
@@ -302,7 +309,12 @@ export function applyImport(
     }
     old.prompt.sourceRevision = -1;
   }
-  p.exchange.lastAccepted = structuredClone(incoming);
+  p.exchange.scenarioId = p.exchange.scenarioId ?? scenarioId(incoming);
+  p.exchange.sourceComicId = p.exchange.sourceComicId ?? incoming.comicId;
+  p.exchange.lastAccepted = {
+    ...structuredClone(incoming),
+    scenarioId: p.exchange.scenarioId,
+  };
   p.exchange.lastExported = null;
   p.exchange.revision++;
   p.styleLocked = true;

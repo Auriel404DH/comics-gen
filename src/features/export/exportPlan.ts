@@ -9,6 +9,7 @@ export type ExportOptions = {
 export type ExportJob = {
   filename: string;
   pageId: string;
+  frameId?: string;
   region: Rect;
   includeText: boolean;
   width: number;
@@ -47,6 +48,7 @@ export function planExport(p: Project, o: ExportOptions): ExportJob[] {
         jobs.push({
           filename: `frames/${suffix}/${pn}-frame-${String(fi + 1).padStart(2, "0")}.png`,
           pageId: page.id,
+          frameId: id,
           region: {
             x: left / ratio,
             y: top / ratio,

@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { repository, requireRoot } from "../projects/projectIpc";
+import { repository, requireRoot } from "../projects/projectSession";
 import type { Asset } from "../../shared/model";
 export async function resolveAsset(relative: string): Promise<string> {
   const root = await realpath(requireRoot());

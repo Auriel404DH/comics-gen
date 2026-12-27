@@ -1,5 +1,40 @@
-import type { Project, Style, Asset } from "./model";
+import type {
+  Project,
+  Style,
+  Asset,
+  ScriptDocument,
+  LayoutPreset,
+} from "./model";
+export type ProjectCard = {
+  root: string;
+  id: string;
+  title: string;
+  status: "active" | "completed" | "archived" | "trashed";
+  updatedAt: string;
+  openedAt: string;
+  cover?: string;
+};
+export type Checkpoint = { id: string; name: string; createdAt: string };
+export type ScriptOwner = Pick<ProjectCard, "root" | "id" | "title" | "status">;
 export interface DesktopBridge {
+  listLayoutPresets(): Promise<LayoutPreset[]>;
+  saveLayoutPreset(preset: LayoutPreset): Promise<LayoutPreset>;
+  inspectScript(text: string): Promise<{
+    document: ScriptDocument;
+    projects: ScriptOwner[];
+    errors: string[];
+  }>;
+  createProjectFromScript(document: ScriptDocument): Promise<Project>;
+  listProjects(): Promise<{ projects: ProjectCard[]; errors: string[] }>;
+  openRecentProject(root: string): Promise<Project>;
+  setProjectStatus(
+    root: string,
+    status: ProjectCard["status"] | "restore",
+  ): Promise<void>;
+  revealProject(): Promise<void>;
+  listCheckpoints(): Promise<Checkpoint[]>;
+  createCheckpoint(name: string): Promise<void>;
+  restoreCheckpoint(id: string): Promise<Project>;
   getAppInfo(): Promise<{ version: string }>;
   createProject(): Promise<Project | null>;
   openProject(): Promise<Project | null>;

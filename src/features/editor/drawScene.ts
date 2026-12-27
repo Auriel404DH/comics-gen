@@ -1,3 +1,4 @@
+import { panelContour, panelCenter } from "../pages/panelContour";
 import Konva from "konva";
 import { loadFonts, fontFamilyFor } from "../lettering/fonts";
 import type { SceneDescription } from "./buildScene";
@@ -70,13 +71,32 @@ export function drawScene(
   );
   for (const p of scene.panels) {
     const r = p.rect;
+    const center = panelCenter(p.appearance ?? { shape: "rectangle" });
+    const contour = panelContour(p.appearance ?? { shape: "rectangle" });
     const group = new Konva.Group({
       x: r.x,
       y: r.y,
-      clipX: 0,
-      clipY: 0,
-      clipWidth: r.width,
-      clipHeight: r.height,
+      clipFunc: (ctx: Konva.Context) => {
+        ctx.beginPath();
+        if (p.appearance?.shape === "ellipse")
+          ctx.ellipse(
+            r.width / 2,
+            r.height / 2,
+            r.width / 2,
+            r.height / 2,
+            0,
+            0,
+            Math.PI * 2,
+            false,
+          );
+        else if (contour) {
+          contour.forEach((point, i) => {
+            if (i === 0) ctx.moveTo(point.x * r.width, point.y * r.height);
+            else ctx.lineTo(point.x * r.width, point.y * r.height);
+          });
+          ctx.closePath();
+        } else ctx.rect(0, 0, r.width, r.height);
+      },
       frameId: p.frameId,
       name: "panel",
     });
@@ -107,9 +127,9 @@ export function drawScene(
       group.add(
         new Konva.Text({
           text: "＋ Добавить картинку",
-          x: 10,
-          y: r.height / 2,
-          width: r.width - 20,
+          x: r.width * center.x - r.width * 0.3,
+          y: r.height * center.y - 12,
+          width: r.width * 0.6,
           align: "center",
           fontSize: 24,
           fill: "#9d9e9a",
@@ -180,6 +200,40 @@ export function drawScene(
           name: "text-content",
         }),
       );
+    }
+    const border = p.appearance?.borderWidth ?? 0;
+    if (border > 0) {
+      const shape = p.appearance?.shape;
+      const attrs = {
+        stroke: p.appearance!.borderColor,
+        strokeWidth: border * 2,
+        listening: false,
+      };
+      if (shape === "ellipse")
+        group.add(
+          new Konva.Ellipse({
+            ...attrs,
+            x: r.width / 2,
+            y: r.height / 2,
+            radiusX: r.width / 2,
+            radiusY: r.height / 2,
+          }),
+        );
+      else if (contour)
+        group.add(
+          new Konva.Line({
+            ...attrs,
+            points: contour.flatMap((point) => [
+              point.x * r.width,
+              point.y * r.height,
+            ]),
+            closed: true,
+          }),
+        );
+      else
+        group.add(
+          new Konva.Rect({ ...attrs, width: r.width, height: r.height }),
+        );
     }
   }
   layer.draw();

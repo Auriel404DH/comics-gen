@@ -1,5 +1,7 @@
+import { LayoutSuggestions } from "./LayoutSuggestions";
+import { PanelControls } from "./PanelControls";
 import type { Project, Variant } from "../../shared/model";
-import { moveFrame } from "../pages/pageCommands";
+import { moveFrame, applyTemplate } from "../pages/pageCommands";
 import {
   changeProject,
   showError,
@@ -53,72 +55,111 @@ export function EditorProperties({
       ) : (
         <>
           <h3>Страница {p.pages.indexOf(page) + 1}</h3>
-          <label>Шаблон · {page.frameIds.length} кадров</label>
-          <select
-            value={page.templateId}
-            onChange={(e) =>
-              changeProject((q) => {
-                q.pages.find((s) => s.id === page.id)!.templateId =
-                  e.target.value;
-                return q;
-              })
-            }
-          >
-            <option value={`grid-${page.frameIds.length}`}>
-              Равномерная сетка
-            </option>
-            {page.frameIds.length >= 3 && (
-              <option value={`hero-${page.frameIds.length}`}>
-                Крупный первый кадр
-              </option>
-            )}
-          </select>
-          <div className="field-grid">
-            <div>
-              <label>Фон</label>
-              <input
-                type="color"
-                className="color-input"
-                value={page.background}
-                onChange={(e) =>
+          <LayoutSuggestions key={page.id} project={p} pageId={page.id} />
+          {page.layoutNeedsAdaptation && (
+            <div className="warning" role="status">
+              <p>
+                Состав страницы изменился. Новые кадры могут перекрывать старые.
+                Подберите разметку или проверьте расположение вручную.
+              </p>
+              <button
+                onClick={() =>
                   changeProject((q) => {
-                    q.pages.find((s) => s.id === page.id)!.background =
-                      e.target.value;
+                    delete q.pages.find((s) => s.id === page.id)!
+                      .layoutNeedsAdaptation;
                     return q;
                   })
                 }
-              />
+              >
+                Разметка проверена
+              </button>
             </div>
-            {(["margin", "gutter"] as const).map((key) => (
-              <div key={key}>
-                <label>{key === "margin" ? "Поля" : "Промежутки"}</label>
+          )}
+          <details className="manual-layout">
+            <summary>Настроить страницу вручную</summary>
+            <label>Шаблон · {page.frameIds.length} кадров</label>
+            <select
+              value={page.templateId}
+              onChange={(e) =>
+                changeProject((q) => applyTemplate(q, page.id, e.target.value))
+              }
+            >
+              <option value={`grid-${page.frameIds.length}`}>
+                Равномерная сетка
+              </option>
+              {page.frameIds.length >= 3 && (
+                <option value={`hero-${page.frameIds.length}`}>
+                  Крупный первый кадр
+                </option>
+              )}
+              <option value={`cinema-${page.frameIds.length}`}>
+                Широкие полосы
+              </option>
+              {page.frameIds.length >= 3 && (
+                <option value={`focus-${page.frameIds.length}`}>
+                  Крупный кадр слева
+                </option>
+              )}
+              {page.frameIds.length >= 2 && (
+                <option value={`inset-${page.frameIds.length}`}>
+                  Кадр-вставка поверх большого
+                </option>
+              )}
+              <option value="custom">Свободная композиция</option>
+            </select>
+            <div className="field-grid">
+              <div>
+                <label>Фон</label>
                 <input
-                  type="number"
-                  min={0}
-                  max={key === "margin" ? 150 : 80}
-                  value={page[key]}
+                  type="color"
+                  className="color-input"
+                  value={page.background}
                   onChange={(e) =>
                     changeProject((q) => {
-                      q.pages.find((s) => s.id === page.id)![key] = Math.max(
-                        0,
-                        Math.min(
-                          key === "margin" ? 150 : 80,
-                          Number(e.target.value),
-                        ),
-                      );
+                      q.pages.find((s) => s.id === page.id)!.background =
+                        e.target.value;
                       return q;
                     })
                   }
                 />
               </div>
-            ))}
-          </div>
+              {(["margin", "gutter"] as const).map((key) => (
+                <div key={key}>
+                  <label>{key === "margin" ? "Поля" : "Промежутки"}</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={key === "margin" ? 150 : 80}
+                    value={page[key]}
+                    onChange={(e) =>
+                      changeProject((q) => {
+                        q.pages.find((s) => s.id === page.id)![key] = Math.max(
+                          0,
+                          Math.min(
+                            key === "margin" ? 150 : 80,
+                            Number(e.target.value),
+                          ),
+                        );
+                        return q;
+                      })
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          </details>
         </>
       )}
       {f && (
         <>
           <div className="divider" />
           <h3>Кадр {page?.frameIds.indexOf(f.id)! + 1}</h3>
+          {page && (
+            <details className="manual-layout">
+              <summary>Форма, размер и слои кадра</summary>
+              <PanelControls project={p} pageId={page.id} frameId={f.id} />
+            </details>
+          )}
           <p className="muted">
             {f.action || "Опишите действие в разделе «Сценарий»"}
           </p>

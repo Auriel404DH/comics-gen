@@ -50,7 +50,40 @@ export const frameSchema = scriptFrameSchema.extend({
   }),
   referenceIds: z.array(id),
 });
+export const panelLayoutSchema = rect
+  .extend({
+    shape: z.enum(["rectangle", "ellipse", "slant", "polygon"]),
+    points: z
+      .array(z.object({ x: number.min(0).max(1), y: number.min(0).max(1) }))
+      .min(3)
+      .max(16)
+      .optional(),
+    borderWidth: number.min(0).max(40),
+    borderColor: z.string(),
+    zIndex: number.int(),
+  })
+  .refine(
+    (r) =>
+      r.x >= 0 &&
+      r.y >= 0 &&
+      r.x + r.width <= 1080.01 &&
+      r.y + r.height <= 1920.01,
+    "Кадр выходит за страницу",
+  );
+export const layoutPresetSchema = z.object({
+  id,
+  name: z.string().trim().min(1).max(100),
+  panels: z.array(panelLayoutSchema).min(1).max(8),
+  background: z.string(),
+  margin: number.min(0).max(200),
+  gutter: number.min(0).max(100),
+});
 export const pageSchema = z.object({
+  layoutNeedsAdaptation: z.boolean().optional(),
+  panelLayouts: z.record(z.string(), panelLayoutSchema).optional(),
+  layoutGeneration: z
+    .object({ seed: number.int().nonnegative(), name: z.string() })
+    .optional(),
   id,
   templateId: z.string(),
   frameIds: z.array(id).max(8),
@@ -81,6 +114,15 @@ const asset = z.object({
 });
 export const projectSchema = z
   .object({
+    layoutPresets: z.array(layoutPresetSchema).optional(),
+    library: z
+      .object({
+        status: z.enum(["active", "completed", "archived", "trashed"]),
+        previousStatus: z.enum(["active", "completed", "archived"]).optional(),
+        updatedAt: z.string().optional(),
+        coverAssetId: id.optional(),
+      })
+      .optional(),
     schemaVersion: z.literal(1),
     id,
     revision: number.int().nonnegative(),
@@ -104,6 +146,12 @@ export const projectSchema = z
       }),
     ),
     exchange: z.object({
+      scenarioId: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]+$/)
+        .max(160)
+        .optional(),
+      sourceComicId: z.string().optional(),
       revision: number.int().nonnegative(),
       lastAccepted: scriptSchema.nullable(),
       lastExported: scriptSchema.nullable(),

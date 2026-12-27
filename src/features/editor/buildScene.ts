@@ -1,15 +1,18 @@
 import type {
+  PanelLayout,
   Project,
   Rect,
   Asset,
   Lettering,
   Variant,
 } from "../../shared/model";
+import { panelAppearance, panelOrder } from "../pages/panelLayout";
 import { layoutPage } from "../pages/geometry";
 import { coverFit } from "../frames/coverFit";
 export type ScenePanel = {
   frameId: string;
   rect: Rect;
+  appearance?: PanelLayout;
   asset?: Asset;
   imageRect?: Rect;
   crop?: Variant["crop"];
@@ -24,7 +27,7 @@ export type SceneDescription = {
 export function buildScene(
   p: Project,
   id: string,
-  options: { includeText: boolean },
+  options: { includeText: boolean; frameId?: string },
 ): SceneDescription {
   const page = p.pages.find((s) => s.id === id);
   if (!page) throw Error("Страница не найдена");
@@ -33,19 +36,22 @@ export function buildScene(
     width: 1080,
     height: 1920,
     background: page.background,
-    panels: page.frameIds.map((frameId) => {
-      const f = p.frames[frameId],
-        v = f?.variants.find((a) => a.id === f.activeVariantId),
-        asset = v ? p.assets[v.assetId] : undefined,
-        rect = rects.get(frameId)!;
-      return {
-        frameId,
-        rect,
-        asset,
-        crop: v?.crop,
-        imageRect: asset && v ? coverFit(asset, rect, v.crop) : undefined,
-        lettering: options.includeText ? (v?.lettering ?? []) : [],
-      };
-    }),
+    panels: panelOrder(page)
+      .filter((id) => !options.frameId || id === options.frameId)
+      .map((frameId) => {
+        const f = p.frames[frameId],
+          v = f?.variants.find((a) => a.id === f.activeVariantId),
+          asset = v ? p.assets[v.assetId] : undefined,
+          rect = rects.get(frameId)!;
+        return {
+          frameId,
+          rect,
+          appearance: panelAppearance(page, frameId),
+          asset,
+          crop: v?.crop,
+          imageRect: asset && v ? coverFit(asset, rect, v.crop) : undefined,
+          lettering: options.includeText ? (v?.lettering ?? []) : [],
+        };
+      }),
   };
 }

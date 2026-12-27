@@ -1,6 +1,19 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { DesktopBridge } from "../shared/bridge";
 const bridge: DesktopBridge = {
+  listLayoutPresets: () => ipcRenderer.invoke("layouts:list"),
+  saveLayoutPreset: (preset) => ipcRenderer.invoke("layouts:save", preset),
+  inspectScript: (text) => ipcRenderer.invoke("script:inspect", text),
+  createProjectFromScript: (document) =>
+    ipcRenderer.invoke("script:create-project", document),
+  listProjects: () => ipcRenderer.invoke("library:list"),
+  openRecentProject: (root) => ipcRenderer.invoke("library:open", root),
+  setProjectStatus: (root, status) =>
+    ipcRenderer.invoke("library:status", root, status),
+  revealProject: () => ipcRenderer.invoke("library:reveal"),
+  listCheckpoints: () => ipcRenderer.invoke("checkpoint:list"),
+  createCheckpoint: (name) => ipcRenderer.invoke("checkpoint:create", name),
+  restoreCheckpoint: (id) => ipcRenderer.invoke("checkpoint:restore", id),
   addStyleExample: (style) => ipcRenderer.invoke("styles:example", style),
   readStyleExample: (styleId, assetId) =>
     ipcRenderer.invoke("styles:read-example", styleId, assetId),

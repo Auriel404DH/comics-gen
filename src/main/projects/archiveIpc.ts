@@ -1,8 +1,9 @@
+import { rememberProject } from "./projectRegistry";
 import { dialog, ipcMain } from "electron";
 import path from "node:path";
 import { readProjectArchive, writeProjectArchive } from "./projectArchive";
-import { requireRoot, setActiveRoot } from "./projectIpc";
-import { activeRoot, repository } from "./projectIpc";
+import { requireRoot, setActiveRoot } from "./projectSession";
+import { activeRoot, repository } from "./projectSession";
 import { independentArchiveCopy } from "../../features/projects/archiveCopy";
 import { readFile } from "node:fs/promises";
 import { decodeImage } from "../assets/imageInfo";
@@ -49,6 +50,7 @@ export function registerArchiveIpc() {
       p = independentArchiveCopy(p);
       await repository.save(root, p);
     }
+    await rememberProject(root);
     setActiveRoot(root);
     return p;
   });

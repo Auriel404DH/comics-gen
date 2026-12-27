@@ -64,6 +64,11 @@ export const scriptFrameSchema = z.object({
   texts: z.array(scriptTextSchema),
 });
 export const scriptSchema = z.object({
+  scenarioId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .max(160)
+    .optional(),
   schemaVersion: z.literal(1),
   comicId: id,
   baseExchangeRevision: z.number().int().nonnegative().nullable(),

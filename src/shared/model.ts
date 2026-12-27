@@ -72,7 +72,25 @@ export type Frame = {
   prompt: PromptDraft;
   referenceIds: Id[];
 };
+export type PanelLayout = Rect & {
+  shape: "rectangle" | "ellipse" | "slant" | "polygon";
+  points?: { x: number; y: number }[];
+  borderWidth: number;
+  borderColor: string;
+  zIndex: number;
+};
+export type LayoutPreset = {
+  id: Id;
+  name: string;
+  panels: PanelLayout[];
+  background: string;
+  margin: number;
+  gutter: number;
+};
 export type Page = {
+  layoutNeedsAdaptation?: boolean;
+  layoutGeneration?: { seed: number; name: string };
+  panelLayouts?: Record<Id, PanelLayout>;
   id: Id;
   templateId: string;
   frameIds: Id[];
@@ -110,6 +128,7 @@ export type VariantTextOverride = {
   text: string;
 };
 export type ScriptDocument = {
+  scenarioId?: string;
   schemaVersion: 1;
   comicId: Id;
   baseExchangeRevision: number | null;
@@ -119,6 +138,8 @@ export type ScriptDocument = {
   variantTextOverrides: VariantTextOverride[];
 };
 export type ExchangeState = {
+  scenarioId?: string;
+  sourceComicId?: string;
   revision: number;
   lastAccepted: ScriptDocument | null;
   lastExported: ScriptDocument | null;
@@ -135,6 +156,13 @@ export type TrashItem = {
   variant?: Variant;
 };
 export type Project = {
+  layoutPresets?: LayoutPreset[];
+  library?: {
+    status: "active" | "completed" | "archived" | "trashed";
+    previousStatus?: "active" | "completed" | "archived";
+    updatedAt?: string;
+    coverAssetId?: string;
+  };
   schemaVersion: 1;
   id: Id;
   revision: number;

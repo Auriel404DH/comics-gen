@@ -15,7 +15,9 @@ test("eight large panels export in 4K and empty clean panels have no editor plac
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
-    await expect(page.getByRole('heading',{name:'Сценарий',exact:true})).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Сценарий", exact: true }),
+    ).toBeVisible();
     const p = JSON.parse(
       await readFile(path.join(root, "manifest.json"), "utf8"),
     );
@@ -100,11 +102,20 @@ test("eight large panels export in 4K and empty clean panels have no editor plac
               dt.items.add(
                 new File([blob!], `large-${index}.png`, { type: "image/png" }),
               );
-              document
-                .querySelector("main")!
-                .dispatchEvent(
-                  new DragEvent("drop", { bubbles: true, dataTransfer: dt }),
-                );
+              const bounds = document
+                .querySelector('[aria-label="Страница комикса"] canvas')!
+                .getBoundingClientRect();
+              document.querySelector("main")!.dispatchEvent(
+                new DragEvent("drop", {
+                  bubbles: true,
+                  dataTransfer: dt,
+                  clientX:
+                    bounds.left + bounds.width * (index % 2 ? 0.75 : 0.25),
+                  clientY:
+                    bounds.top +
+                    (bounds.height * (Math.floor(index / 2) + 0.5)) / 4,
+                }),
+              );
               resolve();
             });
           }),

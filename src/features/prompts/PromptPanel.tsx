@@ -4,6 +4,7 @@ import {
   buildPrompt,
   selectReferences,
   buildScenarioPrompt,
+  generationReferences,
 } from "./buildPrompt";
 import {
   changeProject,
@@ -182,15 +183,10 @@ export function PromptPanel({
               try {
                 if (!saveDraft()) return;
                 await flushProject();
-                const current = f?.variants.find(
-                  (v) => v.id === f.activeVariantId,
-                )?.assetId;
-                await window.comics.saveBundle(text, [
-                  ...new Set([
-                    ...(mode === "refine" && current ? [current] : []),
-                    ...refs.filter((r) => r !== current),
-                  ]),
-                ]);
+                await window.comics.saveBundle(
+                  text,
+                  f ? generationReferences(p, f.id, mode, refs) : refs,
+                );
                 setMessage("Пакет сохранён");
               } catch (e) {
                 showError(e);

@@ -4,6 +4,10 @@ export function exportScript(p: Project): ScriptDocument {
     throw Error("Добавьте хотя бы один кадр перед экспортом сценария");
   return {
     schemaVersion: 1,
+    scenarioId:
+      p.exchange.scenarioId ??
+      p.exchange.lastAccepted?.scenarioId ??
+      `scenario-${p.id}`,
     comicId: p.id,
     baseExchangeRevision: p.exchange.revision,
     style: structuredClone(p.style),

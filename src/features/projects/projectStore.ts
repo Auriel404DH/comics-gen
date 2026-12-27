@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Project } from "../../shared/model";
 import { createAutosave } from "./autosave";
 import { projectSchema } from "../../shared/projectSchema";
+import { promptSource } from "../prompts/promptSource";
 type State = { project: Project | null; error: string; saveState: string };
 let state: State = { project: null, error: "", saveState: "" };
 const listeners = new Set<() => void>();
@@ -19,7 +20,7 @@ const autosave = createAutosave(
     emit();
   },
   (e) => {
-    state = { ...state, error: String(e), saveState: "Не сохранено" };
+    state = { ...state, error: String(e), saveState: "Ошибка сохранения" };
     emit();
   },
 );
@@ -31,9 +32,24 @@ export function changeProject(update: (p: Project) => Project) {
   if (!state.project) return;
   try {
     const next = update(structuredClone(state.project));
+    for (const [id, frame] of Object.entries(next.frames)) {
+      const before = state.project.frames[id];
+      if (
+        before &&
+        frame.prompt.text &&
+        JSON.stringify(frame.prompt) === JSON.stringify(before.prompt) &&
+        promptSource(state.project, id) !== promptSource(next, id)
+      )
+        frame.prompt.sourceRevision = -1;
+    }
     next.revision = state.project.revision + 1;
+    next.library = {
+      ...next.library,
+      status: next.library?.status ?? "active",
+      updatedAt: new Date().toISOString(),
+    };
     const validated = projectSchema.parse(next);
-    state = { ...state, project: validated, saveState: "Сохранение…" };
+    state = { ...state, project: validated, saveState: "Сохраняется…" };
     autosave.schedule(next);
     emit();
     return true;

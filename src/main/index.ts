@@ -6,6 +6,8 @@ import { registerExportIpc } from "./export/exportIpc";
 import { registerArchiveIpc } from "./projects/archiveIpc";
 import { registerAssetIpc } from "./assets/assetIpc";
 import { registerStyleIpc } from "./styles/styleRepository";
+import { registerScriptIpc } from "./projects/scriptIpc";
+import { registerLibraryIpc } from "./projects/libraryIpc";
 import { registerProjectIpc } from "./projects/projectIpc";
 import { isAllowedDevReload } from "./navigationPolicy";
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
@@ -89,6 +91,8 @@ if (ownsInstance && !squirrelStartup)
   app.whenReady().then(() => {
     ipcMain.handle("app:info", () => ({ version: app.getVersion() }));
     registerProjectIpc();
+    registerLibraryIpc();
+    registerScriptIpc();
     registerStyleIpc();
     registerAssetIpc();
     registerArchiveIpc();

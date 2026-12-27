@@ -63,7 +63,7 @@ test("npm start renders the editor through the live Vite server", async () => {
     });
 
     await expect(
-      page.getByRole("navigation", { name: "Страницы и кадры" }),
+      page.getByRole("navigation", { name: "Разделы комиксов" }),
       `Live renderer errors: ${errors.join("\n")}`,
     ).toBeVisible({ timeout: 10000 });
     await expect(
@@ -78,7 +78,7 @@ test("npm start renders the editor through the live Vite server", async () => {
       page.evaluate(() => location.reload()),
     ]);
     await expect(
-      page.getByRole("navigation", { name: "Страницы и кадры" }),
+      page.getByRole("navigation", { name: "Разделы комиксов" }),
     ).toBeVisible();
     await mkdir("test-results", { recursive: true });
     await page.screenshot({ path: "test-results/dev-start.png" });

@@ -6,7 +6,11 @@ import path from "node:path";
 import { defaultStyle, type Style, type Asset } from "../../shared/model";
 import { styleSchema } from "../../shared/scriptSchema";
 import { atomicWrite } from "../projects/atomicWrite";
-import { repository, requireRoot, activeRoot } from "../projects/projectIpc";
+import {
+  repository,
+  requireRoot,
+  activeRoot,
+} from "../projects/projectSession";
 type Entry = { style: Style; assets: Record<string, Asset> };
 const stagedExamples = new Map<string, Asset>();
 const root = () => path.join(app.getPath("userData"), "styles");

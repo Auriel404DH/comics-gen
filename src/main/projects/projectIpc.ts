@@ -1,34 +1,20 @@
 import { app, BrowserWindow, dialog, ipcMain, clipboard } from "electron";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
-import { ProjectRepository } from "./projectRepository";
+import { repository, requireRoot, setActiveRoot } from "./projectSession";
+import { comicsRoot, rememberProject } from "./projectRegistry";
 import { createProject, type Project } from "../../shared/model";
-export const repository = new ProjectRepository();
-export let activeRoot: string | undefined;
-export function setActiveRoot(root: string) {
-  activeRoot = root;
-}
-export function requireRoot() {
-  if (!activeRoot) throw Error("Сначала откройте проект");
-  return activeRoot;
-}
 export function registerProjectIpc() {
   ipcMain.handle("project:create", async () => {
-    const folder = process.env.COMIC_TEST_ROOT
-      ? { canceled: false, filePaths: [process.env.COMIC_TEST_ROOT] }
-      : await dialog.showOpenDialog({
-          title: "Папка нового проекта",
-          properties: ["openDirectory", "createDirectory"],
-        });
-    if (folder.canceled) return null;
-    const root = folder.filePaths[0];
+    const p = createProject();
+    const root = process.env.COMIC_TEST_ROOT || path.join(comicsRoot(), p.id);
     await mkdir(root, { recursive: true });
     if ((await readdir(root)).includes("manifest.json"))
       throw Error(
         "В папке уже есть проект. Откройте его или выберите другую папку.",
       );
-    const p = createProject();
     await repository.create(root, p);
+    await rememberProject(root);
     setActiveRoot(root);
     return p;
   });
@@ -36,6 +22,9 @@ export function registerProjectIpc() {
     const r = await dialog.showOpenDialog({ properties: ["openDirectory"] });
     if (r.canceled) return null;
     const p = await repository.load(r.filePaths[0]);
+    if (p.library?.status === "trashed")
+      throw Error("Сначала восстановите комикс из корзины на главной");
+    await rememberProject(r.filePaths[0]);
     setActiveRoot(r.filePaths[0]);
     return p;
   });

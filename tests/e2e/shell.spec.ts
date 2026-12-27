@@ -5,10 +5,10 @@ test("desktop shell isolates Node and exposes only the app bridge", async () => 
     const page = await app.firstWindow();
     await expect(page).toHaveTitle("Редактор комиксов");
     await expect(
-      page.getByRole("navigation", { name: "Страницы и кадры" }),
+      page.getByRole("heading", { name: "Мои комиксы" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("complementary", { name: "Настройки" }),
+      page.getByRole("navigation", { name: "Разделы комиксов" }),
     ).toBeVisible();
     expect(await page.evaluate(() => typeof (window as any).require)).toBe(
       "undefined",

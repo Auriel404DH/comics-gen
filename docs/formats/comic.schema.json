@@ -499,6 +499,12 @@
         ],
         "additionalProperties": false
       }
+    },
+    "scenarioId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "maxLength": 160,
+      "description": "Stable scenario identity, independent of comicId. Preserve it across revisions and imports."
     }
   },
   "required": [

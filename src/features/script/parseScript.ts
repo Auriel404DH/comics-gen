@@ -1,3 +1,5 @@
+import { scriptAssetIds } from "./scriptResources";
+import { scenarioId } from "./scriptIdentity";
 import { scriptSchema } from "../../shared/scriptSchema";
 import {
   type ScriptDocument,
@@ -7,12 +9,7 @@ import {
 } from "../../shared/model";
 import { projectSchema } from "../../shared/projectSchema";
 export function validateScriptResources(p: Project, script: ScriptDocument) {
-  for (const id of [
-    ...script.story.assetIds,
-    ...script.style.exampleAssetIds,
-    ...script.story.characters.flatMap((c) => c.assetIds),
-    ...script.story.locations.flatMap((l) => l.assetIds),
-  ])
+  for (const id of scriptAssetIds(script))
     if (!p.assets[id]) throw Error(`Референс ${id} отсутствует в проекте`);
 }
 export type ValidationIssue = { path: string; message: string };
@@ -90,7 +87,10 @@ export function createFromScript(
     !draft.exchange.lastExported;
   if (script.comicId !== draft.id && !standalone)
     throw Error("Сценарий принадлежит другому комиксу");
-  if (!standalone && JSON.stringify(script.style) !== JSON.stringify(draft.style))
+  if (
+    !standalone &&
+    JSON.stringify(script.style) !== JSON.stringify(draft.style)
+  )
     throw Error("Стиль сценария отличается от выбранного");
   const p = structuredClone(draft);
   if (standalone) p.style = structuredClone(script.style);
@@ -106,7 +106,12 @@ export function createFromScript(
     script.pages.flatMap((s) => s.frames.map((f) => [f.id, makeFrame(f)])),
   );
   p.styleLocked = true;
-  p.exchange.lastAccepted = structuredClone(script);
+  p.exchange.scenarioId = scenarioId(script);
+  p.exchange.sourceComicId = script.comicId;
+  p.exchange.lastAccepted = {
+    ...structuredClone(script),
+    scenarioId: p.exchange.scenarioId,
+  };
   p.exchange.lastAccepted.comicId = p.id;
   return projectSchema.parse(p);
 }

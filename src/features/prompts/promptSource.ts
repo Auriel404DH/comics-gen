@@ -22,7 +22,8 @@ export function promptSource(project: Project, id: string): string {
   const page = project.pages.find((page) => page.frameIds.includes(id));
   const panel = page && panelAppearance(page, id);
   return JSON.stringify({
-    prompt: buildPrompt(project, id, mode, config?.notes ?? "", refs),
+    prompt: buildPrompt(project, id, mode, config?.notes ?? "", refs, config),
+    profile: project.style.profile,
     styleId: project.style.id,
     styleReferences: project.style.exampleAssetIds,
     characters: project.story.characters.filter((c) =>

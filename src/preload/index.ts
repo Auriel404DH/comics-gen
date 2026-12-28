@@ -25,7 +25,8 @@ const bridge: DesktopBridge = {
   importImage: (file) => ipcRenderer.invoke("asset:import", file),
   readAsset: (a, o, small) => ipcRenderer.invoke("asset:read", a, o, small),
   saveOriginal: (id) => ipcRenderer.invoke("asset:original", id),
-  saveBundle: (text, ids) => ipcRenderer.invoke("prompt:bundle", text, ids),
+  saveBundle: (text, ids, references) =>
+    ipcRenderer.invoke("prompt:bundle", text, ids, references),
   listStyles: () => ipcRenderer.invoke("styles:list"),
   saveStyle: (style) => ipcRenderer.invoke("styles:save", style),
   selectLibraryStyle: (id) => ipcRenderer.invoke("styles:select", id),

@@ -1,4 +1,5 @@
 import type { ArtisticProfile } from "./artisticProfileSchema";
+import type { PromptConfig, PromptRecord } from "./promptSchema";
 export type Id = string;
 export type Rect = { x: number; y: number; width: number; height: number };
 export type Asset = {
@@ -33,6 +34,14 @@ export type Lettering = {
   style: TextStyle;
 };
 export type Variant = {
+  review?: "imported" | "approved" | "rejected" | "needs-refinement";
+  excludeFromReferences?: boolean;
+  generation?: {
+    importedAt: string;
+    frameId: Id;
+    prompt?: PromptRecord;
+    staleAtImport?: boolean;
+  };
   id: Id;
   assetId: Id;
   crop: { scale: number; offsetX: number; offsetY: number };
@@ -52,16 +61,14 @@ export type ScriptText = {
   speakerId?: Id;
 };
 export type PromptDraft = {
+  recordId?: Id;
   text: string;
   sourceRevision: number;
   manuallyEdited: boolean;
-  config?: {
-    mode: "initial" | "refine" | "fresh";
-    notes: string;
-    referenceIds: Id[];
-  };
+  config?: PromptConfig;
 };
 export type Frame = {
+  promptHistory?: PromptRecord[];
   id: Id;
   action: string;
   composition: string;

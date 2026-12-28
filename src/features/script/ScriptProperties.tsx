@@ -7,12 +7,9 @@ import {
 import { StyleTextDefaults } from "../styles/StyleTextDefaults";
 import { ReferenceEditor } from "../frames/ReferenceEditor";
 import { createStyleCopy } from "../styles/styleService";
-import {
-  buildPrompt,
-  buildStyleTestPrompt,
-  selectReferences,
-  generationReferences,
-} from "../prompts/buildPrompt";
+import { buildContextPackage } from "../prompts/contextPackage";
+import { buildStoryPromptBundle } from "../prompts/storyPromptBundle";
+import { buildStyleTestPrompt } from "../prompts/buildPrompt";
 export function ScriptProperties({
   project: p,
   run: action,
@@ -111,47 +108,22 @@ export function ScriptProperties({
           Запрос сценария
         </button>
         <button
+          onClick={() =>
+            window.comics.copyText(buildContextPackage(p)).catch(showError)
+          }
+        >
+          Копировать контекст чата
+        </button>
+        <button
           disabled={!p.pages.length}
           onClick={() =>
             action(async () => {
               await flushProject();
-              const packets = p.pages
-                .flatMap((s) => s.frameIds)
-                .map((id) => {
-                  const f = p.frames[id],
-                    c = f.prompt.config,
-                    refs =
-                      c?.referenceIds ??
-                      (f.referenceIds.length
-                        ? f.referenceIds
-                        : selectReferences(p, id));
-                  if (f.prompt.text && f.prompt.sourceRevision < 0)
-                    throw Error(
-                      "Есть устаревшие промпты. Проверьте и подтвердите их в соответствующих кадрах.",
-                    );
-                  return {
-                    text:
-                      f.prompt.text ||
-                      buildPrompt(
-                        p,
-                        id,
-                        c?.mode ?? "initial",
-                        c?.notes ?? "",
-                        refs,
-                      ),
-                    refs: generationReferences(
-                      p,
-                      id,
-                      c?.mode ?? "initial",
-                      refs,
-                    ),
-                  };
-                });
+              const bundle = buildStoryPromptBundle(p);
               await window.comics.saveBundle(
-                packets
-                  .map((packet, i) => `PANEL ${i + 1}\n${packet.text}`)
-                  .join("\n\n---\n\n"),
-                [...new Set(packets.flatMap((packet) => packet.refs))],
+                bundle.text,
+                bundle.references.map((r) => r.assetId),
+                bundle.references,
               );
             })
           }

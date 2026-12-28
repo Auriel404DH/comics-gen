@@ -21,23 +21,35 @@ function fixture() {
     },
   ];
   p.frames.f.activeVariantId = "v";
+  p.assets.current = {
+    id: "current",
+    path: "assets/current.png",
+    mime: "image/png",
+    width: 100,
+    height: 100,
+  };
   p.pages = [makePage("page", ["f"])];
   return p;
 }
-it("distinguishes refine from fresh and includes all three context levels", () => {
+it("distinguishes refine from fresh and reserves global setting for full context", () => {
   const p = fixture();
-  expect(buildPrompt(p, "f", "refine", "More light", [])).toContain("current");
+  expect(buildPrompt(p, "f", "refine", "More light", [])).toContain(
+    "Reference 1 — previous-variant",
+  );
   const fresh = buildPrompt(p, "f", "fresh", "", []);
   expect(fresh).not.toContain("current");
-  expect(fresh).toContain("Mars");
+  expect(fresh).not.toContain("Mars");
+  expect(
+    buildPrompt(p, "f", "fresh", "", [], { detail: "full-context" }),
+  ).toContain("Mars");
   expect(fresh).toContain("Open the hatch");
   expect(fresh).toContain("no text");
   expect(selectReferences(p, "f")).not.toContain("current");
 });
 it("keeps a manually selected current image in fresh while avoiding an edit instruction", () => {
   const prompt = buildPrompt(fixture(), "f", "fresh", "", ["current"]);
-  expect(prompt).toContain("1. current:");
-  expect(prompt).not.toContain("previous panel to refine");
+  expect(prompt).toContain("Reference 1 — continuity");
+  expect(prompt).not.toContain("previous-variant");
 });
 it("includes the panel proportions and updates them after a layout change", () => {
   const p = fixture();

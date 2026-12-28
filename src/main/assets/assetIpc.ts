@@ -10,6 +10,8 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import { promptReferenceSchema } from "../../shared/promptSchema";
 import { repository, requireRoot } from "../projects/projectSession";
 import type { Asset } from "../../shared/model";
 export async function resolveAsset(relative: string): Promise<string> {
@@ -100,30 +102,50 @@ export function registerAssetIpc() {
     if (r.filePath && !r.canceled)
       await copyFile(await resolveAsset(a.path), r.filePath);
   });
-  ipcMain.handle("prompt:bundle", async (_e, text: string, ids: string[]) => {
-    const r = await dialog.showOpenDialog({
-      title: "Папка для запроса и референсов",
-      properties: ["openDirectory", "createDirectory"],
-    });
-    if (r.canceled) return;
-    const destination = path.join(r.filePaths[0], `request-${Date.now()}`);
-    await mkdir(path.join(destination, "refs"), { recursive: true });
-    const p = await repository.load(requireRoot());
-    await writeFile(path.join(destination, "prompt.txt"), text, "utf8");
-    const manifest = [];
-    for (const id of [...new Set(ids)]) {
-      const a = p.assets[id];
-      if (!a) throw Error(`Референс ${id} не найден`);
-      const filename = `${id}${path.extname(a.previewPath ?? a.path)}`;
-      await copyFile(
-        await resolveAsset(a.previewPath ?? a.path),
-        path.join(destination, "refs", filename),
+  ipcMain.handle(
+    "prompt:bundle",
+    async (_e, text: string, ids: string[], rawReferences?: unknown) => {
+      z.string().parse(text);
+      z.array(z.string().regex(/^[A-Za-z0-9_-]+$/)).parse(ids);
+      const references = z
+        .array(promptReferenceSchema)
+        .parse(rawReferences ?? []);
+      const r = await dialog.showOpenDialog({
+        title: "Папка для запроса и референсов",
+        properties: ["openDirectory", "createDirectory"],
+      });
+      if (r.canceled) return;
+      const destination = path.join(r.filePaths[0], `request-${Date.now()}`);
+      await mkdir(path.join(destination, "refs"), { recursive: true });
+      const p = await repository.load(requireRoot());
+      await writeFile(path.join(destination, "prompt.txt"), text, "utf8");
+      const manifest = [];
+      for (const id of [...new Set(ids)]) {
+        const a = p.assets[id];
+        if (!a) throw Error(`Референс ${id} не найден`);
+        const filename = `${id}${path.extname(a.previewPath ?? a.path)}`;
+        await copyFile(
+          await resolveAsset(a.previewPath ?? a.path),
+          path.join(destination, "refs", filename),
+        );
+        const ref = references.find((r) => r.assetId === id);
+        manifest.push({
+          id,
+          file: `refs/${filename}`,
+          ...(ref
+            ? {
+                role: ref.role,
+                priority: ref.priority,
+                instruction: ref.instruction,
+                entityId: ref.entityId,
+              }
+            : {}),
+        });
+      }
+      await writeFile(
+        path.join(destination, "references.json"),
+        JSON.stringify(manifest, null, 2),
       );
-      manifest.push({ id, file: `refs/${filename}` });
-    }
-    await writeFile(
-      path.join(destination, "references.json"),
-      JSON.stringify(manifest, null, 2),
-    );
-  });
+    },
+  );
 }

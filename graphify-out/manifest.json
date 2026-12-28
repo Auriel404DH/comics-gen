@@ -57,9 +57,9 @@
     "semantic_hash": "378be1b90011da03b7a8da9816f2aa3d"
   },
   "src/features/editor/EditorProperties.tsx": {
-    "mtime": 1798329388.9777124,
-    "seen": 1798329463.1922271,
-    "ast_hash": "7259a70bd11ab84fad525b0a007773df",
+    "mtime": 1798460242.2231157,
+    "seen": 1798461093.44315,
+    "ast_hash": "8468c911ae8e385298b9ad93830d047a",
     "semantic_hash": ""
   },
   "src/features/editor/LayoutSuggestions.tsx": {
@@ -147,10 +147,10 @@
     "semantic_hash": "3a1cab87c6d7076a461269ff52d47c77"
   },
   "src/features/frames/variantCommands.ts": {
-    "mtime": 1797934380.623972,
-    "seen": 1798325777.2044942,
-    "ast_hash": "5b8b4d8ac066f91e187ee039fbea0d70",
-    "semantic_hash": "5b8b4d8ac066f91e187ee039fbea0d70"
+    "mtime": 1798460940.41729,
+    "seen": 1798461093.44315,
+    "ast_hash": "bf6791dc0486b18e9a945d27cabfffdc",
+    "semantic_hash": ""
   },
   "src/features/lettering/LetteringProperties.tsx": {
     "mtime": 1797933902.2314122,
@@ -297,27 +297,27 @@
     "semantic_hash": "7cda8313b4524321a3b5199758bf9b74"
   },
   "src/features/projects/trashCommands.ts": {
-    "mtime": 1798329212.9639697,
-    "seen": 1798329463.1922271,
-    "ast_hash": "af076b17dfac20aa7ec317242c40d0bc",
+    "mtime": 1798460940.4550002,
+    "seen": 1798461093.44315,
+    "ast_hash": "6a0ee37b99fcf15910964aa71f5dc4d0",
     "semantic_hash": ""
   },
   "src/features/prompts/PromptPanel.tsx": {
-    "mtime": 1798328960.5656037,
-    "seen": 1798329463.1922271,
-    "ast_hash": "a7191c2b801589de63a5bc6a0850b0dc",
+    "mtime": 1798460940.3568354,
+    "seen": 1798461093.44315,
+    "ast_hash": "c6cb2a63ebaed1273e978d4222028d10",
     "semantic_hash": ""
   },
   "src/features/prompts/buildPrompt.test.ts": {
-    "mtime": 1798329388.5141232,
-    "seen": 1798329463.1922271,
-    "ast_hash": "b473e6d39d83db05514a0c25f6afc97c",
+    "mtime": 1798460940.1274748,
+    "seen": 1798461093.44315,
+    "ast_hash": "39ec70bcd42efbf285a473691afcfc21",
     "semantic_hash": ""
   },
   "src/features/prompts/buildPrompt.ts": {
-    "mtime": 1798414701.3611364,
-    "seen": 1798414887.180367,
-    "ast_hash": "c2131807d83af7ce32d7e9ce3dca74e6",
+    "mtime": 1798460940.1400995,
+    "seen": 1798461093.44315,
+    "ast_hash": "abc2fa198ec753eec1e5d79c2fb225a1",
     "semantic_hash": ""
   },
   "src/features/script/ImportScriptDialog.tsx": {
@@ -417,9 +417,9 @@
     "semantic_hash": ""
   },
   "src/main/assets/assetIpc.ts": {
-    "mtime": 1798326310.144948,
-    "seen": 1798326526.0950687,
-    "ast_hash": "a7896e70d7a2f31061a9c8fd9e80eacc",
+    "mtime": 1798460940.54593,
+    "seen": 1798461093.44315,
+    "ast_hash": "6ed22f226d7f7396e2d7a068502d9952",
     "semantic_hash": ""
   },
   "src/main/assets/imageInfo.ts": {
@@ -549,10 +549,10 @@
     "semantic_hash": ""
   },
   "src/preload/index.ts": {
-    "mtime": 1797954341.1455805,
-    "seen": 1798325777.2160363,
-    "ast_hash": "2a4e696e3f941d69151def887d39b77f",
-    "semantic_hash": "2a4e696e3f941d69151def887d39b77f"
+    "mtime": 1798460940.091712,
+    "seen": 1798461093.44315,
+    "ast_hash": "3c5206df520f39b597ddabf1e82d4356",
+    "semantic_hash": ""
   },
   "src/renderer/App.tsx": {
     "mtime": 1798326310.3296597,
@@ -574,21 +574,21 @@
     "semantic_hash": "9657841320bdce5c3ade8c016d946a87"
   },
   "src/shared/bridge.ts": {
-    "mtime": 1798414267.2122183,
-    "seen": 1798414887.180367,
-    "ast_hash": "88d08b0e7c296f815c721b5bb8459009",
+    "mtime": 1798460940.0743303,
+    "seen": 1798461093.44315,
+    "ast_hash": "70046c9018ccbd67cc3f31c0dbb2fc19",
     "semantic_hash": ""
   },
   "src/shared/model.ts": {
-    "mtime": 1798414266.2413,
-    "seen": 1798414887.180367,
-    "ast_hash": "0a974f61707fb24b821c983ca2569d4c",
+    "mtime": 1798460939.995035,
+    "seen": 1798461093.44315,
+    "ast_hash": "0a22350d43f471405f8f69a8b09d1c6a",
     "semantic_hash": ""
   },
   "src/shared/projectSchema.ts": {
-    "mtime": 1798414266.9055595,
-    "seen": 1798414887.180367,
-    "ast_hash": "34608df3bd1f9c9694d7a3f0e7f7267f",
+    "mtime": 1798460940.054939,
+    "seen": 1798461093.44315,
+    "ast_hash": "69e3b26e20261d37d53635169b8e6eb6",
     "semantic_hash": ""
   },
   "src/shared/scriptSchema.ts": {
@@ -749,9 +749,9 @@
     "semantic_hash": ""
   },
   "src/features/script/ScriptProperties.tsx": {
-    "mtime": 1798414744.6789763,
-    "seen": 1798414887.180367,
-    "ast_hash": "84654d56f83dbc66ea2204662273973c",
+    "mtime": 1798460940.5204005,
+    "seen": 1798461093.44315,
+    "ast_hash": "2e5534190bb29d3968dbd7b692eee8b2",
     "semantic_hash": ""
   },
   "src/features/script/scriptResources.ts": {
@@ -833,9 +833,9 @@
     "semantic_hash": ""
   },
   "docs/user-guide.md": {
-    "mtime": 1798329637.1219811,
-    "seen": 1798329772.4664314,
-    "ast_hash": "7560ff163decbea983e5b5777b40104c",
+    "mtime": 1798461244.7023609,
+    "seen": 1798461249.4918919,
+    "ast_hash": "192a0b21fb05f12d67c0137cbd48f510",
     "semantic_hash": ""
   },
   "resources/THIRD_PARTY_NOTICES.md": {
@@ -869,9 +869,9 @@
     "semantic_hash": ""
   },
   "src/features/prompts/promptSource.ts": {
-    "mtime": 1798329388.6399553,
-    "seen": 1798329463.1922271,
-    "ast_hash": "78cc73582e17bbd125cd05201a820b27",
+    "mtime": 1798460940.2490883,
+    "seen": 1798461093.44315,
+    "ast_hash": "debf3f3fc6a39bfb56cc7b3cdfa07c56",
     "semantic_hash": ""
   },
   "src/features/script/variantTextChange.ts": {
@@ -881,9 +881,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/process-regressions.spec.ts": {
-    "mtime": 1798329389.0209594,
-    "seen": 1798329463.1922271,
-    "ast_hash": "a6f1cafa577ac75fef6a9b338a8c9664",
+    "mtime": 1798460940.6445377,
+    "seen": 1798461093.44315,
+    "ast_hash": "c83d2ef8035c1aacbc6adb27f9be7543",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_AUDIT_v2.1.md": {
@@ -1010,6 +1010,138 @@
     "mtime": 1798414393.6681998,
     "seen": 1798414887.180367,
     "ast_hash": "667432a63c741adb368ebec0af92ac99",
+    "semantic_hash": ""
+  },
+  "src/features/frames/VariantGenerationInfo.tsx": {
+    "mtime": 1798460940.4284105,
+    "seen": 1798461093.44315,
+    "ast_hash": "243948fc522a1ab7acaaf5297a0ea355",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/PromptControls.tsx": {
+    "mtime": 1798460940.3146827,
+    "seen": 1798461093.44315,
+    "ast_hash": "d58fc13c2a2584299316d29333ab90be",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/PromptHistoryView.tsx": {
+    "mtime": 1798460940.3262258,
+    "seen": 1798461093.44315,
+    "ast_hash": "e3cd9fa73a69487d60cfefc42b41fa07",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/PromptReferencePicker.tsx": {
+    "mtime": 1798460940.3850203,
+    "seen": 1798461093.44315,
+    "ast_hash": "71c1665312b9028da492dc7db73464e2",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/PromptReviewTools.tsx": {
+    "mtime": 1798460940.3994467,
+    "seen": 1798461093.44315,
+    "ast_hash": "9bffc8747e1e382e2b63738927bb50ed",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/contextPackage.ts": {
+    "mtime": 1798460940.151888,
+    "seen": 1798461093.44315,
+    "ast_hash": "b028b0a676b59e2773cb5bb6459a350a",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/formatPanelPrompt.ts": {
+    "mtime": 1798460940.1643012,
+    "seen": 1798461093.44315,
+    "ast_hash": "075dfc73ecd23b4df0e19240b9551900",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/panelPromptContext.ts": {
+    "mtime": 1798460940.1756833,
+    "seen": 1798461093.44315,
+    "ast_hash": "1b5b456ebc4a1c489fee16283486221c",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/promptCorrections.ts": {
+    "mtime": 1798460940.183554,
+    "seen": 1798461093.44315,
+    "ast_hash": "3d2d463a297d67e7b7681fe1991ecdcb",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/promptEngine.test.ts": {
+    "mtime": 1798460940.2023592,
+    "seen": 1798461093.44315,
+    "ast_hash": "712fcda5151c91f43c856c86bbbdebfa",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/promptHistory.test.ts": {
+    "mtime": 1798460940.2238493,
+    "seen": 1798461093.44315,
+    "ast_hash": "627c86bfe3dedcb83bc150dc4805d8df",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/promptHistory.ts": {
+    "mtime": 1798460940.2410827,
+    "seen": 1798461093.44315,
+    "ast_hash": "0ff3755e32b09b206347ed8f3973c72f",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/referenceSelection.ts": {
+    "mtime": 1798460940.2789586,
+    "seen": 1798461093.44315,
+    "ast_hash": "1760222fb749c5d3d3ad6a05ba41ad26",
+    "semantic_hash": ""
+  },
+  "src/features/prompts/storyPromptBundle.ts": {
+    "mtime": 1798460940.2892094,
+    "seen": 1798461093.44315,
+    "ast_hash": "e71fde28beb01ab64f1dfce8a752c0c5",
+    "semantic_hash": ""
+  },
+  "src/main/assets/promptBundle.test.ts": {
+    "mtime": 1798460940.559454,
+    "seen": 1798461093.44315,
+    "ast_hash": "c0a71efdc1fc6e6cf545ca3762a9e094",
+    "semantic_hash": ""
+  },
+  "src/shared/promptAssets.ts": {
+    "mtime": 1798460939.949693,
+    "seen": 1798461093.44315,
+    "ast_hash": "6460455061299a9ec68193f112621ffe",
+    "semantic_hash": ""
+  },
+  "src/shared/promptSchema.ts": {
+    "mtime": 1798460939.9296117,
+    "seen": 1798461093.44315,
+    "ast_hash": "582c82ad54928d4c68ac6fd0231db3b7",
+    "semantic_hash": ""
+  },
+  "tests/e2e/prompt-engine.spec.ts": {
+    "mtime": 1798460940.5935445,
+    "seen": 1798461093.44315,
+    "ast_hash": "ff3709e947978a90c7b809cbb9fa68ca",
+    "semantic_hash": ""
+  },
+  "docs/COMIC_STUDIO_STAGE_A_TECHNICAL.md": {
+    "mtime": 1798414991.0743215,
+    "seen": 1798461093.44315,
+    "ast_hash": "de036a3e4435231ce90c77a8ee70feef",
+    "semantic_hash": ""
+  },
+  "resources/prompts/art-direction.txt": {
+    "mtime": 1798459864.213417,
+    "seen": 1798461093.44315,
+    "ast_hash": "a44f055b845f3e107e8403250a04f128",
+    "semantic_hash": ""
+  },
+  "resources/styles/README.md": {
+    "mtime": 1798414952.3223681,
+    "seen": 1798461093.44315,
+    "ast_hash": "c21232684ec99eb7de3eab4a1f2d8faf",
+    "semantic_hash": ""
+  },
+  "docs/COMIC_STUDIO_STAGE_B.md": {
+    "mtime": 1798461244.3391917,
+    "seen": 1798461249.4918919,
+    "ast_hash": "fa796a8820a4c6337a88135eb41b5c14",
     "semantic_hash": ""
   },
   "package-lock.json": {

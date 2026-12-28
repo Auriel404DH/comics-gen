@@ -5,6 +5,7 @@ import type {
   ScriptDocument,
   LayoutPreset,
 } from "./model";
+import type { PromptReference } from "./promptSchema";
 export type ProjectCard = {
   root: string;
   id: string;
@@ -59,7 +60,11 @@ export interface DesktopBridge {
     editorPreview?: boolean,
   ): Promise<string>;
   saveOriginal(assetId: string): Promise<void>;
-  saveBundle(text: string, assetIds: string[]): Promise<void>;
+  saveBundle(
+    text: string,
+    assetIds: string[],
+    references?: PromptReference[],
+  ): Promise<void>;
   saveArchive(): Promise<void>;
   openArchive(): Promise<Project | null>;
   chooseExportDirectory(): Promise<string | null>;

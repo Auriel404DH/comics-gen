@@ -148,18 +148,22 @@ test("manual references, stale prompts, returned lettering and custom-layout war
     const refs = JSON.parse(
       await readFile(path.join(root, folder, "references.json"), "utf8"),
     );
-    expect(refs).toEqual([{ id: assetId, file: `refs/${assetId}.png` }]);
+    expect(refs).toEqual([
+      expect.objectContaining({
+        id: assetId,
+        file: `refs/${assetId}.png`,
+        role: "continuity",
+      }),
+    ]);
     expect(
       (await readFile(path.join(root, folder, refs[0].file))).length,
     ).toBeGreaterThan(0);
     await page.getByRole("button", { name: "Закрыть", exact: true }).click();
 
     await page.getByRole("button", { name: "≡ Сценарий", exact: true }).click();
-    const characters = page
-      .locator(".form-area section")
-      .filter({
-        has: page.getByRole("heading", { name: "Персонажи", exact: true }),
-      });
+    const characters = page.locator(".form-area section").filter({
+      has: page.getByRole("heading", { name: "Персонажи", exact: true }),
+    });
     await characters.locator("textarea").first().fill("Blue hair");
     await page.getByRole("button", { name: "▦ Редактор", exact: true }).click();
     await page

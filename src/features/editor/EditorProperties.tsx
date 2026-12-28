@@ -13,6 +13,7 @@ import { LetteringProperties } from "../lettering/LetteringProperties";
 import { uid } from "../../shared/model";
 import { layoutLettering } from "../lettering/layoutLettering";
 import { layoutPage } from "../pages/geometry";
+import { VariantGenerationInfo } from "../frames/VariantGenerationInfo";
 export function EditorProperties({
   project: p,
   pageId,
@@ -210,6 +211,7 @@ export function EditorProperties({
           </div>
           {v && (
             <>
+              <VariantGenerationInfo frameId={f.id} variant={v} />
               <label>Масштаб · {v.crop.scale.toFixed(2)}×</label>
               <input
                 type="range"

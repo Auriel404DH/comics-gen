@@ -1,17 +1,28 @@
 import { layoutLettering } from "../lettering/layoutLettering";
 import { layoutPage } from "../pages/geometry";
 import { uid, type Project, type Asset } from "../../shared/model";
+import { promptRecordForImport } from "../prompts/promptHistory";
 export function addVariant(
   project: Project,
   frameId: string,
   asset: Asset,
 ): Project {
-  const p = structuredClone(project),
+  if (!project.frames[frameId]) throw Error("Кадр не найден");
+  const stale = project.frames[frameId].prompt.sourceRevision < 0;
+  const captured = promptRecordForImport(structuredClone(project), frameId);
+  const p = captured.project,
     f = p.frames[frameId];
-  if (!f) throw Error("Кадр не найден");
   p.assets[asset.id] = asset;
   const id = uid();
   f.variants.push({
+    review: "imported",
+    generation: {
+      importedAt: new Date().toISOString(),
+      frameId,
+      ...(captured.record ? { prompt: structuredClone(captured.record) } : {}),
+      staleAtImport:
+        stale || (!!captured.record && captured.record.text !== f.prompt.text),
+    },
     id,
     assetId: asset.id,
     crop: { scale: 1, offsetX: 0, offsetY: 0 },

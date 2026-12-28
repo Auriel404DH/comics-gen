@@ -1,5 +1,11 @@
 import { z } from "zod";
 import {
+  generationSchema,
+  promptConfigSchema,
+  promptRecordSchema,
+} from "./promptSchema";
+import { framePromptAssets, variantPromptAssets } from "./promptAssets";
+import {
   styleSchema,
   storySchema,
   scriptFrameSchema,
@@ -24,6 +30,11 @@ const lettering = z.object({
   style: textStyleSchema,
 });
 export const variantSchema = z.object({
+  review: z
+    .enum(["imported", "approved", "rejected", "needs-refinement"])
+    .optional(),
+  excludeFromReferences: z.boolean().optional(),
+  generation: generationSchema.optional(),
   id,
   assetId: id,
   crop: z.object({
@@ -34,19 +45,15 @@ export const variantSchema = z.object({
   lettering: z.array(lettering),
 });
 export const frameSchema = scriptFrameSchema.extend({
+  promptHistory: z.array(promptRecordSchema).optional(),
   variants: z.array(variantSchema),
   activeVariantId: id.optional(),
   prompt: z.object({
+    recordId: id.optional(),
     text: z.string(),
     sourceRevision: number,
     manuallyEdited: z.boolean(),
-    config: z
-      .object({
-        mode: z.enum(["initial", "refine", "fresh"]),
-        notes: z.string(),
-        referenceIds: z.array(id),
-      })
-      .optional(),
+    config: promptConfigSchema.optional(),
   }),
   referenceIds: z.array(id),
 });
@@ -179,7 +186,24 @@ export const projectSchema = z
         !f.variants.some((v) => v.id === f.activeVariantId)
       )
         report("Активный вариант не найден");
-      for (const v of f.variants) refs.push(v.assetId);
+      for (const v of f.variants) {
+        refs.push(v.assetId);
+        if (
+          v.generation &&
+          (v.generation.frameId !== f.id ||
+            (v.generation.prompt && v.generation.prompt.frameId !== f.id))
+        )
+          report("История генерации принадлежит другому кадру");
+      }
+      for (const record of f.promptHistory ?? [])
+        if (record.frameId !== f.id)
+          report("История запроса принадлежит другому кадру");
+      if (
+        f.prompt.recordId &&
+        !f.promptHistory?.some((r) => r.id === f.prompt.recordId)
+      )
+        report("Подготовленный запрос не найден в истории");
+      refs.push(...framePromptAssets(f));
       refs.push(...f.referenceIds);
     };
     for (const [id, f] of Object.entries(p.frames)) {
@@ -199,7 +223,8 @@ export const projectSchema = z
     for (const t of p.trash) {
       if (t.frame) checkFrame(t.frame);
       for (const f of t.frames ?? []) checkFrame(f);
-      if (t.variant) refs.push(t.variant.assetId);
+      if (t.variant)
+        refs.push(t.variant.assetId, ...variantPromptAssets(t.variant));
     }
     for (const id of refs)
       if (!p.assets[id]) report(`Изображение ${id} не найдено`);

@@ -1,4 +1,8 @@
 import { uid, type Project, type TrashItem } from "../../shared/model";
+import {
+  framePromptAssets,
+  variantPromptAssets,
+} from "../../shared/promptAssets";
 export function trashEntity(
   project: Project,
   kind: TrashItem["kind"],
@@ -102,6 +106,8 @@ export function purgeTrash(project: Project, ids: string[]): Project {
     ...p.story.locations.flatMap((l) => l.assetIds),
   ]);
   const frame = (f: Project["frames"][string]) => {
+    framePromptAssets(f).forEach((id) => used.add(id));
+    f.prompt.config?.referenceIds.forEach((id) => used.add(id));
     f.variants.forEach((v) => used.add(v.assetId));
     f.referenceIds.forEach((id) => used.add(id));
   };
@@ -109,7 +115,10 @@ export function purgeTrash(project: Project, ids: string[]): Project {
   for (const t of p.trash) {
     if (t.frame) frame(t.frame);
     t.frames?.forEach(frame);
-    if (t.variant) used.add(t.variant.assetId);
+    if (t.variant) {
+      used.add(t.variant.assetId);
+      variantPromptAssets(t.variant).forEach((id) => used.add(id));
+    }
   }
   for (const id of Object.keys(p.assets))
     if (!used.has(id)) delete p.assets[id];

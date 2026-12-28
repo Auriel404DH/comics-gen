@@ -1,7 +1,7 @@
 {
   "0": "ref_node_fs",
   "1": "changeProject",
-  "2": "model.ts",
+  "2": "trashCommands.ts",
   "3": "createProject",
   "4": "Project",
   "5": "suggestLayouts.ts",
@@ -23,7 +23,7 @@
   "21": "create-icon.cjs",
   "22": "scenarioId",
   "23": "vite",
-  "24": "variantId",
+  "24": "PromptPanel.tsx",
   "25": "frames",
-  "26": "typescript@7.1.2"
+  "26": "@types/react-dom@19.3.0"
 }

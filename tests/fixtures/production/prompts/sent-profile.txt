@@ -1,0 +1,12 @@
+2D indie graphic novel panel, hand-drawn brush and ink art style. Heavy expressive black ink masses, dry-brush textures, raw incomplete linework, flat matte colors on off-white paper. Shadows, clothing and dark hair areas merge into solid black ink shapes. Simplified angular anatomy, heavy eyelids, minimalist background with large empty spaces. Rough, unpolished zine aesthetic, stark high-contrast chiaroscuro. No gradients, no 3D, no glossy lighting.
+Adult woman, 20, angular face, heavy eyelids; shoulder-length rough red hair with broad yellow sections; dark leather jacket and dark shirt.
+Slim adult woman, 20; shoulder-length pale-blonde hair, asymmetric fringe; one long blue-feather earring; worn denim vest over a white top.
+The red-haired woman passes the blue cup to the blonde woman; their hands meet around the cup.
+Close side profile, both women visible from the chest up; leave the top third quiet.
+One flat muted violet wall and a dark counter; large empty background.
+Panel: 1016 × 918 bounding box, aspect 1.107, square, rectangle mask. Keep essential action clear of cut edges; use the nearest supported proportions.
+Safe area (normalized bounding box): {"x":0.09375,"y":0.09375,"width":0.8125,"height":0.8125}. Prefer faces, active hands and important objects here; intentional artistic cropping is allowed. Geometry guides are not artwork; do not copy their colors, labels or lines.
+One narrative comic panel, no text, no speech bubbles, no captions or sound effect lettering. Do not draw the panel border or technical mask.
+
+
+Reference 1 — previous panel continuity and character appearance. Preserve the same adult women, hair colors, clothing, blue feather earring and brush texture; use the new action and viewpoint rather than copying the old framing.

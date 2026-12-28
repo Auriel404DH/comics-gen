@@ -14,7 +14,11 @@
     "test": "vitest run",
     "pretest:e2e": "npm run build",
     "test:e2e": "playwright test",
-    "test:dev": "playwright test -c playwright.dev.config.ts"
+    "test:dev": "playwright test -c playwright.dev.config.ts",
+    "test:production:prepare": "playwright test -c playwright.production.config.ts --grep \"prepare generation\"",
+    "test:production:review": "playwright test -c playwright.production.config.ts --grep \"review existing\"",
+    "pretest:production": "npm run build",
+    "test:production": "playwright test -c playwright.production.config.ts"
   },
   "dependencies": {
     "@fontsource/comic-neue": "5.3.1",

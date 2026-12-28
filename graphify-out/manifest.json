@@ -25,9 +25,9 @@
     "semantic_hash": "2d2361d3b1226f4e99bba79fa6ad358c"
   },
   "package.json": {
-    "mtime": 1798329650.2708216,
-    "seen": 1798329772.4664314,
-    "ast_hash": "e7d3c8e8f82e5c8e2be15c99d55445a6",
+    "mtime": 1798484430.5044699,
+    "seen": 1798484561.0153382,
+    "ast_hash": "20b8f1e089b53cf4d038c42061c6ae38",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -1375,6 +1375,216 @@
     "mtime": 1798465220.7739112,
     "seen": 1798465226.2285278,
     "ast_hash": "8a0a0817993342bf8876e19d658905dc",
+    "semantic_hash": ""
+  },
+  "playwright.production.config.ts": {
+    "mtime": 1798465816.7220623,
+    "seen": 1798484561.0153382,
+    "ast_hash": "3c4399909aead655648dbdd760511c9c",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/provenance.json": {
+    "mtime": 1798484961.309379,
+    "seen": 1798485004.414455,
+    "ast_hash": "9bf8be9128b6202368806e19b5b4d7c5",
+    "semantic_hash": ""
+  },
+  "tests/production/fixture.ts": {
+    "mtime": 1798466747.3889563,
+    "seen": 1798484561.0153382,
+    "ast_hash": "9b3604d1da535a1ed25740db656fb164",
+    "semantic_hash": ""
+  },
+  "tests/production/production.spec.ts": {
+    "mtime": 1798484433.745189,
+    "seen": 1798484561.0153382,
+    "ast_hash": "97a27a9da127521e6cf6cfbb32981c69",
+    "semantic_hash": ""
+  },
+  "tests/production/review.ts": {
+    "mtime": 1798484962.3522766,
+    "seen": 1798485004.414455,
+    "ast_hash": "7139b0db10fa211596cc25dfc091da25",
+    "semantic_hash": ""
+  },
+  "tests/production/workflow.ts": {
+    "mtime": 1798484141.9484055,
+    "seen": 1798484561.0153382,
+    "ast_hash": "da54587f4cbb7c111db2b2b4a3419c4e",
+    "semantic_hash": ""
+  },
+  "docs/COMIC_STUDIO_STAGE_F.md": {
+    "mtime": 1798484961.0249996,
+    "seen": 1798485004.414455,
+    "ast_hash": "42c6aca926943a850f417015e2e29a6f",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/README.md": {
+    "mtime": 1798484524.489477,
+    "seen": 1798484561.0153382,
+    "ast_hash": "7d8affa6b46cef8e0e9b64bd7d4cbf9b",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/angular-paper-gothic-shared.txt": {
+    "mtime": 1798484869.3534944,
+    "seen": 1798485004.414455,
+    "ast_hash": "49af9037737531b8e5f58921b48c68fb",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/ink-creatures-correction.txt": {
+    "mtime": 1798484869.3489795,
+    "seen": 1798485004.414455,
+    "ast_hash": "f9dfeca8b88af6e0898e4882358189ee",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/ink-creatures-minimal.txt": {
+    "mtime": 1798484869.346969,
+    "seen": 1798485004.414455,
+    "ast_hash": "bd3dcca22ef07cb7627969efd5ad2930",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/ink-creatures-profile.txt": {
+    "mtime": 1798484869.3228881,
+    "seen": 1798485004.414455,
+    "ast_hash": "a4cf49755b262ff17d4b25c4c208e4ff",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/ink-creatures-reaction.txt": {
+    "mtime": 1798484869.3278484,
+    "seen": 1798485004.414455,
+    "ast_hash": "43bea29bddb366cea8f853e0bdcc0876",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/ink-creatures-shared.txt": {
+    "mtime": 1798484869.312168,
+    "seen": 1798485004.414455,
+    "ast_hash": "f9dfeca8b88af6e0898e4882358189ee",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/sent-correction.txt": {
+    "mtime": 1798466604.9502954,
+    "seen": 1798484561.0153382,
+    "ast_hash": "ff315d7149e2c4ebce7ab87f2a7bf479",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/sent-minimal-v1.txt": {
+    "mtime": 1798466430.8403516,
+    "seen": 1798484561.0153382,
+    "ast_hash": "b8f0fc21dac8d158de9241f33fa74598",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/sent-minimal-v2.txt": {
+    "mtime": 1798466604.6009407,
+    "seen": 1798484561.0153382,
+    "ast_hash": "35d48f7b9adf421d2f0d882c72423684",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/sent-profile.txt": {
+    "mtime": 1798466430.1083808,
+    "seen": 1798484561.0153382,
+    "ast_hash": "dae89280743851b8d06b380ed86119bd",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/sent-reaction.txt": {
+    "mtime": 1798466430.42878,
+    "seen": 1798484561.0153382,
+    "ast_hash": "7fba3f403510192229c136cfe0c5c33d",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/sent-shadow-v1.txt": {
+    "mtime": 1798467097.567731,
+    "seen": 1798484561.0153382,
+    "ast_hash": "624e8047dba77ac29762c25136e34d41",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/sent-shadow-v2.txt": {
+    "mtime": 1798484095.261,
+    "seen": 1798484561.0153382,
+    "ast_hash": "9bbc4437e0b43aedf722eca660456045",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/shadow-silhouette-wash-shared.txt": {
+    "mtime": 1798484869.3629055,
+    "seen": 1798485004.414455,
+    "ast_hash": "624e8047dba77ac29762c25136e34d41",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/soft-flat-graphic-shared.txt": {
+    "mtime": 1798484869.3534944,
+    "seen": 1798485004.414455,
+    "ast_hash": "05a37a95113996d93c909a81e0406caf",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/prompts/textured-paper-cutout-shared.txt": {
+    "mtime": 1798484869.3534944,
+    "seen": 1798485004.414455,
+    "ast_hash": "dfcf61ad48440e8279fec10a7d5138db",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/angular-paper-gothic-shared.png": {
+    "mtime": 1798466146.7743711,
+    "seen": 1798484561.0153382,
+    "ast_hash": "612f6f52a5b912bd1888af355305483e",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/ink-creatures-correction.png": {
+    "mtime": 1798466569.4168506,
+    "seen": 1798484561.0153382,
+    "ast_hash": "bb46a5473d31ff97760a6588ea9d3938",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/ink-creatures-minimal-v1.png": {
+    "mtime": 1798466293.1891184,
+    "seen": 1798484561.0153382,
+    "ast_hash": "211a6441c4b9a97750782abec8345928",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/ink-creatures-minimal-v2.png": {
+    "mtime": 1798466512.002062,
+    "seen": 1798484561.0153382,
+    "ast_hash": "66fc5a6d62a771ae992738dfa6bc5c95",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/ink-creatures-profile.png": {
+    "mtime": 1798466395.4746878,
+    "seen": 1798484561.0153382,
+    "ast_hash": "0d4c4517b0df8710ccad61a7b85c20d5",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/ink-creatures-reaction.png": {
+    "mtime": 1798466345.542412,
+    "seen": 1798484561.0153382,
+    "ast_hash": "e13b276fa84f25dd2d57879c5ffed32b",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/ink-creatures-shared.png": {
+    "mtime": 1798465915.3845143,
+    "seen": 1798484561.0153382,
+    "ast_hash": "15ac53890f9476e9ea2f4f23e1a730cf",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/shadow-silhouette-wash-shared-v1.png": {
+    "mtime": 1798466112.2686088,
+    "seen": 1798484561.0153382,
+    "ast_hash": "b2b7cae575b8d8a33ebfe76b9ca0ef65",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/shadow-silhouette-wash-shared.png": {
+    "mtime": 1798467202.1902716,
+    "seen": 1798484561.0153382,
+    "ast_hash": "46f385a1787f1e53a99bf2dd4b3b2e8c",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/soft-flat-graphic-shared.png": {
+    "mtime": 1798465986.8323185,
+    "seen": 1798484561.0153382,
+    "ast_hash": "6bcfc50b5d096a1f75eaf9e7d4d189be",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/production/art/textured-paper-cutout-shared.png": {
+    "mtime": 1798466035.7769585,
+    "seen": 1798484561.0153382,
+    "ast_hash": "71a71a9521e4923426f40ac0395fc6ef",
     "semantic_hash": ""
   },
   "package-lock.json": {

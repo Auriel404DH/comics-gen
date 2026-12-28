@@ -1,0 +1,9 @@
+2D minimalist indie comic panel, clean bold dark outlines, smooth simplified rounded shapes, flat matte gouache colors. Muted atmospheric palette, soft silhouette layers in the background without fine details. Expressive simple facial features, calm handcrafted indie animation look. Minimal shading and simplified anatomy. No glossy highlights or complex textures.
+Adult woman, 20, angular face, heavy eyelids; shoulder-length rough red hair with broad yellow sections; dark leather jacket and dark shirt.
+Slim adult woman, 20; shoulder-length pale-blonde hair, asymmetric fringe; one long blue-feather earring; worn denim vest over a white top.
+The red-haired woman pours tea from a plain black kettle into one blue cup. The blonde woman waits with one hand beside the cup.
+Medium side view, both women at the counter, kettle and cup clearly separated. No look at the viewer.
+One flat muted violet wall and a dark counter; large empty background.
+Panel: 1016 × 680 bounding box, aspect 1.494, landscape, rectangle mask. Keep essential action clear of cut edges; use the nearest supported proportions.
+Safe area (normalized bounding box): {"x":0.0625,"y":0.09375,"width":0.875,"height":0.8125}. Prefer faces, active hands and important objects here; intentional artistic cropping is allowed. Geometry guides are not artwork; do not copy their colors, labels or lines.
+One narrative comic panel, no text, no speech bubbles, no captions or sound effect lettering. Do not draw the panel border or technical mask.

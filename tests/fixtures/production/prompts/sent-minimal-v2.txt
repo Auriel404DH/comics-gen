@@ -1,0 +1,10 @@
+2D indie graphic novel panel, hand-drawn brush and ink art style. Heavy expressive black ink masses, dry-brush textures, raw incomplete linework, flat matte colors on off-white paper. Shadows, clothing and dark hair areas merge into solid black ink shapes. Simplified angular anatomy, heavy eyelids, minimalist background with large empty spaces. Rough, unpolished zine aesthetic, stark high-contrast chiaroscuro. No gradients, no 3D, no glossy lighting.
+Adult woman, 20, angular face, heavy eyelids; shoulder-length rough red hair with broad yellow sections; dark leather jacket and dark shirt.
+The red-haired woman sets the black kettle down beside the blue cup.
+Low close side view, only one hand, jacket sleeve, kettle and cup visible. Large empty off-white background.
+Panel: 1016 × 700 bounding box, aspect 1.451, landscape, path mask. Keep essential action clear of cut edges; use the nearest supported proportions.
+Safe area (normalized bounding box): {"x":0.0625,"y":0.125,"width":0.875,"height":0.75}. Prefer faces, active hands and important objects here; intentional artistic cropping is allowed. Geometry guides are not artwork; do not copy their colors, labels or lines.
+One narrative comic panel, no text, no speech bubbles, no captions or sound effect lettering. Do not draw the panel border or technical mask.
+
+
+Reference 1 — ink texture, black jacket sleeve, black kettle and blue cup only. Reframe completely as an object-and-hand detail. Only ONE hand and its sleeve, kettle and cup may be visible. No heads, faces, torsos or second person. Remove the violet wall; keep a large empty off-white paper field.

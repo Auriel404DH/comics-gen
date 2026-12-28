@@ -2,7 +2,9 @@ import { ipcMain, dialog } from "electron";
 import { mkdir, writeFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { registerLoopExportIpc } from "./loopExportIpc";
 export function registerExportIpc() {
+  registerLoopExportIpc();
   const destinations = new Map<string, string>();
   ipcMain.handle("export:choose", async () => {
     const r = process.env.COMIC_TEST_EXPORT_ROOT

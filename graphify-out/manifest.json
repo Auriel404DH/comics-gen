@@ -428,10 +428,10 @@
     "semantic_hash": "4557b11320e6dcd719d9995f034e4d8c"
   },
   "src/main/export/exportIpc.ts": {
-    "mtime": 1797932425.8714285,
-    "seen": 1798325777.2140284,
-    "ast_hash": "fa3f045d5ab86c5dae1418e704f1e253",
-    "semantic_hash": "fa3f045d5ab86c5dae1418e704f1e253"
+    "mtime": 1798487418.1940014,
+    "seen": 1798487856.4035456,
+    "ast_hash": "4ffc9c5b6333d59f6bcfc23f46580dfa",
+    "semantic_hash": ""
   },
   "src/main/index.ts": {
     "mtime": 1797952977.2152128,
@@ -548,15 +548,15 @@
     "semantic_hash": ""
   },
   "src/preload/index.ts": {
-    "mtime": 1798460940.091712,
-    "seen": 1798461093.44315,
-    "ast_hash": "3c5206df520f39b597ddabf1e82d4356",
+    "mtime": 1798487539.660192,
+    "seen": 1798487856.4035456,
+    "ast_hash": "194aad296d55fac717849892b187fd92",
     "semantic_hash": ""
   },
   "src/renderer/App.tsx": {
-    "mtime": 1798326310.3296597,
-    "seen": 1798326526.0950687,
-    "ast_hash": "2561c59b25b7a03f22240e1adbd722af",
+    "mtime": 1798487539.7817507,
+    "seen": 1798487856.4035456,
+    "ast_hash": "a58292498a26a55b3f8918bd748ca03b",
     "semantic_hash": ""
   },
   "src/renderer/app.css": {
@@ -573,9 +573,9 @@
     "semantic_hash": "9657841320bdce5c3ade8c016d946a87"
   },
   "src/shared/bridge.ts": {
-    "mtime": 1798460940.0743303,
-    "seen": 1798461093.44315,
-    "ast_hash": "70046c9018ccbd67cc3f31c0dbb2fc19",
+    "mtime": 1798487539.6379602,
+    "seen": 1798487856.4035456,
+    "ast_hash": "e5f9a2caa5cea3cc4a1d0a1066a23776",
     "semantic_hash": ""
   },
   "src/shared/model.ts": {
@@ -832,9 +832,9 @@
     "semantic_hash": ""
   },
   "docs/user-guide.md": {
-    "mtime": 1798486514.223105,
-    "seen": 1798486519.2424793,
-    "ast_hash": "6a8428e545fd55a10c8f5282bc5815e8",
+    "mtime": 1798488034.3537762,
+    "seen": 1798488054.604947,
+    "ast_hash": "96b87e09e545ae43de03855a3647ab68",
     "semantic_hash": ""
   },
   "resources/THIRD_PARTY_NOTICES.md": {
@@ -1366,9 +1366,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/panel-engine.spec.ts": {
-    "mtime": 1798464941.1934295,
-    "seen": 1798465097.815933,
-    "ast_hash": "3873da1068c7e014805ffe4ba145af71",
+    "mtime": 1798488153.0294335,
+    "seen": 1798488272.4971921,
+    "ast_hash": "e9b0f7db47be0b58a6afe88ab85244ff",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_STAGE_E.md": {
@@ -1624,9 +1624,69 @@
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_STAGE_G.md": {
-    "mtime": 1798486672.5895915,
-    "seen": 1798486688.5280607,
-    "ast_hash": "8c2ba26a53e82e99a0f93af7d57fba9c",
+    "mtime": 1798486701.792895,
+    "seen": 1798487856.4035456,
+    "ast_hash": "d05b38f0fb1d178559352536d607b359",
+    "semantic_hash": ""
+  },
+  "src/features/export/LoopExportDialog.tsx": {
+    "mtime": 1798487932.3942318,
+    "seen": 1798488054.604947,
+    "ast_hash": "658bd1ff8d63aa75c2d258dea2f771bf",
+    "semantic_hash": ""
+  },
+  "src/features/export/renderLoop.ts": {
+    "mtime": 1798487928.7020247,
+    "seen": 1798488054.604947,
+    "ast_hash": "e71a46e42658406c18008f4c6a7086e0",
+    "semantic_hash": ""
+  },
+  "src/main/export/loopExportIpc.test.ts": {
+    "mtime": 1798487784.2701547,
+    "seen": 1798487856.4035456,
+    "ast_hash": "b751a52ccf0416347adca7d69bc80b3b",
+    "semantic_hash": ""
+  },
+  "src/main/export/loopExportIpc.ts": {
+    "mtime": 1798487784.3029082,
+    "seen": 1798487856.4035456,
+    "ast_hash": "52e1af30d2523601c96fc7d8c15853e0",
+    "semantic_hash": ""
+  },
+  "src/main/export/loopExportJob.test.ts": {
+    "mtime": 1798487596.7139692,
+    "seen": 1798487856.4035456,
+    "ast_hash": "16cc4ddd3e0db0707b016cc81ebb9a84",
+    "semantic_hash": ""
+  },
+  "src/main/export/loopExportJob.ts": {
+    "mtime": 1798487539.5802953,
+    "seen": 1798487856.4035456,
+    "ast_hash": "169b10ee3a721dd31b0008ad488a22d5",
+    "semantic_hash": ""
+  },
+  "src/shared/loopExport.test.ts": {
+    "mtime": 1798487539.4978886,
+    "seen": 1798487856.4035456,
+    "ast_hash": "df2a913d875415dcc4434d09255dd8da",
+    "semantic_hash": ""
+  },
+  "src/shared/loopExport.ts": {
+    "mtime": 1798487539.5270166,
+    "seen": 1798487856.4035456,
+    "ast_hash": "655ac76eab9f0aa07fd27d1ffac44b8b",
+    "semantic_hash": ""
+  },
+  "tests/e2e/loop-export.spec.ts": {
+    "mtime": 1798487972.0139704,
+    "seen": 1798488054.604947,
+    "ast_hash": "d05fd7c1fed523f283630b7c6632455f",
+    "semantic_hash": ""
+  },
+  "docs/COMIC_STUDIO_STAGE_H.md": {
+    "mtime": 1798488256.023938,
+    "seen": 1798488272.4971921,
+    "ast_hash": "c598c1ea817573bad7de00ddd12bed33",
     "semantic_hash": ""
   },
   "package-lock.json": {

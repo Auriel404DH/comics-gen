@@ -20,6 +20,7 @@ import { EditorProperties } from "../features/editor/EditorProperties";
 import { addVariant } from "../features/frames/variantCommands";
 import { hitPanel } from "../features/pages/panelLayout";
 import { ExportDialog } from "../features/export/ExportDialog";
+import { LoopExportDialog } from "../features/export/LoopExportDialog";
 import { ProjectSidebar, type View } from "./ProjectSidebar";
 import { ProjectTrash } from "../features/projects/ProjectTrash";
 import { ScriptProperties } from "../features/script/ScriptProperties";
@@ -33,7 +34,7 @@ export function App() {
     [frameId, setFrameId] = useState<string>(),
     [textId, setTextId] = useState<string>(),
     [dialog, setDialog] = useState<
-      "import" | "prompt" | "scenario" | "export" | null
+      "import" | "prompt" | "scenario" | "export" | "loop-export" | null
     >(null),
     [busy, setBusy] = useState(false);
   useEffect(() => window.comics.onBeforeClose(flushProject), []);
@@ -269,6 +270,12 @@ export function App() {
                   >
                     Экспорт PNG
                   </button>
+                  <button
+                    disabled={!frameId || !pageId}
+                    onClick={() => setDialog("loop-export")}
+                  >
+                    Экспорт цикла
+                  </button>
                 </>
               )}
             </div>
@@ -411,6 +418,14 @@ export function App() {
           project={p}
           pageId={pageId}
           frameId={frameId}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {p && frameId && pageId && dialog === "loop-export" && (
+        <LoopExportDialog
+          project={p}
+          frameId={frameId}
+          pageId={pageId}
           onClose={() => setDialog(null)}
         />
       )}

@@ -93,8 +93,11 @@ test("curved masks, deterministic borders, geometry guides and overflow elements
       .getByRole("button", { name: "Создать Geometry Reference", exact: true })
       .click();
     await expect
-      .poll(async () => (await manifest()).frames.f.geometryReferenceId)
-      .toBeTruthy();
+      .poll(async () => ({
+        created: Boolean((await manifest()).frames.f.geometryReferenceId),
+        errors: await page.getByRole("alert").allTextContents(),
+      }))
+      .toMatchObject({ created: true });
     await page
       .getByRole("button", { name: "Пересобрать промпт", exact: true })
       .click();

@@ -1,6 +1,12 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { DesktopBridge } from "../shared/bridge";
 const bridge: DesktopBridge = {
+  beginLoopExport: (options) =>
+    ipcRenderer.invoke("loop-export:begin", options),
+  appendLoopFrame: (id, index, bytes) =>
+    ipcRenderer.invoke("loop-export:frame", id, index, bytes),
+  finishLoopExport: (id) => ipcRenderer.invoke("loop-export:finish", id),
+  cancelLoopExport: (id) => ipcRenderer.invoke("loop-export:cancel", id),
   listLayoutPresets: () => ipcRenderer.invoke("layouts:list"),
   saveLayoutPreset: (preset) => ipcRenderer.invoke("layouts:save", preset),
   inspectScript: (text) => ipcRenderer.invoke("script:inspect", text),

@@ -68,6 +68,12 @@ export interface DesktopBridge {
   saveArchive(): Promise<void>;
   openArchive(): Promise<Project | null>;
   chooseExportDirectory(): Promise<string | null>;
+  beginLoopExport(
+    options: import("./loopExport").LoopExportOptions,
+  ): Promise<string | null>;
+  appendLoopFrame(id: string, index: number, bytes: Uint8Array): Promise<void>;
+  finishLoopExport(id: string): Promise<{ path: string; bytes: number } | null>;
+  cancelLoopExport(id: string): Promise<void>;
   writeExportFile(
     token: string,
     relative: string,

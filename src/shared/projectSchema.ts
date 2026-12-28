@@ -1,5 +1,12 @@
 import { z } from "zod";
 import {
+  panelPathSchema,
+  borderSchema,
+  cropSchema,
+  cropBasisSchema,
+  elementSchema,
+} from "./panelEngineSchema";
+import {
   generationSchema,
   promptConfigSchema,
   promptRecordSchema,
@@ -21,6 +28,7 @@ const rect = z.object({
   height: number.positive(),
 });
 const lettering = z.object({
+  clipToPanel: z.boolean().optional(),
   id,
   sourceTextId: id.optional(),
   kind: z.enum(["dialogue", "caption", "sfx"]),
@@ -30,6 +38,12 @@ const lettering = z.object({
   style: textStyleSchema,
 });
 export const variantSchema = z.object({
+  cropBasis: cropBasisSchema.optional(),
+  cropHistory: z
+    .array(z.object({ crop: cropSchema, basis: cropBasisSchema.optional() }))
+    .max(20)
+    .optional(),
+  elements: z.array(elementSchema).max(32).optional(),
   review: z
     .enum(["imported", "approved", "rejected", "needs-refinement"])
     .optional(),
@@ -45,6 +59,7 @@ export const variantSchema = z.object({
   lettering: z.array(lettering),
 });
 export const frameSchema = scriptFrameSchema.extend({
+  geometryReferenceId: id.optional(),
   promptHistory: z.array(promptRecordSchema).optional(),
   variants: z.array(variantSchema),
   activeVariantId: id.optional(),
@@ -60,7 +75,10 @@ export const frameSchema = scriptFrameSchema.extend({
 export const panelLayoutSchema = rect
   .extend({
     role: z.enum(["base", "inset", "overlay"]).optional(),
-    shape: z.enum(["rectangle", "ellipse", "slant", "polygon"]),
+    shape: z.enum(["rectangle", "ellipse", "slant", "polygon", "path"]),
+    path: panelPathSchema.optional(),
+    border: borderSchema.optional(),
+    safeInset: number.min(0).max(0.4).optional(),
     points: z
       .array(z.object({ x: number.min(0).max(1), y: number.min(0).max(1) }))
       .min(3)
@@ -70,6 +88,10 @@ export const panelLayoutSchema = rect
     borderColor: z.string(),
     zIndex: number.int(),
   })
+  .refine(
+    (p) => p.shape !== "path" || !!p.path,
+    "Для кривой панели нужен замкнутый контур",
+  )
   .refine(
     (r) =>
       r.x >= 0 &&
@@ -128,6 +150,9 @@ const safePath = z
     "Небезопасный путь ресурса",
   );
 export const assetSchema = z.object({
+  geometryFor: z
+    .object({ frameId: id, signature: z.string().max(100000) })
+    .optional(),
   id,
   path: safePath,
   mime: z.string(),

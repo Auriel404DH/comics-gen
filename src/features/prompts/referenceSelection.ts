@@ -18,6 +18,13 @@ export const referenceInstructions: Record<PromptReference["role"], string> = {
     "Visible area and crop guidance only; do not draw technical lines or labels.",
 };
 function inferReference(p: Project, assetId: string): PromptReference {
+  if (p.assets[assetId]?.geometryFor)
+    return {
+      assetId,
+      role: "geometry",
+      priority: 10,
+      instruction: referenceInstructions.geometry,
+    };
   const character = p.story.characters.find((c) =>
     c.assetIds.includes(assetId),
   );

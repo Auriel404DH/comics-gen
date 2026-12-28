@@ -1,9 +1,11 @@
 import type { ArtisticProfile } from "./artisticProfileSchema";
 import type { PromptConfig, PromptRecord } from "./promptSchema";
 import type { FrameVisual } from "./frameVisualSchema";
+import type { PanelPath, PanelBorder, PanelElement } from "./panelEngineSchema";
 export type Id = string;
 export type Rect = { x: number; y: number; width: number; height: number };
 export type Asset = {
+  geometryFor?: { frameId: Id; signature: string };
   id: Id;
   path: string;
   mime: string;
@@ -26,6 +28,7 @@ export type TextStyle = {
   borderWidth: number;
 };
 export type Lettering = {
+  clipToPanel?: boolean;
   id: Id;
   sourceTextId?: Id;
   kind: TextKind;
@@ -35,6 +38,9 @@ export type Lettering = {
   style: TextStyle;
 };
 export type Variant = {
+  cropBasis?: string;
+  cropHistory?: Array<{ crop: Variant["crop"]; basis?: string }>;
+  elements?: PanelElement[];
   review?: "imported" | "approved" | "rejected" | "needs-refinement";
   excludeFromReferences?: boolean;
   generation?: {
@@ -69,6 +75,7 @@ export type PromptDraft = {
   config?: PromptConfig;
 };
 export type Frame = FrameVisual & {
+  geometryReferenceId?: Id;
   promptHistory?: PromptRecord[];
   id: Id;
   action: string;
@@ -82,8 +89,11 @@ export type Frame = FrameVisual & {
   referenceIds: Id[];
 };
 export type PanelLayout = Rect & {
+  path?: PanelPath;
+  border?: PanelBorder;
+  safeInset?: number;
   role?: "base" | "inset" | "overlay";
-  shape: "rectangle" | "ellipse" | "slant" | "polygon";
+  shape: "rectangle" | "ellipse" | "slant" | "polygon" | "path";
   points?: { x: number; y: number }[];
   borderWidth: number;
   borderColor: string;

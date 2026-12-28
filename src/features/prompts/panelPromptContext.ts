@@ -1,6 +1,7 @@
 import type { Project, Character, Style } from "../../shared/model";
 import type { PromptConfig, PromptReference } from "../../shared/promptSchema";
 import { panelAppearance } from "../pages/panelLayout";
+import { panelSafety } from "../pages/panelSafety";
 import {
   frameVisualSchema,
   type FrameVisual,
@@ -26,6 +27,8 @@ export type PanelPromptContext = {
     height: number;
     aspectRatio: number;
     shape: string;
+    orientation: string;
+    safeArea?: { x: number; y: number; width: number; height: number };
   };
   references: PromptReference[];
   hasPrevious: boolean;
@@ -57,6 +60,7 @@ export function collectPanelPromptContext(
   if (!frame) throw Error("Кадр не найден");
   const page = p.pages.find((page) => page.frameIds.includes(id)),
     panel = page && panelAppearance(page, id);
+  const safe = panel ? panelSafety(p, id).safeArea : undefined;
   return {
     frameId: id,
     config,
@@ -79,6 +83,20 @@ export function collectPanelPromptContext(
             height: panel.height,
             aspectRatio: panel.width / panel.height,
             shape: panel.shape,
+            orientation:
+              panel.width / panel.height > 1.2
+                ? "landscape"
+                : panel.width / panel.height < 0.83
+                  ? "portrait"
+                  : "square",
+            safeArea: safe
+              ? {
+                  x: (safe.x - panel.x) / panel.width,
+                  y: (safe.y - panel.y) / panel.height,
+                  width: safe.width / panel.width,
+                  height: safe.height / panel.height,
+                }
+              : undefined,
           },
         }
       : {}),

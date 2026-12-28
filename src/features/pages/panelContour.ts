@@ -1,9 +1,11 @@
 import type { PanelLayout } from "../../shared/model";
+import { flattenPanelPath } from "./panelPath";
 export type Point = { x: number; y: number };
 // One contour shared by canvas clipping, borders, hit testing and thumbnails.
 export function panelContour(
-  panel: Pick<PanelLayout, "shape" | "points">,
+  panel: Pick<PanelLayout, "shape" | "points" | "path">,
 ): Point[] | undefined {
+  if (panel.shape === "path" && panel.path) return flattenPanelPath(panel.path);
   if (panel.shape === "polygon")
     return (
       panel.points ?? [
@@ -23,7 +25,7 @@ export function panelContour(
   return undefined;
 }
 export function insidePanel(
-  panel: Pick<PanelLayout, "shape" | "points">,
+  panel: Pick<PanelLayout, "shape" | "points" | "path">,
   u: number,
   v: number,
 ) {
@@ -64,7 +66,7 @@ export function cutContour(seed: number): Point[] {
       ];
 }
 export function panelCenter(
-  panel: Pick<PanelLayout, "shape" | "points">,
+  panel: Pick<PanelLayout, "shape" | "points" | "path">,
 ): Point {
   const points = panelContour(panel);
   if (!points) return { x: 0.5, y: 0.5 };

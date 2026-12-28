@@ -14,6 +14,9 @@ import { uid } from "../../shared/model";
 import { layoutLettering } from "../lettering/layoutLettering";
 import { layoutPage } from "../pages/geometry";
 import { VariantGenerationInfo } from "../frames/VariantGenerationInfo";
+import { updateCrop } from "../frames/cropCommands";
+import { CropReview } from "../frames/CropReview";
+import { PanelElements } from "../frames/PanelElements";
 export function EditorProperties({
   project: p,
   pageId,
@@ -33,12 +36,7 @@ export function EditorProperties({
     f = frameId ? p.frames[frameId] : undefined,
     v = f?.variants.find((v) => v.id === f.activeVariantId);
   function crop(patch: Partial<Variant["crop"]>) {
-    changeProject((q) => {
-      const f = q.frames[frameId!],
-        v = f.variants.find((v) => v.id === f.activeVariantId)!;
-      Object.assign(v.crop, patch);
-      return q;
-    });
+    changeProject((q) => updateCrop(q, frameId!, patch));
   }
   async function importImage() {
     try {
@@ -212,6 +210,8 @@ export function EditorProperties({
           {v && (
             <>
               <VariantGenerationInfo frameId={f.id} variant={v} />
+              <CropReview project={p} frameId={f.id} />
+              <PanelElements project={p} frameId={f.id} />
               <label>Масштаб · {v.crop.scale.toFixed(2)}×</label>
               <input
                 type="range"

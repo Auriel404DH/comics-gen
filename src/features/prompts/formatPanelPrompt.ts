@@ -24,6 +24,16 @@ function formatObservation(c: PanelPromptContext): string {
     c.visual.cameraAngle ? `Angle: ${c.visual.cameraAngle}.` : undefined,
   ]);
 }
+function formatGeometry(c: PanelPromptContext): string | undefined {
+  if (!c.geometry) return undefined;
+  const g = c.geometry;
+  return join([
+    `Panel: ${Math.round(g.width)} × ${Math.round(g.height)} bounding box, aspect ${g.aspectRatio.toFixed(3)}, ${g.orientation}, ${g.shape} mask. Keep essential action clear of cut edges; use the nearest supported proportions.`,
+    g.safeArea
+      ? `Safe area (normalized bounding box): ${JSON.stringify(g.safeArea)}. Prefer faces, active hands and important objects here; intentional artistic cropping is allowed. Geometry guides are not artwork; do not copy their colors, labels or lines.`
+      : undefined,
+  ]);
+}
 export function formatPanelPrompt(c: PanelPromptContext): string {
   const cfg = c.config,
     profile = c.style.profile;
@@ -31,9 +41,7 @@ export function formatPanelPrompt(c: PanelPromptContext): string {
     (ch) =>
       `${cfg.includeNames && ch.name ? `${ch.name}: ` : ""}${ch.description}`,
   );
-  const geometry = c.geometry
-    ? `Panel: ${Math.round(c.geometry.width)} × ${Math.round(c.geometry.height)} bounding box, aspect ${c.geometry.aspectRatio.toFixed(3)}, ${c.geometry.shape} mask. Keep essential action clear of cut edges; use the nearest supported proportions.`
-    : undefined;
+  const geometry = formatGeometry(c);
   const references = formatReferences(c.references);
   if (cfg.mode === "refine") {
     const fixes = availableCorrections(c.style)

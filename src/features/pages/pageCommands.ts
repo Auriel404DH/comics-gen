@@ -1,6 +1,7 @@
 import { makeCustom, panelAppearance } from "./panelLayout";
 import { uid, makePage, makeFrame, type Project } from "../../shared/model";
 import { rememberLayout } from "./layoutHistory";
+import { preserveCropBasis } from "./panelGeometry";
 export function addPage(project: Project, index: number): Project {
   const p = structuredClone(project);
   p.pages.splice(index, 0, makePage(uid(), []));
@@ -99,6 +100,8 @@ export function applyTemplate(
     page,
     page.frameIds.map((key) => panelAppearance(page, key)),
   );
+  for (const key of page.frameIds)
+    preserveCropBasis(p.frames[key], panelAppearance(page, key));
   page.templateId = templateId;
   delete page.layoutNeedsAdaptation;
   delete page.panelLayouts;

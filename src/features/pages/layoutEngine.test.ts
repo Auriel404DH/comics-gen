@@ -147,7 +147,11 @@ it("preserves locked geometry while regenerating the remaining areas and persist
   ).toBe(true);
   for (const option of alternatives) expect(option.panels[0]).toEqual(before);
   const next = applyLayout(locked, "page", alternatives[0]);
-  expect(next.frames).toEqual(arranged.frames);
+  const content = structuredClone(next.frames);
+  // Panel Engine adds the known previous geometry for legacy crop settings.
+  expect(content.f0.variants[0].cropBasis).toBeDefined();
+  delete content.f0.variants[0].cropBasis;
+  expect(content).toEqual(arranged.frames);
   const saved = projectSchema.parse(JSON.parse(JSON.stringify(next)));
   const restored = restorePreviousLayout(saved, "page");
   expect(

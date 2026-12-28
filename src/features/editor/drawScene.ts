@@ -1,6 +1,9 @@
+import { drawPanelElements } from "./drawPanelElements";
+import { drawPanelBorder } from "./drawPanelBorder";
+import { drawLettering } from "./drawLettering";
 import { panelContour, panelCenter } from "../pages/panelContour";
 import Konva from "konva";
-import { loadFonts, fontFamilyFor } from "../lettering/fonts";
+import { loadFonts } from "../lettering/fonts";
 import type { SceneDescription } from "./buildScene";
 const previews = new Map<string, Promise<HTMLImageElement>>();
 export async function resolveImages(
@@ -9,34 +12,41 @@ export async function resolveImages(
 ): Promise<Map<string, HTMLImageElement>> {
   const map = new Map<string, HTMLImageElement>();
   await Promise.all(
-    scene.panels
-      .filter((p) => p.asset)
-      .map(async (p) => {
-        const key = p.asset!.id + ":" + (p.asset!.editorPath ?? p.asset!.path);
-        const load = async () => {
-          const src = await window.comics.readAsset(
-            p.asset!,
-            false,
-            quality === "editor",
-          );
-          const img = new Image();
-          img.src = src;
-          await img.decode();
-          return img;
-        };
-        let task = quality === "editor" ? previews.get(key) : undefined;
-        if (!task) {
-          task = load();
-          if (quality === "editor") {
-            previews.set(key, task);
-            task.catch(() => previews.delete(key));
-            if (previews.size > 12)
-              previews.delete(previews.keys().next().value!);
-          }
+    [
+      ...new Map(
+        scene.panels
+          .flatMap((p) => [
+            ...(p.asset ? [p.asset] : []),
+            ...(p.elements ?? []).map((e) => e.asset),
+          ])
+          .map((asset) => [asset.id, asset]),
+      ).values(),
+    ].map(async (asset) => {
+      const key = asset.id + ":" + (asset.editorPath ?? asset.path);
+      const load = async () => {
+        const src = await window.comics.readAsset(
+          asset,
+          false,
+          quality === "editor",
+        );
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        return img;
+      };
+      let task = quality === "editor" ? previews.get(key) : undefined;
+      if (!task) {
+        task = load();
+        if (quality === "editor") {
+          previews.set(key, task);
+          task.catch(() => previews.delete(key));
+          if (previews.size > 12)
+            previews.delete(previews.keys().next().value!);
         }
-        const img = await task;
-        map.set(p.asset!.id, img);
-      }),
+      }
+      const img = await task;
+      map.set(asset.id, img);
+    }),
   );
   await loadFonts(
     scene.panels.flatMap((p) => p.lettering.map((t) => t.style.fontId)),
@@ -101,6 +111,13 @@ export function drawScene(
       name: "panel",
     });
     layer.add(group);
+    const outside = new Konva.Group({
+      x: r.x,
+      y: r.y,
+      frameId: p.frameId,
+      name: "panel-overflow",
+    });
+    layer.add(outside);
     group.add(
       new Konva.Rect({
         width: r.width,
@@ -136,106 +153,22 @@ export function drawScene(
           listening: false,
         }),
       );
-    for (const t of p.lettering) {
-      const x = t.rect.x * r.width,
-        y = t.rect.y * r.height,
-        w = t.rect.width * r.width,
-        h = t.rect.height * r.height;
-      const tg = new Konva.Group({
-        x,
-        y,
-        name: "lettering",
-        frameId: p.frameId,
-        textId: t.id,
-      });
-      group.add(tg);
-      if (t.kind === "dialogue" && t.tail) {
-        group.add(
-          new Konva.Line({
-            x,
-            y,
-            points: [
-              w * 0.35,
-              h - 1,
-              t.tail.x * r.width - x,
-              t.tail.y * r.height - y,
-              w * 0.55,
-              h - 1,
-            ],
-            fill: t.style.background,
-            stroke: t.style.borderColor,
-            strokeWidth: t.style.borderWidth,
-            closed: true,
-            listening: false,
-          }),
-        );
-      }
-      if (t.kind !== "sfx")
-        tg.add(
-          new Konva.Rect({
-            width: w,
-            height: h,
-            fill: t.style.background,
-            stroke: t.style.borderColor,
-            strokeWidth: t.style.borderWidth,
-            cornerRadius: t.kind === "dialogue" ? Math.min(35, h * 0.35) : 0,
-            name: "text-box",
-          }),
-        );
-      tg.add(
-        new Konva.Text({
-          text: t.text,
-          width: w,
-          height: h,
-          fontFamily: fontFamilyFor(t.style.fontId),
-          fontSize: t.style.fontSize,
-          fill: t.style.color,
-          align: t.style.align,
-          verticalAlign: "middle",
-          padding: t.kind === "sfx" ? 2 : 12,
-          lineHeight: 1.2,
-          stroke: t.style.outlineWidth ? t.style.outlineColor : undefined,
-          strokeWidth: t.style.outlineWidth,
-          fillAfterStrokeEnabled: true,
-          name: "text-content",
-        }),
-      );
-    }
-    const border = p.appearance?.borderWidth ?? 0;
-    if (border > 0) {
-      const shape = p.appearance?.shape;
-      const attrs = {
-        stroke: p.appearance!.borderColor,
-        strokeWidth: border * 2,
-        listening: false,
-      };
-      if (shape === "ellipse")
-        group.add(
-          new Konva.Ellipse({
-            ...attrs,
-            x: r.width / 2,
-            y: r.height / 2,
-            radiusX: r.width / 2,
-            radiusY: r.height / 2,
-          }),
-        );
-      else if (contour)
-        group.add(
-          new Konva.Line({
-            ...attrs,
-            points: contour.flatMap((point) => [
-              point.x * r.width,
-              point.y * r.height,
-            ]),
-            closed: true,
-          }),
-        );
-      else
-        group.add(
-          new Konva.Rect({ ...attrs, width: r.width, height: r.height }),
-        );
-    }
+    drawPanelElements(p, group, outside, images);
+    drawLettering(group, outside, p);
+    if (p.appearance) drawPanelBorder(group, p.appearance);
   }
+  for (const r of scene.guides ?? [])
+    layer.add(
+      new Konva.Rect({
+        ...r,
+        stroke: "#178351",
+        strokeWidth: 3,
+        dash: [12, 8],
+        fill: "#37be6c22",
+        listening: false,
+        name: "safe-guide",
+      }),
+    );
   layer.draw();
   return stage;
 }

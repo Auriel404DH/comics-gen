@@ -25,10 +25,14 @@ export function SceneCanvas({
   const host = useRef<HTMLDivElement>(null);
   const [compose, setCompose] = useState(false);
   const [snap, setSnap] = useState(true);
+  const [safeArea, setSafeArea] = useState(false);
   useEffect(() => {
     let stage: Konva.Stage | undefined,
       cancel = false;
-    const scene = buildScene(p, pageId, { includeText: true });
+    const scene = buildScene(p, pageId, {
+      includeText: true,
+      showSafeArea: safeArea,
+    });
     resolveImages(scene, "editor")
       .then((images) => {
         if (cancel || !host.current) return;
@@ -59,10 +63,18 @@ export function SceneCanvas({
       cancel = true;
       stage?.destroy();
     };
-  }, [p, pageId, frameId, textId, compose, snap]);
+  }, [p, pageId, frameId, textId, compose, snap, safeArea]);
   return (
     <div className="composition-canvas">
       <div className="composition-tools">
+        <label>
+          <input
+            type="checkbox"
+            checked={safeArea}
+            onChange={(e) => setSafeArea(e.target.checked)}
+          />
+          Safe Area
+        </label>
         <button
           className={compose ? "primary" : ""}
           onClick={() => {

@@ -248,7 +248,12 @@ test("create story, import script, add picture, edit lettering and export clean 
       .getByRole("button", { name: "Экспорт PNG", exact: true })
       .click();
     await page.locator(".modal select").last().selectOption("3840");
-    await page.getByRole("checkbox").check();
+    await page
+      .getByRole("checkbox", {
+        name: "Заменить существующие файлы (иначе пропустить)",
+        exact: true,
+      })
+      .check();
     await page
       .getByRole("button", { name: "Экспортировать", exact: true })
       .click();

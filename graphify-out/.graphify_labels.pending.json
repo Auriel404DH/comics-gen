@@ -3,7 +3,7 @@
   "1": "changeProject",
   "2": "ref_node_fs",
   "3": "createProject",
-  "4": "checkpointRepository.ts",
+  "4": "buildScene.ts",
   "5": "suggestLayouts.ts",
   "6": "panelLayout.ts",
   "7": "projectSchema.ts",
@@ -24,11 +24,13 @@
   "22": "scenarioId",
   "23": "vite",
   "24": "PromptPanel.tsx",
-  "25": "libraryIpc.ts",
-  "26": "@types/react-dom@19.3.0",
+  "25": "bridge.ts",
+  "26": "Project",
   "27": "caption",
-  "28": "promptHistory.test.ts",
-  "29": "styleRepository.ts",
+  "28": "projectArchive.ts",
+  "29": "scriptIpc.ts",
   "30": "frameId",
-  "31": "id"
+  "31": "id",
+  "32": "panelBorder.ts",
+  "33": "@types/react@19.3.4"
 }

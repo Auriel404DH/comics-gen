@@ -129,7 +129,12 @@ test("eight large panels export in 4K and empty clean panels have no editor plac
       .getByRole("button", { name: "Экспорт PNG", exact: true })
       .click();
     await page.locator(".modal select").last().selectOption("3840");
-    await page.getByRole("checkbox").check();
+    await page
+      .getByRole("checkbox", {
+        name: "Заменить существующие файлы (иначе пропустить)",
+        exact: true,
+      })
+      .check();
     const started = Date.now();
     await page
       .getByRole("button", { name: "Экспортировать", exact: true })

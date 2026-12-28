@@ -27,6 +27,18 @@ export function LetteringProperties({
   }
   return (
     <>
+      <label>
+        <input
+          type="checkbox"
+          checked={t.clipToPanel !== false}
+          onChange={(e) =>
+            patch((t) => {
+              t.clipToPanel = e.target.checked;
+            })
+          }
+        />
+        Обрезать надпись по панели
+      </label>
       <label>Текст · English</label>
       <textarea
         value={t.text}

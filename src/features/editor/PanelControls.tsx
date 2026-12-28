@@ -2,6 +2,9 @@ import type { Project, PanelLayout } from "../../shared/model";
 import { changeProject } from "../projects/projectStore";
 import { setPanelLocked } from "../pages/layoutLocks";
 import { PolygonPointsEditor } from "./PolygonPointsEditor";
+import { BorderControls } from "./BorderControls";
+import { PanelPathEditor } from "./PanelPathEditor";
+import { curvedPanelPath } from "../pages/panelPath";
 import {
   panelAppearance,
   updatePanel,
@@ -40,13 +43,19 @@ export function PanelControls({
         aria-label="Форма кадра"
         value={layout.shape}
         onChange={(e) =>
-          patch({ shape: e.target.value as PanelLayout["shape"] })
+          patch({
+            shape: e.target.value as PanelLayout["shape"],
+            ...(e.target.value === "path" && !layout.path
+              ? { path: curvedPanelPath() }
+              : {}),
+          })
         }
       >
         <option value="rectangle">Прямоугольник</option>
         <option value="slant">Косые края</option>
         <option value="ellipse">Овал</option>
         <option value="polygon">Срезы и неровный контур</option>
+        <option value="path">Кривая панель</option>
       </select>
       <label>Назначение панели в разметке</label>
       <select
@@ -59,6 +68,26 @@ export function PanelControls({
         <option value="overlay">Намеренное перекрытие</option>
       </select>
       <PolygonPointsEditor panel={layout} onChange={patch} />
+      <PanelPathEditor panel={layout} onChange={patch} />
+      <label>
+        Отступ Safe Area · %
+        <input
+          aria-label="Отступ Safe Area"
+          type="number"
+          min={0}
+          max={40}
+          value={(layout.safeInset ?? 0.08) * 100}
+          onChange={(e) => {
+            if (Number.isFinite(e.target.valueAsNumber))
+              patch({
+                safeInset: Math.max(
+                  0,
+                  Math.min(0.4, e.target.valueAsNumber / 100),
+                ),
+              });
+          }}
+        />
+      </label>
       <div className="field-grid">
         {(["x", "y", "width", "height"] as const).map((key) => (
           <div key={key}>
@@ -110,6 +139,7 @@ export function PanelControls({
         </div>
       </div>
       <label>Слой кадра</label>
+      <BorderControls panel={layout} onChange={patch} />
       <div className="panel-layer-buttons">
         {(
           [

@@ -11,10 +11,14 @@ function recordAssets(record?: PromptRecord): string[] {
     : [];
 }
 export function variantPromptAssets(variant: Variant): string[] {
-  return recordAssets(variant.generation?.prompt);
+  return [
+    ...recordAssets(variant.generation?.prompt),
+    ...(variant.elements ?? []).map((e) => e.assetId),
+  ];
 }
 export function framePromptAssets(frame: Frame): string[] {
   return [
+    ...(frame.geometryReferenceId ? [frame.geometryReferenceId] : []),
     ...(frame.promptHistory ?? []).flatMap(recordAssets),
     ...frame.variants.flatMap(variantPromptAssets),
   ];

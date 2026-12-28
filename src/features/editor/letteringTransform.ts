@@ -76,8 +76,8 @@ export function bindLetteringTransform(
           v = f.variants.find((v) => v.id === f.activeVariantId)!,
           t = v.lettering.find((t) => t.id === textId)!;
         t.rect = {
-          x: Math.max(0, tg.x() / r.width),
-          y: Math.max(0, tg.y() / r.height),
+          x: Math.max(t.clipToPanel === false ? -2 : 0, tg.x() / r.width),
+          y: Math.max(t.clipToPanel === false ? -2 : 0, tg.y() / r.height),
           width: Math.min(1, t.rect.width * tg.scaleX()),
           height: Math.min(1, t.rect.height * tg.scaleY()),
         };

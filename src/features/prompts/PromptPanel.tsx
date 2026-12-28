@@ -11,6 +11,7 @@ import {
 import { preparePrompt } from "./promptHistory";
 import { PromptControls } from "./PromptControls";
 import { PromptReferencePicker } from "./PromptReferencePicker";
+import { GeometryReferenceTools } from "./GeometryReferenceTools";
 import { PromptReviewTools, type PromptProposal } from "./PromptReviewTools";
 import {
   changeProject,
@@ -201,6 +202,15 @@ export function PromptPanel({
           <>
             <PromptControls
               project={p}
+              config={config}
+              onChange={(value) => {
+                setConfig(value);
+                setConfirmed(false);
+              }}
+            />
+            <GeometryReferenceTools
+              project={p}
+              frameId={f.id}
               config={config}
               onChange={(value) => {
                 setConfig(value);

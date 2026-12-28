@@ -1,5 +1,6 @@
 import type { Project } from "../../shared/model";
 import { panelAppearance } from "../pages/panelLayout";
+import { geometrySignature } from "../pages/panelSafety";
 import { frameVisualSchema } from "../../shared/frameVisualSchema";
 import {
   buildPrompt,
@@ -35,6 +36,7 @@ export function promptSource(project: Project, id: string): string {
       frame.locationIds.includes(l.id),
     ),
     mask: panel?.points,
+    geometry: page ? geometrySignature(project, id) : undefined,
     assets: refs.map((id) => project.assets[id]),
   });
 }

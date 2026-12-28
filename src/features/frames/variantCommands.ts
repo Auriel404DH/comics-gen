@@ -2,6 +2,7 @@ import { layoutLettering } from "../lettering/layoutLettering";
 import { layoutPage } from "../pages/geometry";
 import { uid, type Project, type Asset } from "../../shared/model";
 import { promptRecordForImport } from "../prompts/promptHistory";
+import { currentCropBasis } from "./cropCommands";
 export function addVariant(
   project: Project,
   frameId: string,
@@ -15,6 +16,7 @@ export function addVariant(
   p.assets[asset.id] = asset;
   const id = uid();
   f.variants.push({
+    cropBasis: currentCropBasis(p, frameId),
     review: "imported",
     generation: {
       importedAt: new Date().toISOString(),

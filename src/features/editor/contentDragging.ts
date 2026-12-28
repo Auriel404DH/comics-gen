@@ -1,6 +1,7 @@
 import type Konva from "konva";
 import type { SceneDescription } from "./buildScene";
 import { changeProject } from "../projects/projectStore";
+import { updateCrop } from "../frames/cropCommands";
 export function bindContentDragging(
   stage: Konva.Stage,
   scene: SceneDescription,
@@ -17,9 +18,10 @@ export function bindContentDragging(
       changeProject((q) => {
         const f = q.frames[fid],
           v = f.variants.find((v) => v.id === f.activeVariantId)!;
-        v.crop.offsetX += node.x() - (imageRect.x - panel.rect.x);
-        v.crop.offsetY += node.y() - (imageRect.y - panel.rect.y);
-        return q;
+        return updateCrop(q, fid, {
+          offsetX: v.crop.offsetX + node.x() - (imageRect.x - panel.rect.x),
+          offsetY: v.crop.offsetY + node.y() - (imageRect.y - panel.rect.y),
+        });
       });
     });
   });
@@ -33,11 +35,14 @@ export function bindContentDragging(
         const f = q.frames[fid],
           v = f.variants.find((v) => v.id === f.activeVariantId)!;
         const t = v.lettering.find((t) => t.id === tid)!;
-        t.rect.x = Math.max(0, Math.min(1 - t.rect.width, node.x() / r.width));
-        t.rect.y = Math.max(
-          0,
-          Math.min(1 - t.rect.height, node.y() / r.height),
-        );
+        t.rect.x =
+          t.clipToPanel === false
+            ? Math.max(-2, Math.min(2, node.x() / r.width))
+            : Math.max(0, Math.min(1 - t.rect.width, node.x() / r.width));
+        t.rect.y =
+          t.clipToPanel === false
+            ? Math.max(-2, Math.min(2, node.y() / r.height))
+            : Math.max(0, Math.min(1 - t.rect.height, node.y() / r.height));
         return q;
       });
     });

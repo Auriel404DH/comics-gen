@@ -2,6 +2,7 @@ import { insidePanel } from "./panelContour";
 import type { Page, PanelLayout, Project, Rect } from "../../shared/model";
 import { layoutPage } from "./geometry";
 import { rememberLayout } from "./layoutHistory";
+import { preserveCropBasis } from "./panelGeometry";
 export const defaultPanel = (rect: Rect, zIndex: number): PanelLayout => ({
   ...rect,
   shape: "rectangle",
@@ -53,6 +54,7 @@ export function updatePanel(
   const p = structuredClone(project),
     page = p.pages.find((s) => s.id === pageId);
   if (!page?.frameIds.includes(id)) throw Error("Кадр не найден");
+  preserveCropBasis(p.frames[id], panelAppearance(page, id));
   rememberLayout(
     page,
     page.frameIds.map((fid) => panelAppearance(page, fid)),

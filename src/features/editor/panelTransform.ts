@@ -17,6 +17,9 @@ export function bindPanelTransform(
     .find((n) => n.getAttr("frameId") === frameId);
   if (!panel || !group) return;
   const r = panel.rect;
+  const outside = stage
+    .find(".panel-overflow")
+    .find((n) => n.getAttr("frameId") === frameId);
   const proxy = new Konva.Rect({
     ...r,
     stroke: "#bfe98a",
@@ -50,12 +53,15 @@ export function bindPanelTransform(
   group.draggable(true);
   group.on("dragmove", () => {
     proxy.position(group.position());
+    outside?.position(group.position());
     layer.batchDraw();
   });
   group.on("dragend", () => commit(false));
   proxy.on("transform", () => {
     group.position(proxy.position());
     group.scale({ x: proxy.scaleX(), y: proxy.scaleY() });
+    outside?.position(proxy.position());
+    outside?.scale({ x: proxy.scaleX(), y: proxy.scaleY() });
   });
   proxy.on("transformend", () => commit(true));
   layer.draw();

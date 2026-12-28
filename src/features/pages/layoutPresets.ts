@@ -2,6 +2,7 @@ import { uid, type Project, type LayoutPreset } from "../../shared/model";
 import { panelAppearance } from "./panelLayout";
 import type { LayoutSuggestion } from "./layoutContext";
 import { rememberLayout } from "./layoutHistory";
+import { preserveCropBasis } from "./panelGeometry";
 import { layoutPresetSchema } from "../../shared/projectSchema";
 export function captureLayout(
   project: Project,
@@ -43,6 +44,8 @@ export function applyLayout(
     page,
     page.frameIds.map((id) => panelAppearance(page, id)),
   );
+  for (const id of page.frameIds)
+    preserveCropBasis(p.frames[id], panelAppearance(page, id));
   page.templateId = "custom";
   delete page.layoutNeedsAdaptation;
   page.panelLayouts = Object.fromEntries(

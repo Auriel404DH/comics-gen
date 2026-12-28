@@ -1,5 +1,7 @@
-import { presetExample } from "./presetExample";
 import { StyleTextDefaults } from "./StyleTextDefaults";
+import { ArtisticProfileFields } from "./ArtisticProfileFields";
+import { createStyleCopy } from "./styleService";
+import type { LibraryStyle } from "../../shared/bridge";
 import { useEffect, useState } from "react";
 import type { Style } from "../../shared/model";
 import { defaultStyle } from "../../shared/model";
@@ -13,8 +15,8 @@ import {
 function StylePreview({ style: s, id }: { style: Style; id?: string }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
-    let active = true,
-      objectUrl: string | undefined;
+    let active = true;
+    setUrl("");
     if (id)
       window.comics
         .readStyleExample(s.id, id)
@@ -22,22 +24,14 @@ function StylePreview({ style: s, id }: { style: Style; id?: string }) {
           if (active) setUrl(url);
         })
         .catch(() => {});
-    else if (s.id.startsWith("preset-"))
-      presetExample(s.name).then((file) => {
-        objectUrl = URL.createObjectURL(
-          new Blob([file.bytes as BlobPart], { type: "image/png" }),
-        );
-        if (active) setUrl(objectUrl);
-      });
     return () => {
       active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [s.id, id, s.name]);
   return url ? (
     <img
       src={url}
-      alt={id ? "Пример стиля" : "Схематический пример пресета"}
+      alt="Референс стиля"
       style={{
         width: "100%",
         height: 140,
@@ -47,7 +41,9 @@ function StylePreview({ style: s, id }: { style: Style; id?: string }) {
       }}
     />
   ) : (
-    <div className="info-card">Нет примера</div>
+    <div className="info-card">
+      {s.profile ? "Оригинальный референс ещё не добавлен" : "Нет референса"}
+    </div>
   );
 }
 export function StyleLibrary({
@@ -57,7 +53,7 @@ export function StyleLibrary({
   locked: boolean;
   onSelect: () => void;
 }) {
-  const [styles, setStyles] = useState<Style[]>([]),
+  const [styles, setStyles] = useState<LibraryStyle[]>([]),
     [editing, setEditing] = useState<Style | null>(null);
   const refresh = () =>
     window.comics.listStyles().then(setStyles).catch(showError);
@@ -68,15 +64,6 @@ export function StyleLibrary({
     try {
       await flushProject();
       const p = await window.comics.selectLibraryStyle(s.id);
-      if (s.id.startsWith("preset-") && !p.style.exampleAssetIds.length) {
-        const a = await window.comics.importImage(await presetExample(s.name));
-        if (a) {
-          p.assets[a.id] = a;
-          p.style.exampleAssetIds = [a.id];
-          p.revision++;
-          await window.comics.saveProject(p);
-        }
-      }
       setProject(p);
       onSelect();
     } catch (e) {
@@ -108,6 +95,13 @@ export function StyleLibrary({
             }
           />
           <StyleTextDefaults style={editing} onChange={setEditing} />
+          {editing.profile && (
+            <ArtisticProfileFields
+              key={editing.id}
+              profile={editing.profile}
+              onChange={(profile) => setEditing({ ...editing, profile })}
+            />
+          )}
           <div className="style-grid">
             {editing.exampleAssetIds.map((id) => (
               <div key={id}>
@@ -147,7 +141,7 @@ export function StyleLibrary({
                 }
               }}
             >
-              Загрузить пример из ChatGPT
+              Добавить реальный референс
             </button>
           </div>
           <div className="row">
@@ -192,12 +186,50 @@ export function StyleLibrary({
             </div>
             <h3>{s.name}</h3>
             <p className="muted">{s.description}</p>
+            {s.profile && (
+              <>
+                <p className="small">
+                  Версия {s.profile.version}
+                  {s.builtIn
+                    ? " · Встроенный профиль"
+                    : " · Пользовательский профиль"}
+                </p>
+                {!s.exampleAssetIds.length && (
+                  <p className="warning">
+                    Текстовая спецификация. Визуальная проверка ожидает
+                    оригинальный референс.
+                  </p>
+                )}
+                <details>
+                  <summary>Спецификация и Visual Code</summary>
+                  <p style={{ whiteSpace: "pre-wrap" }}>
+                    {s.profile.visualCode}
+                  </p>
+                  <pre style={{ whiteSpace: "pre-wrap" }}>
+                    {s.profile.specification}
+                  </pre>
+                  <ul>
+                    {s.profile.referenceRequirements.map((reference) => (
+                      <li key={reference.filename}>
+                        {reference.filename} — {reference.preparation}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </>
+            )}
             <div className="row">
               <button disabled={locked} onClick={() => choose(s)}>
                 Выбрать
               </button>
-              <button onClick={() => setEditing(structuredClone(s))}>
-                Изменить
+              <button
+                onClick={() =>
+                  setEditing(
+                    s.builtIn ? createStyleCopy(s) : structuredClone(s),
+                  )
+                }
+              >
+                {s.builtIn ? "Создать копию" : "Изменить"}
               </button>
             </div>
           </div>

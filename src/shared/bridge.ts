@@ -16,6 +16,7 @@ export type ProjectCard = {
 };
 export type Checkpoint = { id: string; name: string; createdAt: string };
 export type ScriptOwner = Pick<ProjectCard, "root" | "id" | "title" | "status">;
+export type LibraryStyle = Style & { builtIn?: boolean };
 export interface DesktopBridge {
   listLayoutPresets(): Promise<LayoutPreset[]>;
   saveLayoutPreset(preset: LayoutPreset): Promise<LayoutPreset>;
@@ -43,7 +44,7 @@ export interface DesktopBridge {
   copyText(text: string): Promise<void>;
   saveText(name: string, text: string): Promise<boolean>;
   onBeforeClose(callback: () => Promise<void>): void;
-  listStyles(): Promise<Style[]>;
+  listStyles(): Promise<LibraryStyle[]>;
   saveStyle(style: Style): Promise<void>;
   addStyleExample(style: Style): Promise<Style>;
   readStyleExample(styleId: string, assetId: string): Promise<string>;

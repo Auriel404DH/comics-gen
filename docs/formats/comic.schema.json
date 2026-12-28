@@ -226,6 +226,171 @@
             "sfx"
           ],
           "additionalProperties": false
+        },
+        "profile": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.-]+)?$"
+            },
+            "specification": {
+              "type": "string",
+              "minLength": 1
+            },
+            "visualCode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rules": {
+              "type": "object",
+              "properties": {
+                "shapeLanguage": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anatomy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "face": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "eyes": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hair": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "contours": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "texture": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "color": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "lighting": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "environment": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "composition": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "detailEconomy": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "shapeLanguage",
+                "anatomy",
+                "face",
+                "eyes",
+                "hair",
+                "contours",
+                "texture",
+                "color",
+                "lighting",
+                "environment",
+                "composition",
+                "detailEconomy"
+              ],
+              "additionalProperties": false
+            },
+            "negativeRules": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "generationDefaults": {
+              "type": "object",
+              "properties": {
+                "promptMode": {
+                  "type": "string",
+                  "enum": [
+                    "compact",
+                    "balanced",
+                    "full-context"
+                  ]
+                },
+                "detailLevel": {
+                  "type": "string",
+                  "enum": [
+                    "economical",
+                    "balanced",
+                    "rich"
+                  ]
+                },
+                "referencePolicy": {
+                  "type": "string",
+                  "const": "style-only"
+                }
+              },
+              "required": [
+                "promptMode",
+                "detailLevel",
+                "referencePolicy"
+              ],
+              "additionalProperties": false
+            },
+            "referenceRequirements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "filename": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.(png|jpe?g|webp)$"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "const": "style"
+                  },
+                  "preparation": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "filename",
+                  "purpose",
+                  "preparation"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "specification",
+            "visualCode",
+            "rules",
+            "negativeRules",
+            "generationDefaults",
+            "referenceRequirements"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

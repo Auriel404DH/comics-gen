@@ -7,7 +7,7 @@
   "5": "suggestLayouts.ts",
   "6": "panelLayout.ts",
   "7": "projectSchema.ts",
-  "8": "caption",
+  "8": "properties",
   "9": "properties",
   "10": "type",
   "11": "devDependencies",
@@ -23,8 +23,7 @@
   "21": "create-icon.cjs",
   "22": "scenarioId",
   "23": "vite",
-  "24": "frameId",
+  "24": "variantId",
   "25": "frames",
-  "26": "panelLayout.ts",
-  "27": "@testing-library/react@16.3.3"
+  "26": "typescript@7.1.2"
 }

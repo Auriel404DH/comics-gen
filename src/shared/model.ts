@@ -1,3 +1,4 @@
+import type { ArtisticProfile } from "./artisticProfileSchema";
 export type Id = string;
 export type Rect = { x: number; y: number; width: number; height: number };
 export type Asset = {
@@ -99,6 +100,7 @@ export type Page = {
   gutter: number;
 };
 export type Style = {
+  profile?: ArtisticProfile;
   id: Id;
   name: string;
   description: string;

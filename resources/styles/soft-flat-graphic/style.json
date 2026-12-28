@@ -1,0 +1,43 @@
+{
+  "id": "soft-flat-graphic",
+  "name": "SOFT FLAT GRAPHIC",
+  "description": "Soft rounded indie graphic panels with bold dark outlines, simplified acting and muted flat matte color.",
+  "exampleAssetIds": [],
+  "profile": {
+    "id": "soft-flat-graphic",
+    "version": "1.0.0",
+    "visualCode": "2D minimalist indie comic panel, clean bold dark outlines, smooth simplified rounded shapes, flat matte gouache colors. Muted atmospheric palette, soft silhouette layers in the background without fine details. Expressive simple facial features, calm handcrafted indie animation look. Minimal shading and simplified anatomy. No glossy highlights or complex textures.",
+    "rules": {
+      "shapeLanguage": "Smooth rounded recognizable forms, softly simplified rather than sharply geometric.",
+      "anatomy": "Soft cartoon proportions and simplified hands and feet; pose carries expression.",
+      "face": "Minimal expressive facial shapes with very few details and individual character identity.",
+      "eyes": "Simple dark eyes integrated into the face, without realistic irises or polished highlights.",
+      "hair": "Large smooth masses with very few locks and clear light-dark separation; no realistic strands.",
+      "contours": "Bold dark smooth relatively clean outlines, including meaningful outer contours.",
+      "texture": "Flat matte gouache-like surfaces, without elaborate painted or rough ink texture.",
+      "color": "Muted colors with few shades per object; pastel or twilight relationships only when appropriate to the scene.",
+      "lighting": "Soft restrained contrast and minimal shading, without glossy animated-film rendering.",
+      "environment": "Soft simplified silhouette layers, simple depth and very few small details.",
+      "composition": "Natural expressive poses and observed narrative moments; choose framing for the action.",
+      "detailEconomy": "Retain essential readable silhouettes and acting; do not fill empty spaces with decoration."
+    },
+    "negativeRules": [
+      "No rough torn ink contours or elaborate painterly textures.",
+      "No excessively angular anatomy.",
+      "No realistic eyes, individual hair strands or glossy highlights.",
+      "No compulsory forest, fence, twilight palette or copied pose."
+    ],
+    "generationDefaults": {
+      "promptMode": "compact",
+      "detailLevel": "economical",
+      "referencePolicy": "style-only"
+    },
+    "referenceRequirements": [
+      {
+        "filename": "1000003349.png",
+        "purpose": "style",
+        "preparation": "Crop away phone interface and black bars from the original screenshot while preserving the illustration. Transfer technique, not the fence scene."
+      }
+    ]
+  }
+}

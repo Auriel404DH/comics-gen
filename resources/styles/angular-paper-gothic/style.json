@@ -1,0 +1,44 @@
+{
+  "id": "angular-paper-gothic",
+  "name": "ANGULAR PAPER GOTHIC",
+  "description": "Sharp jagged paper-cutout panels with angular expressive faces, bold graphic shadows and coarse fibrous matte material.",
+  "exampleAssetIds": [],
+  "profile": {
+    "id": "angular-paper-gothic",
+    "version": "1.0.0",
+    "visualCode": "2D angular paper cutout comic illustration, sharp geometric silhouettes, jagged expressive hair and environmental shapes, coarse fibrous matte paper surface. Bold graphic shadows, angular stylized faces, heavy upper eyelids, layered paper depth, strong color contrast, raw indie graphic novel aesthetic. Economical composition, no glossy rendering.",
+    "rules": {
+      "shapeLanguage": "Sharp angles, broken contours, pointed ends and large asymmetric geometric color areas; objects remain recognizable.",
+      "anatomy": "Simplified angular anatomy and expressive clothing silhouettes instead of realistic muscle detail.",
+      "face": "Angular stylized faces, defined chins and graphic shadow construction with individual identity.",
+      "eyes": "Expressive heavy upper eyelids using economical graphic shapes.",
+      "hair": "Large jagged locks, pointed ends and abrupt changes of direction, with clear light-dark masses.",
+      "contours": "Cut-paper edges and sharp silhouette boundaries, without mandatory uniform ink outlines.",
+      "texture": "Coarse fibrous matte paper, visibly rougher than TEXTURED PAPER CUTOUT, integrated into layered forms.",
+      "color": "Strong scene-dependent color contrasts and layered color depth; no compulsory cold forest and warm lantern combination.",
+      "lighting": "Bold graphic shadows; local light sources only when present in the scene, without glossy materials.",
+      "environment": "Recognizable economical jagged environmental silhouettes, not abstract heaps of polygons.",
+      "composition": "Purposeful asymmetry and observed narrative framing; avoid turning every scene into a gothic poster.",
+      "detailEconomy": "Large clear shapes communicate the action; do not multiply geometric fragments as decoration."
+    },
+    "negativeRules": [
+      "No soft rounded cartoon construction.",
+      "No photorealistic materials or glossy highlights.",
+      "No excessive geometric fragmentation.",
+      "No automatic gothic poster composition.",
+      "No compulsory lantern, forest or night scene."
+    ],
+    "generationDefaults": {
+      "promptMode": "compact",
+      "detailLevel": "economical",
+      "referencePolicy": "style-only"
+    },
+    "referenceRequirements": [
+      {
+        "filename": "1000003345.png",
+        "purpose": "style",
+        "preparation": "Use the original user artwork. Transfer angular paper construction, graphic shadows and coarse fibers, not the lantern or forest scene."
+      }
+    ]
+  }
+}

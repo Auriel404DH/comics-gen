@@ -102,7 +102,7 @@ const safePath = z
       s.split("/").every((c) => c !== "." && c !== ".." && c !== ""),
     "Небезопасный путь ресурса",
   );
-const asset = z.object({
+export const assetSchema = z.object({
   id,
   path: safePath,
   mime: z.string(),
@@ -131,7 +131,7 @@ export const projectSchema = z
     styleLocked: z.boolean(),
     pages: z.array(pageSchema),
     frames: z.record(z.string(), frameSchema),
-    assets: z.record(z.string(), asset),
+    assets: z.record(z.string(), assetSchema),
     trash: z.array(
       z.object({
         id,

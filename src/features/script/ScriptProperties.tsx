@@ -6,6 +6,7 @@ import {
 } from "../projects/projectStore";
 import { StyleTextDefaults } from "../styles/StyleTextDefaults";
 import { ReferenceEditor } from "../frames/ReferenceEditor";
+import { createStyleCopy } from "../styles/styleService";
 import {
   buildPrompt,
   buildStyleTestPrompt,
@@ -85,11 +86,17 @@ export function ScriptProperties({
           onClick={() =>
             action(async () => {
               await flushProject();
-              await window.comics.saveStyle(p.style);
+              await window.comics.saveStyle(
+                p.style.profile?.id === p.style.id
+                  ? createStyleCopy(p.style)
+                  : p.style,
+              );
             })
           }
         >
-          Сохранить стиль в библиотеку
+          {p.style.profile?.id === p.style.id
+            ? "Сохранить копию стиля в библиотеку"
+            : "Сохранить стиль в библиотеку"}
         </button>
         <button
           onClick={() =>

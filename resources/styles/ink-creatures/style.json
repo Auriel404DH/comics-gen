@@ -1,0 +1,44 @@
+{
+  "id": "ink-creatures",
+  "name": "INK CREATURES",
+  "description": "Expressive brush-and-ink narrative panels built from heavy black masses, raw contours and restrained matte color.",
+  "exampleAssetIds": [],
+  "profile": {
+    "id": "ink-creatures",
+    "version": "1.0.0",
+    "visualCode": "2D indie graphic novel panel, hand-drawn brush and ink art style. Heavy expressive black ink masses, dry-brush textures, raw incomplete linework, flat matte colors on off-white paper. Shadows, clothing and dark hair areas merge into solid black ink shapes. Simplified angular anatomy, heavy eyelids, minimalist background with large empty spaces. Rough, unpolished zine aesthetic, stark high-contrast chiaroscuro. No gradients, no 3D, no glossy lighting.",
+    "rules": {
+      "shapeLanguage": "Construct recognizable forms from bold black masses and coarse paint shapes; allow forms to merge in shadow.",
+      "anatomy": "Simplified angular anatomy and expressive silhouettes without realistic anatomical detail.",
+      "face": "Angular features, clear chin shapes, simplified noses and very few facial lines; preserve individual identity.",
+      "eyes": "Heavy upper eyelids and economical expressive eyes, without standard anime construction.",
+      "hair": "Large rough ink-and-paint shapes without individual strands; retain identifying colored accents.",
+      "contours": "Incomplete broken contours, uneven thickness, dry-brush edges and partial disappearance into shadow.",
+      "texture": "Integrated dry brush and matte off-white paper; texture participates in form instead of decorative noise.",
+      "color": "Black ink plus one base environmental color and character accents. Choose the base color for each scene, not from the reference palette.",
+      "lighting": "Stark graphic chiaroscuro; shadows, clothing and dark hair areas may merge. Avoid glossy or photographic lighting.",
+      "environment": "Usually one or two large environmental shapes; background people become indistinct ink silhouettes without internal detail.",
+      "composition": "Candid observational framing, natural gestures and asymmetry; angle and crop serve the narrative.",
+      "detailEconomy": "Keep only shapes needed for action, place, identity or emotion; leave large quiet areas."
+    },
+    "negativeRules": [
+      "No clean vector finish or uniform outlines.",
+      "No photorealism, 3D, gradients or glossy lighting.",
+      "No individual hair strands or elaborate fabric rendering.",
+      "No default anime faces or decorative random brush marks.",
+      "No automatic poster poses, camera-facing gaze or copied nightclub palette."
+    ],
+    "generationDefaults": {
+      "promptMode": "compact",
+      "detailLevel": "economical",
+      "referencePolicy": "style-only"
+    },
+    "referenceRequirements": [
+      {
+        "filename": "1000003358.png",
+        "purpose": "style",
+        "preparation": "Use the original user-provided artwork. Transfer ink technique, not the nightclub, characters, pose or violet palette."
+      }
+    ]
+  }
+}

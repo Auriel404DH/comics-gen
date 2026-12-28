@@ -6,22 +6,32 @@ import path from "node:path";
 import { defaultStyle, type Style, type Asset } from "../../shared/model";
 import { styleSchema } from "../../shared/scriptSchema";
 import { atomicWrite } from "../projects/atomicWrite";
+import { z } from "zod";
+import { assetSchema } from "../../shared/projectSchema";
+import { loadBuiltInStyles } from "./builtInStyles";
 import {
   repository,
   requireRoot,
   activeRoot,
 } from "../projects/projectSession";
-type Entry = { style: Style; assets: Record<string, Asset> };
+const entrySchema = z.object({
+  style: styleSchema,
+  assets: z.record(z.string(), assetSchema),
+});
+type Entry = z.infer<typeof entrySchema> & { builtIn?: boolean };
 const stagedExamples = new Map<string, Asset>();
 const root = () => path.join(app.getPath("userData"), "styles");
 async function load(): Promise<Entry[]> {
+  let saved: Entry[];
   try {
-    return JSON.parse(
-      await readFile(path.join(root(), "library.json"), "utf8"),
-    );
+    saved = z
+      .array(entrySchema)
+      .parse(
+        JSON.parse(await readFile(path.join(root(), "library.json"), "utf8")),
+      );
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    return ["Ink Comic", "Flat Color", "Watercolor"].map((name, i) => ({
+    saved = ["Ink Comic", "Flat Color", "Watercolor"].map((name, i) => ({
       style: {
         ...defaultStyle(),
         id: `preset-${i}`,
@@ -35,14 +45,29 @@ async function load(): Promise<Entry[]> {
       assets: {},
     }));
   }
+  const directory = app.isPackaged
+    ? path.join(process.resourcesPath, "resources", "styles")
+    : path.join(app.getAppPath(), "resources", "styles");
+  const builtIns = await loadBuiltInStyles(directory);
+  const ids = new Set(saved.map((entry) => entry.style.id));
+  return [
+    ...builtIns
+      .filter((style) => !ids.has(style.id))
+      .map((style) => ({ style, assets: {}, builtIn: true })),
+    ...saved,
+  ];
 }
 export function registerStyleIpc() {
   ipcMain.handle("styles:list", async () => {
-    return (await load()).map((e) => e.style);
+    return (await load()).map((e) => ({ ...e.style, builtIn: !!e.builtIn }));
   });
   ipcMain.handle("styles:save", async (_e, raw: Style) => {
     const style = styleSchema.parse(raw);
     const entries = await load();
+    if (entries.find((entry) => entry.style.id === style.id)?.builtIn)
+      throw Error(
+        "Встроенный профиль доступен только для чтения. Создайте пользовательскую копию.",
+      );
     const assets: Record<string, Asset> = {};
     await mkdir(path.join(root(), "assets"), { recursive: true });
     if (style.exampleAssetIds.length) {
@@ -52,7 +77,7 @@ export function registerStyleIpc() {
         if (!a) {
           const existing =
             stagedExamples.get(id) ??
-            entries.find((e) => e.style.id === style.id)?.assets[id];
+            entries.find((e) => e.assets[id])?.assets[id];
           if (existing) {
             assets[id] = existing;
             continue;
@@ -72,7 +97,9 @@ export function registerStyleIpc() {
         };
       }
     }
-    const filtered = entries.filter((e) => e.style.id !== style.id);
+    const filtered = entries.filter(
+      (e) => !e.builtIn && e.style.id !== style.id,
+    );
     filtered.push({ style, assets });
     await atomicWrite(
       path.join(root(), "library.json"),

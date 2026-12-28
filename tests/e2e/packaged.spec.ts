@@ -15,6 +15,18 @@ test("packaged Windows executable opens its bundled editor without a dev server"
     ).toBeVisible();
     expect(page.url().startsWith("file:")).toBe(true);
     expect(await app.evaluate(({ app }) => app.isPackaged)).toBe(true);
+    const profiles = await page.evaluate(async () =>
+      (await window.comics.listStyles()).filter((s) => s.builtIn),
+    );
+    expect(profiles).toHaveLength(5);
+    expect(
+      profiles.every(
+        (s) =>
+          s.profile?.specification &&
+          s.profile?.visualCode &&
+          s.exampleAssetIds.length === 0,
+      ),
+    ).toBe(true);
   } finally {
     await app.close();
   }

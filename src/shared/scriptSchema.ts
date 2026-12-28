@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { artisticProfileSchema } from "./artisticProfileSchema";
 const id = z
   .string()
   .regex(/^[A-Za-z0-9_-]+$/)
@@ -22,6 +23,7 @@ export const textStyleSchema = z.object({
   borderWidth: z.number().min(0).max(30),
 });
 export const styleSchema = z.object({
+  profile: artisticProfileSchema.optional(),
   id,
   name: z.string(),
   description: z.string(),

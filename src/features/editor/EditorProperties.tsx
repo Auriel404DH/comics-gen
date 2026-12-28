@@ -1,4 +1,5 @@
 import { LayoutSuggestions } from "./LayoutSuggestions";
+import { LoopControls } from "../animation/LoopControls";
 import { PanelControls } from "./PanelControls";
 import type { Project, Variant } from "../../shared/model";
 import { moveFrame, applyTemplate } from "../pages/pageCommands";
@@ -163,6 +164,7 @@ export function EditorProperties({
             {f.action || "Опишите действие в разделе «Сценарий»"}
           </p>
           <div className="stack">
+            <LoopControls frame={f} />
             <button className="primary" onClick={onPrompt}>
               Запрос для ChatGPT
             </button>

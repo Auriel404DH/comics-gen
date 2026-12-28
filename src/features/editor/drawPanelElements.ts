@@ -17,6 +17,7 @@ export function drawPanelElements(
         image: images.get(e.assetId),
         opacity: e.opacity,
         name: "panel-element",
+        elementId: e.id,
         frameId: panel.frameId,
       }),
     );

@@ -2,6 +2,7 @@ import type { ArtisticProfile } from "./artisticProfileSchema";
 import type { PromptConfig, PromptRecord } from "./promptSchema";
 import type { FrameVisual } from "./frameVisualSchema";
 import type { PanelPath, PanelBorder, PanelElement } from "./panelEngineSchema";
+import type { FrameLoop } from "./loopSchema";
 export type Id = string;
 export type Rect = { x: number; y: number; width: number; height: number };
 export type Asset = {
@@ -75,6 +76,7 @@ export type PromptDraft = {
   config?: PromptConfig;
 };
 export type Frame = FrameVisual & {
+  loop?: FrameLoop;
   geometryReferenceId?: Id;
   promptHistory?: PromptRecord[];
   id: Id;

@@ -1,5 +1,5 @@
 {
-  "0": "assetIpc.ts",
+  "0": "scriptIpc.ts",
   "1": "changeProject",
   "2": "ref_node_fs",
   "3": "createProject",
@@ -16,7 +16,7 @@
   "14": "properties",
   "15": "package.json",
   "16": "compilerOptions",
-  "17": "properties",
+  "17": "frameId",
   "18": "requestedFrameRange",
   "19": "forge.config.ts",
   "20": "scripts",
@@ -30,12 +30,13 @@
   "28": "projectArchive.ts",
   "29": "promptHistory.test.ts",
   "30": "styleRepository.ts",
-  "31": "referenceSelection.ts",
-  "32": "buildPrompt.ts",
-  "33": "PromptPanel",
-  "34": "main/index.ts",
-  "35": "layoutPresetRepository.ts",
-  "36": "GeometryReferenceTools.tsx",
-  "37": "panelPromptContext.ts",
-  "38": "formatPanelPrompt.ts"
+  "31": "EditorProperties.tsx",
+  "32": "createProject",
+  "33": "lockedLayouts.ts",
+  "34": "LayoutSuggestions.tsx",
+  "35": "partitionPanels.ts",
+  "36": "type",
+  "37": "generationDefaults",
+  "38": "textId",
+  "39": "variantId"
 }

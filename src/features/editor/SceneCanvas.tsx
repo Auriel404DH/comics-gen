@@ -1,4 +1,5 @@
 import { bindSceneSelection } from "./sceneSelection";
+import { animateScene } from "../animation/animateScene";
 import { bindContentDragging } from "./contentDragging";
 import { bindPanelTransform } from "./panelTransform";
 import { bindLetteringTransform } from "./letteringTransform";
@@ -23,6 +24,11 @@ export function SceneCanvas({
   onSelect: (frame: string, text?: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const liveStage = useRef<Konva.Stage | null>(null);
+  const clock = useRef({ time: 0, last: 0 });
+  const [play, setPlay] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [restart, setRestart] = useState(0);
   const [compose, setCompose] = useState(false);
   const [snap, setSnap] = useState(true);
   const [safeArea, setSafeArea] = useState(false);
@@ -51,22 +57,66 @@ export function SceneCanvas({
           ),
           scale = width / 1080;
         stage = drawScene(host.current, scene, images, scale, true);
+        liveStage.current = stage;
+        if (preview) animateScene(stage, scene, clock.current.time);
         bindSceneSelection(stage, onSelect);
-        bindContentDragging(stage, scene, compose, frameId, textId);
-        if (compose && frameId)
+        bindContentDragging(stage, scene, compose || preview, frameId, textId);
+        if (compose && !preview && frameId)
           bindPanelTransform(stage, scene, pageId, frameId, snap, scale);
-        if (!compose && frameId)
+        if (!compose && !preview && frameId)
           bindLetteringTransform(stage, scene, frameId, textId);
       })
       .catch(showError);
     return () => {
       cancel = true;
       stage?.destroy();
+      liveStage.current = null;
     };
-  }, [p, pageId, frameId, textId, compose, snap, safeArea]);
+  }, [p, pageId, frameId, textId, compose, snap, safeArea, preview, restart]);
+  useEffect(() => {
+    if (!play) return;
+    const scene = buildScene(p, pageId, { includeText: true });
+    let request = 0;
+    clock.current.last = performance.now();
+    const tick = (now: number) => {
+      clock.current.time += (now - clock.current.last) / 1000;
+      clock.current.last = now;
+      if (liveStage.current)
+        animateScene(liveStage.current, scene, clock.current.time);
+      request = requestAnimationFrame(tick);
+    };
+    request = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(request);
+  }, [play, p, pageId]);
   return (
     <div className="composition-canvas">
       <div className="composition-tools">
+        <button
+          onClick={() => {
+            setPreview(true);
+            setPlay(!play);
+          }}
+        >
+          {play ? "Пауза оживления" : "Предпросмотр оживления"}
+        </button>
+        <button
+          onClick={() => {
+            clock.current.time = 0;
+            setPreview(true);
+            setRestart((n) => n + 1);
+          }}
+        >
+          Перезапустить цикл
+        </button>
+        <button
+          onClick={() => {
+            setPlay(false);
+            setPreview(false);
+            clock.current.time = 0;
+          }}
+        >
+          Статичный кадр
+        </button>
         <label>
           <input
             type="checkbox"
@@ -76,6 +126,7 @@ export function SceneCanvas({
           Safe Area
         </label>
         <button
+          disabled={preview}
           className={compose ? "primary" : ""}
           onClick={() => {
             if (!compose)

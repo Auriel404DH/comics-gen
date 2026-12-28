@@ -56,9 +56,9 @@
     "semantic_hash": "378be1b90011da03b7a8da9816f2aa3d"
   },
   "src/features/editor/EditorProperties.tsx": {
-    "mtime": 1798464462.2997627,
-    "seen": 1798465097.815933,
-    "ast_hash": "2cf3500fe36ca58cdd4f306dafafbb6d",
+    "mtime": 1798486233.581625,
+    "seen": 1798486283.9143913,
+    "ast_hash": "87a8de1bf7540c088767e4198369ed56",
     "semantic_hash": ""
   },
   "src/features/editor/LayoutSuggestions.tsx": {
@@ -74,9 +74,9 @@
     "semantic_hash": ""
   },
   "src/features/editor/SceneCanvas.tsx": {
-    "mtime": 1798464633.8719409,
-    "seen": 1798465097.815933,
-    "ast_hash": "4b16c86830ba9639860a14406c2904b7",
+    "mtime": 1798486233.531294,
+    "seen": 1798486283.9143913,
+    "ast_hash": "faf5fd02748b3cac0cb5b8b09cdb1753",
     "semantic_hash": ""
   },
   "src/features/editor/buildScene.test.ts": {
@@ -86,9 +86,9 @@
     "semantic_hash": "5d5d4dd95d5995e239fc337caf4384b9"
   },
   "src/features/editor/buildScene.ts": {
-    "mtime": 1798464633.8943057,
-    "seen": 1798465097.815933,
-    "ast_hash": "a99df6aa6505a8e1cff43226dbb85b35",
+    "mtime": 1798485843.239652,
+    "seen": 1798486283.9143913,
+    "ast_hash": "03a609bd28ae3efca58047dd69792d27",
     "semantic_hash": ""
   },
   "src/features/editor/drawScene.ts": {
@@ -579,15 +579,15 @@
     "semantic_hash": ""
   },
   "src/shared/model.ts": {
-    "mtime": 1798464138.9480917,
-    "seen": 1798465097.815933,
-    "ast_hash": "12bee0a80dbb2c3166ac34127dd911f4",
+    "mtime": 1798485842.5724187,
+    "seen": 1798486283.9143913,
+    "ast_hash": "d578018723d4aa8dd5b25d4945c4c74e",
     "semantic_hash": ""
   },
   "src/shared/projectSchema.ts": {
-    "mtime": 1798464634.2163918,
-    "seen": 1798465097.815933,
-    "ast_hash": "c6c6e3e80365fd998ed2d0c02e39c0e2",
+    "mtime": 1798485842.9133995,
+    "seen": 1798486283.9143913,
+    "ast_hash": "2b60a75a68d3139f1d62aee24324deea",
     "semantic_hash": ""
   },
   "src/shared/scriptSchema.ts": {
@@ -832,9 +832,9 @@
     "semantic_hash": ""
   },
   "docs/user-guide.md": {
-    "mtime": 1798465091.138901,
-    "seen": 1798465097.815933,
-    "ast_hash": "5530facee2053f1b46558d189ce9a0fa",
+    "mtime": 1798486514.223105,
+    "seen": 1798486519.2424793,
+    "ast_hash": "6a8428e545fd55a10c8f5282bc5815e8",
     "semantic_hash": ""
   },
   "resources/THIRD_PARTY_NOTICES.md": {
@@ -1288,9 +1288,9 @@
     "semantic_hash": ""
   },
   "src/features/editor/drawPanelElements.ts": {
-    "mtime": 1798464634.2798212,
-    "seen": 1798465097.815933,
-    "ast_hash": "981afedb979b177d292b4bb88077b9ad",
+    "mtime": 1798485843.518829,
+    "seen": 1798486283.9143913,
+    "ast_hash": "de4110bb23824c3e793fbde4a488ecd7",
     "semantic_hash": ""
   },
   "src/features/frames/CropReview.tsx": {
@@ -1585,6 +1585,48 @@
     "mtime": 1798466035.7769585,
     "seen": 1798484561.0153382,
     "ast_hash": "71a71a9521e4923426f40ac0395fc6ef",
+    "semantic_hash": ""
+  },
+  "src/features/animation/LoopControls.tsx": {
+    "mtime": 1798486601.5197117,
+    "seen": 1798486633.3437123,
+    "ast_hash": "fe8a13bd8f6699b81206e6402e4d8fcb",
+    "semantic_hash": ""
+  },
+  "src/features/animation/animateScene.ts": {
+    "mtime": 1798486233.3877597,
+    "seen": 1798486283.9143913,
+    "ast_hash": "fe98683388a6abff4acd57995385f4bb",
+    "semantic_hash": ""
+  },
+  "src/features/animation/loopState.test.ts": {
+    "mtime": 1798486233.4769225,
+    "seen": 1798486283.9143913,
+    "ast_hash": "898d2aa79c2397d723d1fe1af3275166",
+    "semantic_hash": ""
+  },
+  "src/features/animation/loopState.ts": {
+    "mtime": 1798485995.0932806,
+    "seen": 1798486283.9143913,
+    "ast_hash": "85c48dbd0bbc7efd7b270ccacaa32cfc",
+    "semantic_hash": ""
+  },
+  "src/shared/loopSchema.ts": {
+    "mtime": 1798486334.1187854,
+    "seen": 1798486519.2424793,
+    "ast_hash": "23ed4fa612e47545a93b90467edcbd85",
+    "semantic_hash": ""
+  },
+  "tests/e2e/loop-animation.spec.ts": {
+    "mtime": 1798486655.8502803,
+    "seen": 1798486688.5280607,
+    "ast_hash": "f619ba9817a9c01f36e71f307cae33c7",
+    "semantic_hash": ""
+  },
+  "docs/COMIC_STUDIO_STAGE_G.md": {
+    "mtime": 1798486672.5895915,
+    "seen": 1798486688.5280607,
+    "ast_hash": "8c2ba26a53e82e99a0f93af7d57fba9c",
     "semantic_hash": ""
   },
   "package-lock.json": {

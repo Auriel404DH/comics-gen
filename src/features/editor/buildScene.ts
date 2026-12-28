@@ -11,7 +11,10 @@ import { layoutPage } from "../pages/geometry";
 import { coverFit } from "../frames/coverFit";
 import type { PanelElement } from "../../shared/panelEngineSchema";
 import { panelSafety } from "../pages/panelSafety";
+import type { FrameLoop } from "../../shared/loopSchema";
 export type ScenePanel = {
+  loop?: FrameLoop;
+  variantId?: string;
   elements?: Array<PanelElement & { asset: Asset }>;
   frameId: string;
   rect: Rect;
@@ -56,6 +59,8 @@ export function buildScene(
           asset = v ? p.assets[v.assetId] : undefined,
           rect = rects.get(frameId)!;
         return {
+          loop: f.loop,
+          variantId: v?.id,
           elements: (v?.elements ?? [])
             .filter((e) => p.assets[e.assetId])
             .map((e) => ({ ...e, asset: p.assets[e.assetId] })),

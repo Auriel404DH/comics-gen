@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { loopSchema } from "./loopSchema";
 import {
   panelPathSchema,
   borderSchema,
@@ -59,6 +60,7 @@ export const variantSchema = z.object({
   lettering: z.array(lettering),
 });
 export const frameSchema = scriptFrameSchema.extend({
+  loop: loopSchema.optional(),
   geometryReferenceId: id.optional(),
   promptHistory: z.array(promptRecordSchema).optional(),
   variants: z.array(variantSchema),

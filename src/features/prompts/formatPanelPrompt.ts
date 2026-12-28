@@ -17,6 +17,13 @@ export function formatReferences(references: PromptReference[]): string {
     )
     .join("\n");
 }
+function formatObservation(c: PanelPromptContext): string {
+  return join([
+    c.composition,
+    c.visual.shotType ? `View: ${c.visual.shotType}.` : undefined,
+    c.visual.cameraAngle ? `Angle: ${c.visual.cameraAngle}.` : undefined,
+  ]);
+}
 export function formatPanelPrompt(c: PanelPromptContext): string {
   const cfg = c.config,
     profile = c.style.profile;
@@ -57,7 +64,7 @@ export function formatPanelPrompt(c: PanelPromptContext): string {
     profile?.visualCode || c.style.description,
     ...characters,
     c.action,
-    c.composition,
+    formatObservation(c),
     ...c.locations.map((l) => l.description),
     geometry,
     cfg.notes,

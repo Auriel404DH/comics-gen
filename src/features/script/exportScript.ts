@@ -1,4 +1,5 @@
 import type { Project, ScriptDocument } from "../../shared/model";
+import { frameVisualSchema } from "../../shared/frameVisualSchema";
 export function exportScript(p: Project): ScriptDocument {
   if (!p.pages.some((page) => page.frameIds.length))
     throw Error("Добавьте хотя бы один кадр перед экспортом сценария");
@@ -20,6 +21,7 @@ export function exportScript(p: Project): ScriptDocument {
         frames: s.frameIds.map((id) => {
           const f = p.frames[id];
           return {
+            ...frameVisualSchema.parse(f),
             id: f.id,
             action: f.action,
             composition: f.composition,

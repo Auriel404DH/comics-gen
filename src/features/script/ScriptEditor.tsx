@@ -3,6 +3,7 @@ import type { Project, Character } from "../../shared/model";
 import { uid } from "../../shared/model";
 import { changeProject, showError } from "../projects/projectStore";
 import { updateStory, updateFrameScript } from "./storyCommands";
+import { FrameVisualFields } from "./FrameVisualFields";
 export function ScriptEditor({ project: p }: { project: Project }) {
   const story = (
     key: "title" | "idea" | "plot" | "setting" | "details",
@@ -155,6 +156,9 @@ export function ScriptEditor({ project: p }: { project: Project }) {
               <div className="card" key={id} style={{ marginBottom: 15 }}>
                 <h3>Кадр {fi + 1}</h3>
                 <label>Действие · English</label>
+                <p className="muted">
+                  Что физически происходит: кто и что делает.
+                </p>
                 <textarea
                   value={f.action}
                   onChange={(e) =>
@@ -164,12 +168,22 @@ export function ScriptEditor({ project: p }: { project: Project }) {
                   }
                 />
                 <label>Композиция</label>
+                <p className="muted">
+                  Как это видит читатель: план, ракурс, видимые детали и
+                  свободное пространство.
+                </p>
                 <textarea
                   value={f.composition}
                   onChange={(e) =>
                     changeProject((q) =>
                       updateFrameScript(q, id, { composition: e.target.value }),
                     )
+                  }
+                />
+                <FrameVisualFields
+                  frame={f}
+                  onChange={(patch) =>
+                    changeProject((q) => updateFrameScript(q, id, patch))
                   }
                 />
                 {(["characterIds", "locationIds"] as const).map((key) => (

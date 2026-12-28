@@ -2,6 +2,10 @@ import type { Project, Character, Style } from "../../shared/model";
 import type { PromptConfig, PromptReference } from "../../shared/promptSchema";
 import { panelAppearance } from "../pages/panelLayout";
 import {
+  frameVisualSchema,
+  type FrameVisual,
+} from "../../shared/frameVisualSchema";
+import {
   resolvePromptReferences,
   selectReferenceIds,
 } from "./referenceSelection";
@@ -14,6 +18,7 @@ export type PanelPromptContext = {
   locations: Character[];
   action: string;
   composition: string;
+  visual: FrameVisual;
   setting: string;
   details: string;
   geometry?: {
@@ -58,6 +63,7 @@ export function collectPanelPromptContext(
     style: structuredClone(p.style),
     action: frame.action,
     composition: frame.composition,
+    visual: frameVisualSchema.parse(frame),
     characters: structuredClone(
       p.story.characters.filter((c) => frame.characterIds.includes(c.id)),
     ),

@@ -1,24 +1,23 @@
 # Graph Report - comics-gen  (2026-12-28)
 
 ## Corpus Check
-- 166 files · ~82,036 words
+- 171 files · ~85,228 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .ico 1)
 
 ## Summary
-- 836 nodes · 2594 edges · 27 communities (25 shown, 2 thin omitted)
+- 851 nodes · 2668 edges · 26 communities (24 shown, 2 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 21 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1342c9e9`
+- Built from commit: `15e6f2d0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - ref_node_fs
 - changeProject
-- trashCommands.ts
 - createProject
 - Project
 - suggestLayouts.ts
@@ -45,65 +44,61 @@
 - @types/react-dom@19.3.0
 
 ## God Nodes (most connected - your core abstractions)
-1. `Project` - 69 edges
-2. `changeProject()` - 53 edges
-3. `createProject()` - 52 edges
-4. `showError()` - 38 edges
-5. `vitest` - 38 edges
-6. `makeFrame()` - 37 edges
-7. `makePage()` - 35 edges
+1. `Project` - 71 edges
+2. `createProject()` - 54 edges
+3. `changeProject()` - 53 edges
+4. `makeFrame()` - 40 edges
+5. `vitest` - 39 edges
+6. `showError()` - 38 edges
+7. `makePage()` - 38 edges
 8. `DesktopBridge` - 34 edges
 9. `flushProject()` - 29 edges
 10. `App()` - 29 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `persistDraft()` --calls--> `changeProject()`  [EXTRACTED]
-  src/features/prompts/PromptPanel.tsx → src/features/projects/projectStore.ts
-- `opened()` --calls--> `setProject()`  [EXTRACTED]
-  src/features/script/ImportScriptDialog.tsx → src/features/projects/projectStore.ts
-- `SceneCanvas()` --indirect_call--> `showError()`  [INFERRED]
-  src/features/editor/SceneCanvas.tsx → src/features/projects/projectStore.ts
+- `patch()` --calls--> `changeProject()`  [EXTRACTED]
+  src/features/lettering/LetteringProperties.tsx → src/features/projects/projectStore.ts
 - `PromptReviewTools()` --indirect_call--> `showError()`  [INFERRED]
   src/features/prompts/PromptReviewTools.tsx → src/features/projects/projectStore.ts
+- `ScriptProperties()` --indirect_call--> `showError()`  [INFERRED]
+  src/features/script/ScriptProperties.tsx → src/features/projects/projectStore.ts
 - `refresh()` --indirect_call--> `showError()`  [INFERRED]
   src/features/styles/StyleLibrary.tsx → src/features/projects/projectStore.ts
+- `independentArchiveCopy()` --calls--> `uid()`  [EXTRACTED]
+  src/features/projects/archiveCopy.ts → src/shared/model.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (27 total, 2 thin omitted)
+## Communities (26 total, 2 thin omitted)
 
 ### Community 0 - "ref_node_fs"
 Cohesion: 0.05
-Nodes (54): electron, @playwright/test, sharp, yazl, independentArchiveCopy(), config, registerAssetIpc(), resolveAsset() (+46 more)
+Nodes (62): electron, @playwright/test, sharp, yazl, zod, independentArchiveCopy(), config, registerAssetIpc() (+54 more)
 
 ### Community 1 - "changeProject"
-Cohesion: 0.07
-Nodes (69): react, EditorProperties(), crop(), importImage(), LayoutSuggestions(), save(), ExportDialog(), run() (+61 more)
-
-### Community 2 - "trashCommands.ts"
-Cohesion: 0.35
-Nodes (9): ProjectTrash(), purgeTrash(), frame(), restoreEntity(), TrashItem, projectSchema, framePromptAssets(), recordAssets() (+1 more)
+Cohesion: 0.06
+Nodes (71): konva, react, SceneDescription, ScenePanel, bindContentDragging(), drawScene(), previews, resolveImages() (+63 more)
 
 ### Community 3 - "createProject"
-Cohesion: 0.07
-Nodes (57): vitest, fixture(), fixture(), fixture(), createAutosave(), fixture(), fixture(), fixture() (+49 more)
+Cohesion: 0.09
+Nodes (47): vitest, fixture(), fixture(), fixture(), fixture(), fixture(), fixture(), fixture() (+39 more)
 
 ### Community 4 - "Project"
-Cohesion: 0.08
-Nodes (3): DesktopBridge, Asset, Project
+Cohesion: 0.05
+Nodes (14): createAutosave(), StylePreview(), createStyleCopy(), freezeStyle(), selectStyle(), StyleTextDefaults(), bridge, DesktopBridge (+6 more)
 
 ### Community 5 - "suggestLayouts.ts"
 Cohesion: 0.09
-Nodes (40): Miniature(), hostLayout(), layeredCandidate(), layeredDescription(), layeredLayouts(), Mode, Pair, popupPosition() (+32 more)
+Nodes (42): LayoutSuggestions(), save(), Miniature(), hostLayout(), layeredCandidate(), layeredDescription(), layeredLayouts(), Mode (+34 more)
 
 ### Community 6 - "panelLayout.ts"
-Cohesion: 0.08
-Nodes (49): konva, buildScene(), SceneDescription, ScenePanel, bindContentDragging(), drawScene(), previews, resolveImages() (+41 more)
+Cohesion: 0.09
+Nodes (52): buildScene(), EditorProperties(), PanelControls(), patch(), ExportJob, coverFit(), addVariant(), setActiveVariant() (+44 more)
 
 ### Community 7 - "projectSchema.ts"
-Cohesion: 0.07
-Nodes (35): zod, ruleLabels, loadBuiltInStyles(), Entry, entrySchema, load(), registerStyleIpc(), root() (+27 more)
+Cohesion: 0.08
+Nodes (32): ProjectTrash(), purgeTrash(), frame(), restoreEntity(), ArtisticProfileFields(), ruleLabels, ArtisticProfile, artisticProfileSchema (+24 more)
 
 ### Community 8 - "properties"
 Cohesion: 0.04
@@ -166,8 +161,8 @@ Cohesion: 0.40
 Nodes (5): scenarioId, description, maxLength, pattern, type
 
 ### Community 24 - "PromptPanel.tsx"
-Cohesion: 0.10
-Nodes (44): buildPrompt(), buildScenarioPrompt(), generationReferences(), selectReferences(), buildArtDirectionPrompt(), buildContextPackage(), buildVisualPreparationPrompt(), formatPanelPrompt() (+36 more)
+Cohesion: 0.08
+Nodes (50): buildPrompt(), buildStyleTestPrompt(), generationReferences(), selectReferences(), buildScenarioPrompt(), buildArtDirectionPrompt(), buildContextPackage(), buildVisualPreparationPrompt() (+42 more)
 
 ### Community 25 - "frames"
 Cohesion: 0.50
@@ -180,16 +175,16 @@ Nodes (4): maxItems, minItems, type, frames
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `properties` connect `properties` to `type`, `properties`, `properties`, `scenarioId`?**
-  _High betweenness centrality (0.299) - this node is a cross-community bridge._
-- **Are the 6 inferred relationships involving `showError()` (e.g. with `SceneCanvas()` and `ProjectHome()`) actually correct?**
-  _`showError()` has 6 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.294) - this node is a cross-community bridge._
 - **Should `ref_node_fs` be split into smaller, more focused modules?**
-  _Cohesion score 0.05334512231063955 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05019685039370079 - nodes in this community are weakly interconnected._
 - **Why does `style` connect `properties` to `properties`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **Should `changeProject` be split into smaller, more focused modules?**
-  _Cohesion score 0.06842105263157895 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.058333333333333334 - nodes in this community are weakly interconnected._
 - **Why does `properties` connect `properties` to `properties`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
 - **Should `createProject` be split into smaller, more focused modules?**
-  _Cohesion score 0.0729312762973352 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0936431989063568 - nodes in this community are weakly interconnected._
+- **Should `Project` be split into smaller, more focused modules?**
+  _Cohesion score 0.05075187969924812 - nodes in this community are weakly interconnected._

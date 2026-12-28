@@ -60,7 +60,16 @@
         {
           "id": "frame-1",
           "action": "A small robot discovers a plant in a ruined city.",
-          "composition": "Wide cinematic view",
+          "composition": "Wide side view; the robot occupies one edge, the small plant is isolated against a sparse ruined street.",
+          "narrativeImportance": "high",
+          "emotionalIntensity": "medium",
+          "pacing": "slow",
+          "shotType": "wide view",
+          "cameraAngle": "eye level from the side",
+          "preferredAspectRatio": 1.6,
+          "panelRole": "reveal",
+          "insetSuitability": false,
+          "overlapSuitability": false,
           "characterIds": [],
           "locationIds": [],
           "texts": [

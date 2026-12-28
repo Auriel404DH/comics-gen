@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { artisticProfileSchema } from "./artisticProfileSchema";
+import { frameVisualSchema } from "./frameVisualSchema";
 const id = z
   .string()
   .regex(/^[A-Za-z0-9_-]+$/)
@@ -58,6 +59,7 @@ export const scriptTextSchema = z.object({
   speakerId: id.optional(),
 });
 export const scriptFrameSchema = z.object({
+  ...frameVisualSchema.shape,
   id,
   action: z.string(),
   composition: z.string(),

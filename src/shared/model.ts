@@ -1,5 +1,6 @@
 import type { ArtisticProfile } from "./artisticProfileSchema";
 import type { PromptConfig, PromptRecord } from "./promptSchema";
+import type { FrameVisual } from "./frameVisualSchema";
 export type Id = string;
 export type Rect = { x: number; y: number; width: number; height: number };
 export type Asset = {
@@ -67,7 +68,7 @@ export type PromptDraft = {
   manuallyEdited: boolean;
   config?: PromptConfig;
 };
-export type Frame = {
+export type Frame = FrameVisual & {
   promptHistory?: PromptRecord[];
   id: Id;
   action: string;
@@ -127,7 +128,13 @@ export type Story = {
 };
 export type ScriptFrame = Pick<
   Frame,
-  "id" | "action" | "composition" | "characterIds" | "locationIds" | "texts"
+  | "id"
+  | "action"
+  | "composition"
+  | "characterIds"
+  | "locationIds"
+  | "texts"
+  | keyof FrameVisual
 >;
 export type ScriptPage = { id: Id; templateId?: string; frames: ScriptFrame[] };
 export type VariantTextOverride = {

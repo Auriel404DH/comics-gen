@@ -1,5 +1,6 @@
 import type { Project } from "../../shared/model";
 import { panelAppearance } from "../pages/panelLayout";
+import { frameVisualSchema } from "../../shared/frameVisualSchema";
 import {
   buildPrompt,
   generationReferences,
@@ -24,6 +25,7 @@ export function promptSource(project: Project, id: string): string {
   return JSON.stringify({
     prompt: buildPrompt(project, id, mode, config?.notes ?? "", refs, config),
     profile: project.style.profile,
+    visual: frameVisualSchema.parse(frame),
     styleId: project.style.id,
     styleReferences: project.style.exampleAssetIds,
     characters: project.story.characters.filter((c) =>

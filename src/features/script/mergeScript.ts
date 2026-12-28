@@ -1,4 +1,5 @@
 import { scenarioId } from "./scriptIdentity";
+import { frameVisualKeys } from "../../shared/frameVisualSchema";
 import {
   makeFrame,
   makePage,
@@ -140,6 +141,7 @@ export function previewImport(
       "characterIds",
       "locationIds",
       "texts",
+      ...frameVisualKeys,
     ] as const)
       if (
         !same(old[key], f[key]) &&
@@ -270,6 +272,7 @@ export function applyImport(
       "characterIds",
       "locationIds",
       "texts",
+      ...frameVisualKeys,
     ] as const) {
       if (
         preview.conflicts.some((c) => c.key === `${f.id}.${key}`) &&

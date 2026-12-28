@@ -1,4 +1,4 @@
-import type { Project, Story, Frame } from "../../shared/model";
+import type { Project, Story, ScriptFrame } from "../../shared/model";
 export function updateStory(project: Project, patch: Partial<Story>): Project {
   const p = structuredClone(project);
   p.story = { ...p.story, ...structuredClone(patch) };
@@ -8,12 +8,7 @@ export function updateStory(project: Project, patch: Partial<Story>): Project {
 export function updateFrameScript(
   project: Project,
   id: string,
-  patch: Partial<
-    Pick<
-      Frame,
-      "action" | "composition" | "texts" | "characterIds" | "locationIds"
-    >
-  >,
+  patch: Partial<Omit<ScriptFrame, "id">>,
 ): Project {
   const p = structuredClone(project);
   if (!p.frames[id]) throw Error("Кадр не найден");

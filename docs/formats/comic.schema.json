@@ -558,6 +558,64 @@
                 "action": {
                   "type": "string"
                 },
+                "narrativeImportance": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                "emotionalIntensity": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                "pacing": {
+                  "type": "string",
+                  "enum": [
+                    "slow",
+                    "steady",
+                    "fast"
+                  ]
+                },
+                "shotType": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "cameraAngle": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "preferredAspectRatio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "panelRole": {
+                  "type": "string",
+                  "enum": [
+                    "establishing",
+                    "action",
+                    "reaction",
+                    "detail",
+                    "dialogue",
+                    "transition",
+                    "reveal",
+                    "atmospheric",
+                    "parallel-action"
+                  ]
+                },
+                "insetSuitability": {
+                  "type": "boolean"
+                },
+                "overlapSuitability": {
+                  "type": "boolean"
+                },
                 "composition": {
                   "type": "string"
                 },

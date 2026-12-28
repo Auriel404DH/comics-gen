@@ -82,6 +82,7 @@ export type Frame = FrameVisual & {
   referenceIds: Id[];
 };
 export type PanelLayout = Rect & {
+  role?: "base" | "inset" | "overlay";
   shape: "rectangle" | "ellipse" | "slant" | "polygon";
   points?: { x: number; y: number }[];
   borderWidth: number;
@@ -97,6 +98,8 @@ export type LayoutPreset = {
   gutter: number;
 };
 export type Page = {
+  lockedFrameIds?: Id[];
+  layoutHistory?: Array<LayoutPreset & { frameIds: Id[]; seed?: number }>;
   layoutNeedsAdaptation?: boolean;
   layoutGeneration?: { seed: number; name: string };
   panelLayouts?: Record<Id, PanelLayout>;

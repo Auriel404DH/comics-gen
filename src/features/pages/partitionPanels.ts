@@ -143,19 +143,13 @@ function dividerOptions(
   }
   return options;
 }
-export function partitionPanels(
+export function partitionRegion(
   shots: PartitionShot[],
-  rect: Rect,
+  root: Point[],
   gutter: number,
   seed = 0,
 ): PanelLayout[] {
   if (!shots.length) return [];
-  const root = [
-    { x: rect.x, y: rect.y },
-    { x: rect.x + rect.width, y: rect.y },
-    { x: rect.x + rect.width, y: rect.y + rect.height },
-    { x: rect.x, y: rect.y + rect.height },
-  ];
   let serial = 0;
   function divide(
     region: Point[],
@@ -186,4 +180,22 @@ export function partitionPanels(
       zIndex: serial++,
     };
   });
+}
+export function partitionPanels(
+  shots: PartitionShot[],
+  rect: Rect,
+  gutter: number,
+  seed = 0,
+): PanelLayout[] {
+  return partitionRegion(
+    shots,
+    [
+      { x: rect.x, y: rect.y },
+      { x: rect.x + rect.width, y: rect.y },
+      { x: rect.x + rect.width, y: rect.y + rect.height },
+      { x: rect.x, y: rect.y + rect.height },
+    ],
+    gutter,
+    seed,
+  );
 }

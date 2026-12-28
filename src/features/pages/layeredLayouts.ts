@@ -25,7 +25,9 @@ function rankedPairs(context: LayoutContext): Pair[] {
           (shots[i].detail ? 4 : 0) +
           (shots[i - 1].wide ? 2 : 0) +
           (same ? 2 : 0) -
-          shots[i].words / 15,
+          shots[i].words / 15 +
+          (after.insetSuitability === true ? 3 : 0) +
+          (after.overlapSuitability === true ? 3 : 0),
       };
     })
     .sort((a, b) => b.priority - a.priority);
@@ -83,6 +85,9 @@ function layeredCandidate(
   const { page, n, shots, seed } = context;
   const i = pair.i,
     host = layout.panels[i - 1];
+  const frame = context.project.frames[context.ids[i]];
+  if (mode === "inside" && frame.insetSuitability === false) return;
+  if (mode === "overlap" && frame.overlapSuitability === false) return;
   if (mode === "inside" && (!pair.same || shots[i - 1].words > 0)) return;
   const width = Math.max(150, host.width * 0.44),
     height = Math.max(120, host.height * 0.44);
@@ -96,6 +101,7 @@ function layeredCandidate(
     borderWidth: 9,
     borderColor: page.background,
     zIndex: n,
+    role: mode === "inside" ? "inset" : "overlay",
   };
   const panels: PanelLayout[] = [];
   let k = 0;

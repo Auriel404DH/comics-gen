@@ -62,16 +62,16 @@
     "semantic_hash": ""
   },
   "src/features/editor/LayoutSuggestions.tsx": {
-    "mtime": 1797955742.159533,
-    "seen": 1798325777.1994338,
-    "ast_hash": "bd7beb8a26fced3927312214325c47fc",
-    "semantic_hash": "bd7beb8a26fced3927312214325c47fc"
+    "mtime": 1798462929.7982116,
+    "seen": 1798463341.102716,
+    "ast_hash": "cdfd99be9218a0b01a2eddc47f476475",
+    "semantic_hash": ""
   },
   "src/features/editor/PanelControls.tsx": {
-    "mtime": 1797955253.295867,
-    "seen": 1798325777.1994338,
-    "ast_hash": "696a5af70ee0cd8e38435bbfafcb52f9",
-    "semantic_hash": "696a5af70ee0cd8e38435bbfafcb52f9"
+    "mtime": 1798462929.760145,
+    "seen": 1798463341.102716,
+    "ast_hash": "76287779f18347399cc7eab0620a45c6",
+    "semantic_hash": ""
   },
   "src/features/editor/SceneCanvas.tsx": {
     "mtime": 1798326309.96322,
@@ -200,9 +200,9 @@
     "semantic_hash": "bcd1ac516db777531239adb74a6b5e1d"
   },
   "src/features/pages/pageCommands.ts": {
-    "mtime": 1798329212.3612423,
-    "seen": 1798329463.1922271,
-    "ast_hash": "a2e0236c23501e80565053fbb906859a",
+    "mtime": 1798462929.478736,
+    "seen": 1798463341.102716,
+    "ast_hash": "554203c52e79f8a77dd376b96adb4b09",
     "semantic_hash": ""
   },
   "src/features/pages/panelContour.test.ts": {
@@ -224,10 +224,10 @@
     "semantic_hash": ""
   },
   "src/features/pages/panelLayout.ts": {
-    "mtime": 1797955253.144009,
-    "seen": 1798325777.2065022,
-    "ast_hash": "ae596501a3a64ac591a333fa194f66cc",
-    "semantic_hash": "ae596501a3a64ac591a333fa194f66cc"
+    "mtime": 1798462929.4474816,
+    "seen": 1798463341.102716,
+    "ast_hash": "7c1580ddf49d00f80655d5030d4a518b",
+    "semantic_hash": ""
   },
   "src/features/pages/partitionPanels.test.ts": {
     "mtime": 1797955688.088237,
@@ -236,9 +236,9 @@
     "semantic_hash": "658aaccc5336d666774ec3502bbccf75"
   },
   "src/features/pages/partitionPanels.ts": {
-    "mtime": 1798326310.0704768,
-    "seen": 1798326526.0950687,
-    "ast_hash": "49272124dc6d6dbb7962a25cfbbf926a",
+    "mtime": 1798462929.5649278,
+    "seen": 1798463341.102716,
+    "ast_hash": "b8868b0b164b10a2c926efa55d92f811",
     "semantic_hash": ""
   },
   "src/features/pages/suggestLayouts.test.ts": {
@@ -248,9 +248,9 @@
     "semantic_hash": "2a7391f7b352941f1d7397f273af7428"
   },
   "src/features/pages/suggestLayouts.ts": {
-    "mtime": 1798326310.086504,
-    "seen": 1798326526.0950687,
-    "ast_hash": "eb0924b7d34df4ec95e91d6a46ff3019",
+    "mtime": 1798462929.6344316,
+    "seen": 1798463341.102716,
+    "ast_hash": "fde465706a72a46e93522a4a8f719376",
     "semantic_hash": ""
   },
   "src/features/projects/ProjectHome.tsx": {
@@ -579,15 +579,15 @@
     "semantic_hash": ""
   },
   "src/shared/model.ts": {
-    "mtime": 1798461799.7153947,
-    "seen": 1798462056.9630616,
-    "ast_hash": "43227fbcee32b526caa110403f712e3d",
+    "mtime": 1798462550.858386,
+    "seen": 1798463341.102716,
+    "ast_hash": "c8ff33bbbab7b9937f1d099bf166730c",
     "semantic_hash": ""
   },
   "src/shared/projectSchema.ts": {
-    "mtime": 1798460940.054939,
-    "seen": 1798461093.44315,
-    "ast_hash": "69e3b26e20261d37d53635169b8e6eb6",
+    "mtime": 1798462929.724594,
+    "seen": 1798463341.102716,
+    "ast_hash": "64327d54d7914346b5992569daf6f1c6",
     "semantic_hash": ""
   },
   "src/shared/scriptSchema.ts": {
@@ -712,27 +712,27 @@
     "semantic_hash": ""
   },
   "src/features/pages/layeredLayouts.ts": {
-    "mtime": 1798326463.2611034,
-    "seen": 1798326526.0950687,
-    "ast_hash": "204f0e6e2d83d4c6bd6fb5af181a554e",
+    "mtime": 1798462729.5810938,
+    "seen": 1798463341.102716,
+    "ast_hash": "e6f357745a838acbba2aedec96138ab9",
     "semantic_hash": ""
   },
   "src/features/pages/layoutContext.ts": {
-    "mtime": 1798326310.4105453,
-    "seen": 1798326526.0950687,
-    "ast_hash": "55651d5745ba0d1beef56d500d0674c2",
+    "mtime": 1798463048.2818575,
+    "seen": 1798463341.102716,
+    "ast_hash": "b8a0df6821538cdcb45deb9e1261bed2",
     "semantic_hash": ""
   },
   "src/features/pages/layoutParity.test.ts": {
-    "mtime": 1798326310.428459,
-    "seen": 1798326526.0950687,
-    "ast_hash": "db41d5c703199a730e5516983779b151",
+    "mtime": 1798462843.9304585,
+    "seen": 1798463341.102716,
+    "ast_hash": "aff5acd5b0217ab89c571f9b5c425bef",
     "semantic_hash": ""
   },
   "src/features/pages/layoutPresets.ts": {
-    "mtime": 1798329212.6787567,
-    "seen": 1798329463.1922271,
-    "ast_hash": "64686b2520d9adcfdec90d77f3594f07",
+    "mtime": 1798462929.4267673,
+    "seen": 1798463341.102716,
+    "ast_hash": "b7b0ba9f796f48eec4f3cbe15fb4f37b",
     "semantic_hash": ""
   },
   "src/features/pages/rowLayouts.ts": {
@@ -832,9 +832,9 @@
     "semantic_hash": ""
   },
   "docs/user-guide.md": {
-    "mtime": 1798462050.2773852,
-    "seen": 1798462056.9630616,
-    "ast_hash": "d648cab311347b1b111c8bcfaaa75253",
+    "mtime": 1798463334.952922,
+    "seen": 1798463341.102716,
+    "ast_hash": "9cd6bd2c7c25fc5f2dc707fe57ed559e",
     "semantic_hash": ""
   },
   "resources/THIRD_PARTY_NOTICES.md": {
@@ -1177,6 +1177,90 @@
     "mtime": 1798462136.5105007,
     "seen": 1798462141.4729428,
     "ast_hash": "91fe7bd8442df258b992ae42f777dd92",
+    "semantic_hash": ""
+  },
+  "src/features/editor/LayoutWarnings.tsx": {
+    "mtime": 1798462929.8257477,
+    "seen": 1798463341.102716,
+    "ast_hash": "9a20efe93cdbc41b82faeb6e4d10c50c",
+    "semantic_hash": ""
+  },
+  "src/features/editor/PolygonPointsEditor.tsx": {
+    "mtime": 1798462929.8131495,
+    "seen": 1798463341.102716,
+    "ast_hash": "8cfb94b662fe5bf51a41648f4e96921d",
+    "semantic_hash": ""
+  },
+  "src/features/pages/brokenLayouts.ts": {
+    "mtime": 1798462929.6124408,
+    "seen": 1798463341.102716,
+    "ast_hash": "61181c1728fa67acba2e203d1186b32d",
+    "semantic_hash": ""
+  },
+  "src/features/pages/layoutEngine.test.ts": {
+    "mtime": 1798463182.2652023,
+    "seen": 1798463341.102716,
+    "ast_hash": "46c3ceff7b214ec9a42000f731c5131b",
+    "semantic_hash": ""
+  },
+  "src/features/pages/layoutHistory.ts": {
+    "mtime": 1798462929.4068532,
+    "seen": 1798463341.102716,
+    "ast_hash": "5d755a02e23956db5ff92240e4c69383",
+    "semantic_hash": ""
+  },
+  "src/features/pages/layoutLocks.ts": {
+    "mtime": 1798462929.4159346,
+    "seen": 1798463341.102716,
+    "ast_hash": "56a7ea8c468972e5d43531a586153d83",
+    "semantic_hash": ""
+  },
+  "src/features/pages/layoutPolygons.ts": {
+    "mtime": 1798462929.33428,
+    "seen": 1798463341.102716,
+    "ast_hash": "60c97001344f93b242e8ca4603a8462c",
+    "semantic_hash": ""
+  },
+  "src/features/pages/layoutScoring.ts": {
+    "mtime": 1798462929.6032631,
+    "seen": 1798463341.102716,
+    "ast_hash": "d5dd2b31341079aaf15e5dfacd8837de",
+    "semantic_hash": ""
+  },
+  "src/features/pages/layoutValidation.ts": {
+    "mtime": 1798462929.3913972,
+    "seen": 1798463341.102716,
+    "ast_hash": "efb5b3ef0bd4bfd193110350afa95df8",
+    "semantic_hash": ""
+  },
+  "src/features/pages/lockedLayouts.ts": {
+    "mtime": 1798463182.202813,
+    "seen": 1798463341.102716,
+    "ast_hash": "7364ea06f34ffc47e1158d74f0b95212",
+    "semantic_hash": ""
+  },
+  "src/features/pages/polygonUnion.ts": {
+    "mtime": 1798462929.3712687,
+    "seen": 1798463341.102716,
+    "ast_hash": "9ef127f8888f579f75b040c242f2d083",
+    "semantic_hash": ""
+  },
+  "src/features/pages/singleLayouts.ts": {
+    "mtime": 1798462929.595097,
+    "seen": 1798463341.102716,
+    "ast_hash": "a6e1ca2a689335a8abcb91dfab58f6a9",
+    "semantic_hash": ""
+  },
+  "tests/e2e/layout-engine.spec.ts": {
+    "mtime": 1798463213.1896806,
+    "seen": 1798463341.102716,
+    "ast_hash": "708b55fad4bf0d8a2710593176b947ef",
+    "semantic_hash": ""
+  },
+  "docs/COMIC_STUDIO_STAGE_D.md": {
+    "mtime": 1798463411.154127,
+    "seen": 1798463416.1493638,
+    "ast_hash": "e368a6c258a8839535f9d16a6b862c6a",
     "semantic_hash": ""
   },
   "package-lock.json": {

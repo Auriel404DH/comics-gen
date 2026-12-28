@@ -1,5 +1,7 @@
 import type { Project, PanelLayout } from "../../shared/model";
 import { changeProject } from "../projects/projectStore";
+import { setPanelLocked } from "../pages/layoutLocks";
+import { PolygonPointsEditor } from "./PolygonPointsEditor";
 import {
   panelAppearance,
   updatePanel,
@@ -21,6 +23,18 @@ export function PanelControls({
     changeProject((q) => updatePanel(q, pageId, frameId, value));
   return (
     <section className="panel-controls">
+      <label>
+        <input
+          type="checkbox"
+          checked={page.lockedFrameIds?.includes(frameId) ?? false}
+          onChange={(e) =>
+            changeProject((q) =>
+              setPanelLocked(q, pageId, frameId, e.target.checked),
+            )
+          }
+        />
+        Зафиксировать при подборе разметки
+      </label>
       <label>Форма кадра</label>
       <select
         aria-label="Форма кадра"
@@ -34,6 +48,17 @@ export function PanelControls({
         <option value="ellipse">Овал</option>
         <option value="polygon">Срезы и неровный контур</option>
       </select>
+      <label>Назначение панели в разметке</label>
+      <select
+        aria-label="Назначение панели в разметке"
+        value={layout.role ?? "base"}
+        onChange={(e) => patch({ role: e.target.value as PanelLayout["role"] })}
+      >
+        <option value="base">Основная область</option>
+        <option value="inset">Вставка внутри сцены</option>
+        <option value="overlay">Намеренное перекрытие</option>
+      </select>
+      <PolygonPointsEditor panel={layout} onChange={patch} />
       <div className="field-grid">
         {(["x", "y", "width", "height"] as const).map((key) => (
           <div key={key}>

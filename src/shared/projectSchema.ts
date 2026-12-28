@@ -59,6 +59,7 @@ export const frameSchema = scriptFrameSchema.extend({
 });
 export const panelLayoutSchema = rect
   .extend({
+    role: z.enum(["base", "inset", "overlay"]).optional(),
     shape: z.enum(["rectangle", "ellipse", "slant", "polygon"]),
     points: z
       .array(z.object({ x: number.min(0).max(1), y: number.min(0).max(1) }))
@@ -86,6 +87,23 @@ export const layoutPresetSchema = z.object({
   gutter: number.min(0).max(100),
 });
 export const pageSchema = z.object({
+  lockedFrameIds: z.array(id).max(8).optional(),
+  layoutHistory: z
+    .array(
+      layoutPresetSchema
+        .extend({
+          frameIds: z.array(id).max(8),
+          seed: number.int().nonnegative().optional(),
+        })
+        .refine(
+          (s) =>
+            s.frameIds.length === s.panels.length &&
+            new Set(s.frameIds).size === s.frameIds.length,
+          "Состав кадров не совпадает с сохранённой разметкой",
+        ),
+    )
+    .max(20)
+    .optional(),
   layoutNeedsAdaptation: z.boolean().optional(),
   panelLayouts: z.record(z.string(), panelLayoutSchema).optional(),
   layoutGeneration: z

@@ -73,5 +73,7 @@ it("preserves template, generated and polygon geometry through refactoring", () 
   }
   // Recorded before extraction: even seeded candidate order and floating point
   // geometry must stay unchanged, alongside the explicit validity tests.
+  // Stage D intentionally refreshes candidate hashes for narrative scoring and
+  // validation. Template and partition hashes still protect legacy geometry.
   expect(results).toMatchSnapshot();
 });

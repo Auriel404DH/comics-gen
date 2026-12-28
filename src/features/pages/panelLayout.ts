@@ -1,6 +1,7 @@
 import { insidePanel } from "./panelContour";
 import type { Page, PanelLayout, Project, Rect } from "../../shared/model";
 import { layoutPage } from "./geometry";
+import { rememberLayout } from "./layoutHistory";
 export const defaultPanel = (rect: Rect, zIndex: number): PanelLayout => ({
   ...rect,
   shape: "rectangle",
@@ -14,8 +15,10 @@ export function panelAppearance(page: Page, id: string): PanelLayout {
   if (page.templateId === "custom" && page.panelLayouts?.[id])
     return { ...page.panelLayouts[id], ...rect };
   const style = defaultPanel(rect, page.frameIds.indexOf(id));
-  if (page.templateId.startsWith("inset") && page.frameIds.indexOf(id) === 1)
+  if (page.templateId.startsWith("inset") && page.frameIds.indexOf(id) === 1) {
     style.borderWidth = 10;
+    style.role = "inset";
+  }
   return style;
 }
 export function panelOrder(page: Page): string[] {
@@ -50,6 +53,10 @@ export function updatePanel(
   const p = structuredClone(project),
     page = p.pages.find((s) => s.id === pageId);
   if (!page?.frameIds.includes(id)) throw Error("Кадр не найден");
+  rememberLayout(
+    page,
+    page.frameIds.map((fid) => panelAppearance(page, fid)),
+  );
   makeCustom(page);
   const next = { ...page.panelLayouts![id], ...patch };
   page.panelLayouts![id] = { ...next, ...constrainPanel(next) };
@@ -100,6 +107,7 @@ export function insetPanel(
       height,
       borderWidth: 10,
       borderColor: "#ffffff",
+      role: "inset",
     }),
     pageId,
     id,

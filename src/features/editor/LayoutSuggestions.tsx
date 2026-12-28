@@ -11,6 +11,8 @@ import {
   captureLayout,
   applyLayout,
 } from "../pages/suggestLayouts";
+import { restorePreviousLayout } from "../pages/layoutHistory";
+import { LayoutWarnings } from "./LayoutWarnings";
 function Miniature({ preset }: { preset: LayoutPreset }) {
   const ordered = preset.panels
     .map((panel, i) => ({ panel, i }))
@@ -84,10 +86,11 @@ export function LayoutSuggestions({
     [tab, setTab] = useState<"suggested" | "saved">("suggested"),
     [name, setName] = useState(""),
     [error, setError] = useState(""),
+    [decorated, setDecorated] = useState(true),
     [busy, setBusy] = useState(false);
   const suggestions = useMemo(
-    () => (open ? suggestLayouts(project, pageId, batch) : []),
-    [open, project, pageId, batch],
+    () => (open ? suggestLayouts(project, pageId, batch, decorated) : []),
+    [open, project, pageId, batch, decorated],
   );
   const merged = [
     ...new Map(
@@ -141,8 +144,19 @@ export function LayoutSuggestions({
       </button>
       <p className="muted small">
         {page.layoutGeneration?.name ??
-          "Варианты по планам кадров, действиям и репликам"}
+          "Варианты по ролям кадров, пропорциям, темпу и репликам"}
       </p>
+      <LayoutWarnings page={page} />
+      <button
+        disabled={
+          !page.layoutHistory?.some(
+            (h) => JSON.stringify(h.frameIds) === JSON.stringify(page.frameIds),
+          )
+        }
+        onClick={() => changeProject((p) => restorePreviousLayout(p, pageId))}
+      >
+        Вернуть предыдущую разметку
+      </button>
       {open && (
         <div className="modal-backdrop">
           <section
@@ -180,13 +194,28 @@ export function LayoutSuggestions({
               </button>
               {tab === "suggested" && (
                 <button
-                  disabled={busy || page.frameIds.length < 2}
+                  disabled={
+                    busy ||
+                    page.frameIds.every((id) =>
+                      page.lockedFrameIds?.includes(id),
+                    )
+                  }
                   onClick={() => setBatch((value) => value + 1)}
                 >
                   Ещё варианты
                 </button>
               )}
             </div>
+            {tab === "suggested" && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={!decorated}
+                  onChange={(e) => setDecorated(!e.target.checked)}
+                />
+                Простая разметка без вставок и перекрытий
+              </label>
+            )}
             {error && (
               <p role="alert" className="error">
                 {error}
@@ -194,9 +223,23 @@ export function LayoutSuggestions({
             )}
             <p className="muted small">
               {tab === "suggested"
-                ? "Локальный подбор: общий план, крупный план, смена места и объём реплик. Без API."
+                ? "Роли, важность и пропорции берутся из сценария. Неизвестные характеристики остаются нейтральными. Покрытие и видимость проверяются до показа."
                 : `Сетки для ${page.frameIds.length} кадров. Можно использовать в других комиксах.`}
             </p>
+            {tab === "suggested" &&
+              page.lockedFrameIds?.some((id) => page.frameIds.includes(id)) && (
+                <p className="muted small">
+                  Зафиксированные кадры сохраняют положение и форму. Если
+                  свободную область нельзя безопасно разделить, снимите часть
+                  фиксаций.
+                </p>
+              )}
+            {tab === "suggested" && !suggestions.length && (
+              <p role="status">
+                Нет корректных вариантов при текущих ограничениях. Уменьшите
+                поля или промежутки либо снимите фиксацию кадров.
+              </p>
+            )}
             <div className="layout-cards">
               {(tab === "suggested"
                 ? suggestions

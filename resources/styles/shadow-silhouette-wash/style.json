@@ -2,20 +2,22 @@
   "id": "shadow-silhouette-wash",
   "name": "SHADOW SILHOUETTE WASH",
   "description": "Expressive black character silhouettes against matte textured watercolor and gouache washes, with economical shadow-puppet storytelling.",
-  "exampleAssetIds": [],
+  "exampleAssetIds": [
+    "builtin-shadow-silhouette-wash-reference-1-1-0"
+  ],
   "profile": {
     "id": "shadow-silhouette-wash",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "visualCode": "2D gothic indie comic panel, stark solid black character silhouettes with small glowing white eyes and expressive irregular contours. Background painted in rough mottled watercolor and gouache washes with visible paper grain. Dramatic graphic contrast, economical storytelling composition, handcrafted shadow-puppet aesthetic. Minimal internal character details, no glossy rendering.",
     "rules": {
       "shapeLanguage": "Expressive irregular solid black silhouettes against large painted atmospheric masses.",
       "anatomy": "Stylized or grotesque shadow-puppet proportions with clear readable acting.",
-      "face": "Identity comes from head shape and silhouette; avoid detailed internal facial drawing.",
+      "face": "Faces, exposed skin and hands primarily read as black silhouettes with minimal light eyes; identity comes from distinct head shape and posture.",
       "eyes": "Small minimal light eyes, not detailed realistic eyes.",
       "hair": "Recognizable hair silhouette with expressive sharp or organic edges, without individual strands.",
       "contours": "Irregular expressive silhouette edges; figures must not collapse into identical shapeless blobs.",
       "texture": "Visible paper grain and rough mottled matte watercolor or gouache washes in the environment.",
-      "color": "Scene-dependent atmospheric washes contrasting with black figures; small clothing accents only when useful for identity.",
+      "color": "Scene-dependent atmospheric washes contrasting with predominantly black figures; a few muted flat clothing patches, such as aprons, may preserve identity without detailed fabric rendering.",
       "lighting": "Graphic silhouette-background contrast and purposeful luminous shapes; traditional painted transitions are allowed, glossy rendering is not.",
       "environment": "Large textured washes and readable foreground-background layers, without realistic small detail.",
       "composition": "Expressive negative space, simple actions and clear silhouettes; wide views or theatrical acting only when narratively useful.",
@@ -35,9 +37,9 @@
     },
     "referenceRequirements": [
       {
-        "filename": "1000003274.jpg",
+        "filename": "reference.png",
         "purpose": "style",
-        "preparation": "Use the original user artwork. Transfer silhouette construction and painted washes, not the tavern, staging or palette."
+        "preparation": "PNG copy of the user-provided artwork; original JPEG preserved in references/originals. Transfer artistic technique only, not the characters, setting, composition or palette."
       }
     ]
   }

@@ -2,19 +2,21 @@
   "id": "soft-flat-graphic",
   "name": "SOFT FLAT GRAPHIC",
   "description": "Soft rounded indie graphic panels with bold dark outlines, simplified acting and muted flat matte color.",
-  "exampleAssetIds": [],
+  "exampleAssetIds": [
+    "builtin-soft-flat-graphic-reference-1-1-0"
+  ],
   "profile": {
     "id": "soft-flat-graphic",
-    "version": "1.0.0",
-    "visualCode": "2D minimalist indie comic panel, clean bold dark outlines, smooth simplified rounded shapes, flat matte gouache colors. Muted atmospheric palette, soft silhouette layers in the background without fine details. Expressive simple facial features, calm handcrafted indie animation look. Minimal shading and simplified anatomy. No glossy highlights or complex textures.",
+    "version": "1.1.0",
+    "visualCode": "2D minimalist indie comic panel, clean bold dark outlines, smooth simplified rounded shapes, flat matte gouache colors. Muted atmospheric palette, soft silhouette layers in the background without fine details. Expressive simple facial features, calm handcrafted indie animation look. Minimal soft shading, subtle fine matte grain, simplified anatomy. No glossy highlights or complex textures.",
     "rules": {
-      "shapeLanguage": "Smooth rounded recognizable forms, softly simplified rather than sharply geometric.",
+      "shapeLanguage": "Predominantly smooth rounded recognizable forms; softly tapered hair tips are allowed without rigid angular anatomy.",
       "anatomy": "Soft cartoon proportions and simplified hands and feet; pose carries expression.",
       "face": "Minimal expressive facial shapes with very few details and individual character identity.",
       "eyes": "Simple dark eyes integrated into the face, without realistic irises or polished highlights.",
       "hair": "Large smooth masses with very few locks and clear light-dark separation; no realistic strands.",
       "contours": "Bold dark smooth relatively clean outlines, including meaningful outer contours.",
-      "texture": "Flat matte gouache-like surfaces, without elaborate painted or rough ink texture.",
+      "texture": "Flat matte gouache-like surfaces with optional subtle fine grain and restrained soft tonal variation, without elaborate rough paper or torn-ink texture.",
       "color": "Muted colors with few shades per object; pastel or twilight relationships only when appropriate to the scene.",
       "lighting": "Soft restrained contrast and minimal shading, without glossy animated-film rendering.",
       "environment": "Soft simplified silhouette layers, simple depth and very few small details.",
@@ -34,9 +36,9 @@
     },
     "referenceRequirements": [
       {
-        "filename": "1000003349.png",
+        "filename": "reference.png",
         "purpose": "style",
-        "preparation": "Crop away phone interface and black bars from the original screenshot while preserving the illustration. Transfer technique, not the fence scene."
+        "preparation": "Prepared copy of the user screenshot with phone UI and black margins removed using imagegen; the untouched screenshot is preserved in references/originals. Transfer linework and shapes, not the character, fence, forest or palette."
       }
     ]
   }

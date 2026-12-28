@@ -22,6 +22,10 @@ Use expressive negative space, readable silhouettes and simple actions. Wide vie
 
 Generate artwork without lettering, speech balloons or panel borders. Those are added as independent application elements.
 
-## Reference status
+## Verified visual reference · v1.1.0
 
-The primary reference is `1000003274.jpg`. The original is pending and the text definition has not yet been visually verified. No substitute or invented image resource is included.
+The active style-only reference is `references/reference.png`, prepared from the user-supplied `Изображение ChatGPT 28 дек. 2026 г., 23_24_09.jpg`. The untouched original is preserved under `references/originals/`.
+
+The tavern sample confirms predominantly black figures with minimal light eyes against mottled painted washes. A few muted flat clothing patches such as aprons are allowed; exposed faces, hands and main figure masses remain silhouettes. Preserve readable individual contours. The bar, hats, windows, lantern and warm palette are scene content, not universal requirements.
+
+This profile was compared directly with the supplied image. That comparison does not guarantee future generator output; validate each returned panel. Never copy the reference characters, composition or palette unless the current scene requests them.

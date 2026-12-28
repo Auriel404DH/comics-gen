@@ -1,0 +1,52 @@
+{
+  "ink-creatures": {
+    "original": "ink-creatures/references/originals/photo_2026-12-24_08-36-37.jpg",
+    "sha256": "c3c13826bee58d34bff8852b5b659831ca7fe7c66c2d37a51e3f4d58e67812cf",
+    "prepared": "ink-creatures/references/reference.png",
+    "preparation": "JPEG-to-PNG conversion without cropping",
+    "dimensions": {
+      "width": 1672,
+      "height": 941
+    }
+  },
+  "textured-paper-cutout": {
+    "original": "textured-paper-cutout/references/originals/photo_2026-12-24_08-36-40.jpg",
+    "sha256": "52fd966ac4ae4a6aa60bb3ce1a758a04d0288fd88664048c07b54af4ca623061",
+    "prepared": "textured-paper-cutout/references/reference.png",
+    "preparation": "JPEG-to-PNG conversion without cropping",
+    "dimensions": {
+      "width": 1199,
+      "height": 1312
+    }
+  },
+  "angular-paper-gothic": {
+    "original": "angular-paper-gothic/references/originals/photo_2026-12-24_13-18-43.jpg",
+    "sha256": "cdce7972246fceeb50288f19a15a22cb7c331d043aa0ab317f42976190c92459",
+    "prepared": "angular-paper-gothic/references/reference.png",
+    "preparation": "JPEG-to-PNG conversion without cropping",
+    "dimensions": {
+      "width": 1199,
+      "height": 1312
+    }
+  },
+  "soft-flat-graphic": {
+    "original": "soft-flat-graphic/references/originals/photo_2026-12-24_13-45-51.jpg",
+    "sha256": "3661c321b61b0e28b1c12e8a88601d5ae58911765f8666415ce756426b6a59bb",
+    "prepared": "soft-flat-graphic/references/reference.png",
+    "preparation": "imagegen cleanup of screenshot, separate derivative; not a pixel-identical crop",
+    "dimensions": {
+      "width": 1086,
+      "height": 1448
+    }
+  },
+  "shadow-silhouette-wash": {
+    "original": "shadow-silhouette-wash/references/originals/Изображение ChatGPT 28 дек. 2026 г., 23_24_09.jpg",
+    "sha256": "8b1758c99bd79615822e13aab3ecc50d87cdd16bdd29b2661c3bdc6927c35089",
+    "prepared": "shadow-silhouette-wash/references/reference.png",
+    "preparation": "JPEG-to-PNG conversion without cropping",
+    "dimensions": {
+      "width": 864,
+      "height": 1536
+    }
+  }
+}

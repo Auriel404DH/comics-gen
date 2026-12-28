@@ -20,6 +20,10 @@ Reduce the environment to essential silhouettes and one or two large shapes. Bac
 
 Keep only details that communicate action, identity, place or emotion. Generate artwork without lettering or a drawn panel border; the application supplies those separately.
 
-## Reference status
+## Verified visual reference · v1.1.0
 
-The primary reference is `1000003358.png`. The original image has not yet been supplied for this library. This profile is a technical text definition pending comparison with that image. No substitute image or invented Asset ID is included.
+The active style-only reference is `references/reference.png`, prepared from the user-supplied `photo_2026-12-24_08-36-37.jpg`. The untouched original is preserved under `references/originals/`.
+
+The supplied nightclub panel confirms heavy merging black masses, broken dry-brush contours, angular faces and broad painted hair accents. Colored light beams remain simple graphic shapes. Preserve restrained matte ink construction; do not make a violet palette, nightclub, red-haired foreground woman or distant blonde mandatory.
+
+This profile was compared directly with the supplied image. That comparison does not guarantee future generator output; validate each returned panel. Never copy the reference characters, composition or palette unless the current scene requests them.

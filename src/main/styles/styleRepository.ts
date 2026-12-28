@@ -8,7 +8,7 @@ import { styleSchema } from "../../shared/scriptSchema";
 import { atomicWrite } from "../projects/atomicWrite";
 import { z } from "zod";
 import { assetSchema } from "../../shared/projectSchema";
-import { loadBuiltInStyles } from "./builtInStyles";
+import { loadBuiltInStyles, installBuiltInReferences } from "./builtInStyles";
 import {
   repository,
   requireRoot,
@@ -51,9 +51,15 @@ async function load(): Promise<Entry[]> {
   const builtIns = await loadBuiltInStyles(directory);
   const ids = new Set(saved.map((entry) => entry.style.id));
   return [
-    ...builtIns
-      .filter((style) => !ids.has(style.id))
-      .map((style) => ({ style, assets: {}, builtIn: true })),
+    ...(await Promise.all(
+      builtIns
+        .filter((style) => !ids.has(style.id))
+        .map(async (style) => ({
+          style,
+          assets: await installBuiltInReferences(directory, root(), style),
+          builtIn: true,
+        })),
+    )),
     ...saved,
   ];
 }

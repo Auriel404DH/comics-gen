@@ -23,10 +23,9 @@ test("panel and chat context stay separate while history and confirmed provenanc
     await expect(
       page.getByRole("heading", { name: "Сценарий", exact: true }),
     ).toBeVisible();
-    const seed = await manifest();
-    seed.style = (await page.evaluate(() => window.comics.listStyles())).find(
-      (s) => s.id === "ink-creatures",
-    )!;
+    const seed = await page.evaluate(() =>
+      window.comics.selectLibraryStyle("ink-creatures"),
+    );
     seed.story.plot = "PRIVATE FULL PLOT";
     seed.story.characters = [
       {
@@ -122,16 +121,14 @@ test("panel and chat context stay separate while history and confirmed provenanc
       const rect = document
         .querySelector('[aria-label="Страница комикса"] canvas')!
         .getBoundingClientRect();
-      document
-        .querySelector("main")!
-        .dispatchEvent(
-          new DragEvent("drop", {
-            bubbles: true,
-            dataTransfer: data,
-            clientX: rect.left + rect.width / 2,
-            clientY: rect.top + rect.height / 2,
-          }),
-        );
+      document.querySelector("main")!.dispatchEvent(
+        new DragEvent("drop", {
+          bubbles: true,
+          dataTransfer: data,
+          clientX: rect.left + rect.width / 2,
+          clientY: rect.top + rect.height / 2,
+        }),
+      );
     });
     await expect(
       page.getByRole("button", { name: "Вариант 1", exact: true }),
@@ -153,7 +150,7 @@ test("panel and chat context stay separate while history and confirmed provenanc
     const record = (await manifest()).frames.f.variants[0].generation!.prompt!;
     expect(record.text).toBe("MY PREPARED PROMPT");
     expect(record.sentText).toBe("ACTUALLY SENT TEXT");
-    expect(record.style.profile!.version).toBe("1.0.0");
+    expect(record.style.profile!.version).toBe("1.1.0");
     await page
       .getByText("Оценка и происхождение варианта", { exact: true })
       .click();

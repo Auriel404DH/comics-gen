@@ -1,17 +1,17 @@
 # Graph Report - comics-gen  (2026-12-28)
 
 ## Corpus Check
-- 223 files · ~112,469 words
+- 224 files · ~117,974 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .ico 1)
 
 ## Summary
-- 1042 nodes · 3499 edges · 39 communities (36 shown, 3 thin omitted)
+- 1043 nodes · 3505 edges · 35 communities (31 shown, 4 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `81e98203`
+- Built from commit: `761de147`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,8 +22,8 @@
 - createProject
 - buildScene.ts
 - suggestLayouts.ts
-- panelLayout.ts
-- EditorProperties.tsx
+- panelBorder.ts
+- panelEngineSchema.ts
 - properties
 - properties
 - type
@@ -33,28 +33,24 @@
 - properties
 - package.json
 - compilerOptions
-- frameId
+- production.spec.ts
 - requestedFrameRange
 - forge.config.ts
 - scripts
 - create-icon.cjs
+- styleRepository.ts
 - vite
 - PromptPanel.tsx
 - libraryIpc.ts
 - Project
 - caption
 - projectArchive.ts
+- LoopControls.tsx
 - projectSchema.ts
-- pageCommands.ts
+- artisticProfileSchema.ts
 - main/index.ts
-- lockedLayouts.ts
-- LayoutSuggestions.tsx
-- partitionPanels.ts
-- panelSafety.ts
 - properties
 - layoutPresetRepository.ts
-- scenarioId
-- id
 
 ## God Nodes (most connected - your core abstractions)
 1. `Project` - 87 edges
@@ -69,10 +65,10 @@
 10. `flushProject()` - 32 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `exportProduction()` --calls--> `planExport()`  [EXTRACTED]
-  tests/production/workflow.ts → src/features/export/exportPlan.ts
-- `importProductionArt()` --calls--> `addVariant()`  [EXTRACTED]
-  tests/production/workflow.ts → src/features/frames/variantCommands.ts
+- `productionProject()` --calls--> `borderPreset()`  [EXTRACTED]
+  tests/production/fixture.ts → src/features/pages/panelBorder.ts
+- `productionProject()` --calls--> `curvedPanelPath()`  [EXTRACTED]
+  tests/production/fixture.ts → src/features/pages/panelPath.ts
 - `productionProject()` --calls--> `createProject()`  [EXTRACTED]
   tests/production/fixture.ts → src/shared/model.ts
 - `productionProject()` --calls--> `makeFrame()`  [EXTRACTED]
@@ -83,47 +79,43 @@
 ## Import Cycles
 - None detected.
 
-## Communities (39 total, 3 thin omitted)
+## Communities (35 total, 4 thin omitted)
 
 ### Community 0 - "libraryIpc.ts"
-Cohesion: 0.18
-Nodes (20): independentArchiveCopy(), registerAssetIpc(), resolveAsset(), decodeImage(), fake, registerArchiveIpc(), registerLibraryIpc(), requireKnown() (+12 more)
+Cohesion: 0.15
+Nodes (23): electron, independentArchiveCopy(), registerAssetIpc(), resolveAsset(), decodeImage(), fake, createWindow(), ownsInstance (+15 more)
 
 ### Community 1 - "changeProject"
-Cohesion: 0.08
-Nodes (53): react, ReferenceEditor(), Thumb(), hitPanel(), labels, ProjectHome(), changeStatus(), refresh() (+45 more)
-
-### Community 2 - "ref_node_fs"
-Cohesion: 0.15
-Nodes (5): @playwright/test, sharp, options, dirs, fake
+Cohesion: 0.06
+Nodes (84): react, LoopControls(), effect(), update(), EditorProperties(), crop(), importImage(), ExportDialog() (+76 more)
 
 ### Community 3 - "createProject"
-Cohesion: 0.07
-Nodes (67): vitest, fixture(), fixture(), fixture(), fixture(), fixture(), createAutosave(), fixture() (+59 more)
+Cohesion: 0.06
+Nodes (72): vitest, fixture(), addVariant(), setActiveVariant(), layoutLettering(), fixture(), fixture(), fixture() (+64 more)
 
 ### Community 4 - "buildScene.ts"
-Cohesion: 0.07
-Nodes (44): konva, animateScene(), atmosphere(), moveLayer(), particles(), names, motionAt(), particleAt() (+36 more)
+Cohesion: 0.06
+Nodes (61): konva, animateScene(), atmosphere(), moveLayer(), particles(), motionAt(), particleAt(), phaseAt() (+53 more)
 
 ### Community 5 - "suggestLayouts.ts"
-Cohesion: 0.14
-Nodes (28): brokenLayout(), hostLayout(), layeredCandidate(), layeredDescription(), layeredLayouts(), Mode, Pair, popupPosition() (+20 more)
+Cohesion: 0.05
+Nodes (79): LayoutSuggestions(), save(), Miniature(), LayoutWarnings(), messages, PolygonPointsEditor(), brokenLayout(), hostLayout() (+71 more)
 
-### Community 6 - "panelLayout.ts"
-Cohesion: 0.20
-Nodes (18): BorderControls(), PanelControls(), patch(), PolygonPointsEditor(), rememberLayout(), restorePreviousLayout(), setPanelLocked(), applyLayout() (+10 more)
+### Community 6 - "panelBorder.ts"
+Cohesion: 0.33
+Nodes (7): BorderControls(), drawPanelBorder(), borderNames, borderPoints(), borderPreset(), effectiveBorder(), PanelBorder
 
-### Community 7 - "EditorProperties.tsx"
-Cohesion: 0.10
-Nodes (37): LoopControls(), effect(), update(), EditorProperties(), crop(), importImage(), coverFit(), active() (+29 more)
+### Community 7 - "panelEngineSchema.ts"
+Cohesion: 0.22
+Nodes (10): PanelPathEditor(), curvedPanelPath(), borderSchema, cropBasisSchema, cropSchema, elementSchema, PanelElement, PanelPath (+2 more)
 
 ### Community 8 - "properties"
 Cohesion: 0.08
 Nodes (26): additionalProperties, properties, required, type, items, type, properties, generationDefaults (+18 more)
 
 ### Community 9 - "properties"
-Cohesion: 0.11
-Nodes (17): additionalProperties, anyOf, maxLength, pattern, type, minItems, type, properties (+9 more)
+Cohesion: 0.09
+Nodes (22): additionalProperties, anyOf, maxLength, pattern, type, minItems, type, properties (+14 more)
 
 ### Community 10 - "type"
 Cohesion: 0.18
@@ -142,8 +134,8 @@ Cohesion: 0.12
 Nodes (16): dependencies, electron-squirrel-startup@1.0.1, @fontsource/comic-neue@5.3.1, konva@10.14.0, react@19.3.1, react-dom@19.3.1, react-konva@19.3.2, sharp@0.35.6 (+8 more)
 
 ### Community 14 - "properties"
-Cohesion: 0.13
-Nodes (15): type, type, type, additionalProperties, required, type, description, exampleAssetIds (+7 more)
+Cohesion: 0.11
+Nodes (19): type, type, maxLength, pattern, type, type, additionalProperties, required (+11 more)
 
 ### Community 15 - "package.json"
 Cohesion: 0.12
@@ -153,9 +145,9 @@ Nodes (15): allowScripts, electron-winstaller@5.4.4, author, description, @elect
 Cohesion: 0.14
 Nodes (13): compilerOptions, esModuleInterop, jsx, lib, module, moduleResolution, noEmit, resolveJsonModule (+5 more)
 
-### Community 17 - "frameId"
-Cohesion: 0.50
-Nodes (4): maxLength, pattern, type, frameId
+### Community 17 - "production.spec.ts"
+Cohesion: 0.20
+Nodes (14): Style, outputDirectory, productionProject(), sharedAction, sourceDirectory, escape(), image(), writeReview() (+6 more)
 
 ### Community 18 - "requestedFrameRange"
 Cohesion: 0.15
@@ -173,79 +165,63 @@ Nodes (13): scripts, build, make, pretest:e2e, pretest:production, start, test, 
 Cohesion: 0.33
 Nodes (5): dib, fs, head, mask, pixels
 
+### Community 22 - "styleRepository.ts"
+Cohesion: 0.23
+Nodes (13): zod, installBuiltInReferences(), loadBuiltInStyles(), Entry, entrySchema, load(), registerStyleIpc(), root() (+5 more)
+
 ### Community 24 - "PromptPanel.tsx"
 Cohesion: 0.07
-Nodes (62): useAsset(), buildPrompt(), generationReferences(), selectReferences(), buildArtDirectionPrompt(), buildContextPackage(), buildVisualPreparationPrompt(), formatGeometry() (+54 more)
+Nodes (59): geometrySignature(), buildPrompt(), generationReferences(), selectReferences(), buildScenarioPrompt(), buildArtDirectionPrompt(), buildContextPackage(), buildVisualPreparationPrompt() (+51 more)
 
 ### Community 25 - "libraryIpc.ts"
-Cohesion: 0.22
-Nodes (10): coverAsset(), listProjectCards(), projectCard(), readCover(), hasManifest(), scanProjects(), bridge, LibraryStyle (+2 more)
+Cohesion: 0.18
+Nodes (12): coverAsset(), listProjectCards(), projectCard(), readCover(), hasManifest(), scanProjects(), bridge, Checkpoint (+4 more)
 
 ### Community 27 - "caption"
 Cohesion: 0.10
 Nodes (20): additionalProperties, properties, required, type, additionalProperties, properties, required, type (+12 more)
 
 ### Community 28 - "projectArchive.ts"
-Cohesion: 0.16
-Nodes (13): yazl, atomicWrite(), CheckpointRepository, copyAssets(), dirs, setup(), readProjectArchive(), dirs (+5 more)
+Cohesion: 0.17
+Nodes (13): yazl, atomicWrite(), CheckpointRepository, copyAssets(), dirs, setup(), registerLibraryIpc(), readProjectArchive() (+5 more)
+
+### Community 29 - "LoopControls.tsx"
+Cohesion: 0.47
+Nodes (4): names, FrameLoop, LoopEffect, loopSchema
 
 ### Community 30 - "projectSchema.ts"
-Cohesion: 0.05
-Nodes (54): zod, drawPanelBorder(), PanelPathEditor(), borderNames, borderPoints(), borderPreset(), effectiveBorder(), curvedPanelPath() (+46 more)
+Cohesion: 0.12
+Nodes (18): assetSchema, frameSchema, id, lettering, number, pageSchema, rect, safePath (+10 more)
 
-### Community 31 - "pageCommands.ts"
-Cohesion: 0.53
-Nodes (6): addFrame(), addPage(), moveFrame(), reorderPages(), ProjectSidebar(), View
+### Community 31 - "artisticProfileSchema.ts"
+Cohesion: 0.50
+Nodes (3): ruleLabels, ArtisticProfile, artisticProfileSchema
 
 ### Community 32 - "main/index.ts"
-Cohesion: 0.11
-Nodes (13): electron, registerExportIpc(), registerLoopExportIpc(), fake, options, createLoopExportJob(), populated(), createWindow() (+5 more)
-
-### Community 33 - "lockedLayouts.ts"
-Cohesion: 0.23
-Nodes (19): convexHull(), half(), cross(), edgesCross(), layoutPolygon(), offsetPolygon(), onEdge(), simplePolygon() (+11 more)
-
-### Community 34 - "LayoutSuggestions.tsx"
-Cohesion: 0.27
-Nodes (10): LayoutSuggestions(), save(), Miniature(), LayoutWarnings(), messages, captureLayout(), insidePanel(), panelCenter() (+2 more)
-
-### Community 35 - "partitionPanels.ts"
-Cohesion: 0.17
-Nodes (16): scoreLayout(), Point, bounds(), clip(), dividerOption(), dividerOptions(), partitionPanels(), partitionRegion() (+8 more)
-
-### Community 36 - "panelSafety.ts"
-Cohesion: 0.36
-Nodes (9): cropGeometry(), panelOrder(), contains(), distance(), geometry(), geometrySignature(), largestSafeRect(), panelSafety() (+1 more)
+Cohesion: 0.13
+Nodes (11): sharp, registerExportIpc(), registerLoopExportIpc(), fake, options, createLoopExportJob(), options, populated() (+3 more)
 
 ### Community 38 - "properties"
-Cohesion: 0.12
-Nodes (17): maxItems, minItems, type, properties, frames, templateId, text, textId (+9 more)
-
-### Community 42 - "scenarioId"
-Cohesion: 0.40
-Nodes (5): scenarioId, description, maxLength, pattern, type
-
-### Community 43 - "id"
-Cohesion: 0.50
-Nodes (4): maxLength, pattern, type, id
+Cohesion: 0.10
+Nodes (21): maxLength, pattern, type, maxItems, minItems, type, properties, frameId (+13 more)
 
 ## Knowledge Gaps
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `properties` connect `properties` to `type`, `properties`, `properties`, `scenarioId`?**
-  _High betweenness centrality (0.224) - this node is a cross-community bridge._
+- **Why does `properties` connect `properties` to `type`, `properties`, `properties`?**
+  _High betweenness centrality (0.245) - this node is a cross-community bridge._
 - **Should `changeProject` be split into smaller, more focused modules?**
-  _Cohesion score 0.0848982785602504 - nodes in this community are weakly interconnected._
-- **Why does `properties` connect `properties` to `caption`, `id`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
-- **Should `ref_node_fs` be split into smaller, more focused modules?**
-  _Cohesion score 0.14616755793226383 - nodes in this community are weakly interconnected._
-- **Why does `style` connect `properties` to `properties`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+  _Cohesion score 0.056071964017991006 - nodes in this community are weakly interconnected._
+- **Why does `properties` connect `properties` to `caption`?**
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **Should `createProject` be split into smaller, more focused modules?**
-  _Cohesion score 0.0661128418137764 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05894488653109343 - nodes in this community are weakly interconnected._
+- **Why does `style` connect `properties` to `properties`?**
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 - **Should `buildScene.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07355242566510173 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06426182513139035 - nodes in this community are weakly interconnected._
+- **Should `suggestLayouts.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.054212454212454214 - nodes in this community are weakly interconnected._

@@ -2,10 +2,12 @@
   "id": "angular-paper-gothic",
   "name": "ANGULAR PAPER GOTHIC",
   "description": "Sharp jagged paper-cutout panels with angular expressive faces, bold graphic shadows and coarse fibrous matte material.",
-  "exampleAssetIds": [],
+  "exampleAssetIds": [
+    "builtin-angular-paper-gothic-reference-1-1-0"
+  ],
   "profile": {
     "id": "angular-paper-gothic",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "visualCode": "2D angular paper cutout comic illustration, sharp geometric silhouettes, jagged expressive hair and environmental shapes, coarse fibrous matte paper surface. Bold graphic shadows, angular stylized faces, heavy upper eyelids, layered paper depth, strong color contrast, raw indie graphic novel aesthetic. Economical composition, no glossy rendering.",
     "rules": {
       "shapeLanguage": "Sharp angles, broken contours, pointed ends and large asymmetric geometric color areas; objects remain recognizable.",
@@ -35,9 +37,9 @@
     },
     "referenceRequirements": [
       {
-        "filename": "1000003345.png",
+        "filename": "reference.png",
         "purpose": "style",
-        "preparation": "Use the original user artwork. Transfer angular paper construction, graphic shadows and coarse fibers, not the lantern or forest scene."
+        "preparation": "PNG copy of the user-provided artwork; original JPEG preserved in references/originals. Transfer artistic technique only, not the characters, setting, composition or palette."
       }
     ]
   }

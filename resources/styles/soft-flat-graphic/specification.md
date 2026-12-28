@@ -20,6 +20,10 @@ Characters act naturally within their world. Pose, crop and viewpoint support th
 
 Generate artwork without dialogue, captions, sound-effect lettering, speech balloons or a drawn panel border. The application adds those separately.
 
-## Reference status
+## Verified visual reference · v1.1.0
 
-The primary reference is `1000003349.png`, a screenshot that must be cropped to remove phone interface and black bars while preserving the artwork. The original is pending. This text profile has not yet been visually verified, and no placeholder image is included.
+The active style-only reference is `references/reference.png`, prepared from the user-supplied `photo_2026-12-24_13-45-51.jpg`. The untouched original is preserved under `references/originals/`.
+
+The cleaned screenshot confirms bold smooth dark outlines, rounded cartoon proportions, simplified dark eyes, broad flowing hair shapes and softly layered environmental silhouettes. A restrained fine matte grain and small soft tonal variations are compatible with the sample; elaborate rough paper collage and torn ink strokes are not. The prepared image is a separate imagegen derivative, not a pixel-identical crop. The original screenshot is preserved.
+
+This profile was compared directly with the supplied image. That comparison does not guarantee future generator output; validate each returned panel. Never copy the reference characters, composition or palette unless the current scene requests them.

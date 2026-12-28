@@ -40,7 +40,43 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-it("lists five structured built-ins without inventing image assets or modifying the project", async () => {
+it("provides a real bundled reference for each profile and carries it into the project", async () => {
+  const styles = (await invoke("styles:list")).filter(
+    (style: any) => style.builtIn,
+  );
+  for (const style of styles) {
+    expect(style.exampleAssetIds).toHaveLength(1);
+    const id = style.exampleAssetIds[0];
+    const data = await invoke("styles:read-example", style.id, id);
+    expect(data).toMatch(/^data:image\/png;base64,/);
+    const selected = await invoke("styles:select", style.id);
+    expect(selected.assets[id].width).toBeGreaterThan(500);
+    expect(
+      await readFile(path.join(root, "project", selected.assets[id].path)),
+    ).toEqual(Buffer.from(data.split(",")[1], "base64"));
+  }
+});
+
+it("keeps an older text-only project snapshot unchanged when references become available", async () => {
+  const builtin = (await invoke("styles:list")).find(
+    (style: Style) => style.id === "ink-creatures",
+  );
+  const p = await repository.load(path.join(root, "project"));
+  p.style = {
+    ...builtin,
+    exampleAssetIds: [],
+    profile: { ...builtin.profile, version: "1.0.0" },
+  };
+  p.revision++;
+  await repository.save(path.join(root, "project"), p);
+  const saved = await repository.load(path.join(root, "project"));
+  await invoke("styles:list");
+  expect((await repository.load(path.join(root, "project"))).style).toEqual(
+    saved.style,
+  );
+});
+
+it("lists five structured built-ins with supplied image assets or modifying the project", async () => {
   const before = await repository.load(path.join(root, "project"));
   const styles = await invoke("styles:list");
   expect(styles.filter((s: any) => s.builtIn).map((s: Style) => s.id)).toEqual([
@@ -51,11 +87,11 @@ it("lists five structured built-ins without inventing image assets or modifying 
     "shadow-silhouette-wash",
   ]);
   for (const style of styles.filter((s: any) => s.builtIn)) {
-    expect(style.profile.version).toBe("1.0.0");
+    expect(style.profile.version).toBe("1.1.0");
     expect(style.profile.specification.length).toBeGreaterThan(300);
     expect(style.profile.visualCode.length).toBeGreaterThan(100);
     expect(style.profile.referenceRequirements).toHaveLength(1);
-    expect(style.exampleAssetIds).toEqual([]);
+    expect(style.exampleAssetIds).toHaveLength(1);
   }
   expect(await repository.load(path.join(root, "project"))).toEqual(before);
 });
@@ -101,23 +137,23 @@ it("selects a profile as a project snapshot and saves edits only as a user copy"
   expect(builtin).toBeDefined();
   const selected = await invoke("styles:select", builtin.id);
   expect(selected.style.profile).toEqual(builtin.profile);
-  expect(selected.style.exampleAssetIds).toEqual([]);
+  expect(selected.style.exampleAssetIds).toEqual(builtin.exampleAssetIds);
   await expect(invoke("styles:save", builtin)).rejects.toThrow();
   const copy = {
     ...builtin,
     id: "my-copy",
     name: "My ink",
-    profile: { ...builtin.profile, version: "1.0.1" },
+    profile: { ...builtin.profile, version: "1.1.1" },
   };
   await invoke("styles:save", copy);
   const listed = await invoke("styles:list");
   expect(listed.find((s: Style) => s.id === copy.id).profile.version).toBe(
-    "1.0.1",
+    "1.1.1",
   );
   expect(listed.find((s: Style) => s.id === builtin.id).profile.version).toBe(
-    "1.0.0",
+    "1.1.0",
   );
   expect(
     (await repository.load(path.join(root, "project"))).style.profile!.version,
-  ).toBe("1.0.0");
+  ).toBe("1.1.0");
 });

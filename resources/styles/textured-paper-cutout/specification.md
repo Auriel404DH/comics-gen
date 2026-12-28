@@ -20,6 +20,10 @@ Use natural gestures, observational viewpoints and purposeful cropping. Backgrou
 
 Generate one requested narrative image without lettering, speech balloons or panel borders. Those remain separate application elements.
 
-## Reference status
+## Verified visual reference · v1.1.0
 
-The primary reference is `1000003348.png`. It is pending and has not been replaced by generated or schematic art. Visual verification of the text definition remains open until the original is supplied.
+The active style-only reference is `references/reference.png`, prepared from the user-supplied `photo_2026-12-24_08-36-40.jpg`. The untouched original is preserved under `references/originals/`.
+
+The overhead dance-floor sample confirms flowing organic hair ribbons, rounded asymmetric body shapes, simplified eyelids and fine integrated paper grain. Dark shape boundaries and a few local facial or hair lines are allowed, without a compulsory thick outer outline. The overhead view, disco ball, dress and violet-orange palette belong to this particular scene.
+
+This profile was compared directly with the supplied image. That comparison does not guarantee future generator output; validate each returned panel. Never copy the reference characters, composition or palette unless the current scene requests them.

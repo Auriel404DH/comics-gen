@@ -20,6 +20,10 @@ Use asymmetry, readable silhouettes and only essential environmental information
 
 The artwork excludes lettering, speech balloons and a drawn panel border. Panel geometry and framing remain separate application data.
 
-## Reference status
+## Verified visual reference · v1.1.0
 
-The primary reference is `1000003345.png`. The original image is pending; this profile is a text definition awaiting visual comparison. No generated stand-in or schematic image is attached.
+The active style-only reference is `references/reference.png`, prepared from the user-supplied `photo_2026-12-24_13-18-43.jpg`. The untouched original is preserved under `references/originals/`.
+
+The supplied forest panel confirms sharp pointed hair masses, angular face and clothing construction, jagged environmental silhouettes and rough matte paper grain. Broad graphic shadows and a local painted lantern glow are compatible; glossy dimensional materials are not. Forest, lantern, red hair and violet-orange contrast are not required in other scenes.
+
+This profile was compared directly with the supplied image. That comparison does not guarantee future generator output; validate each returned panel. Never copy the reference characters, composition or palette unless the current scene requests them.

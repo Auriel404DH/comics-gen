@@ -24,9 +24,28 @@ test("packaged Windows executable opens its bundled editor without a dev server"
         (s) =>
           s.profile?.specification &&
           s.profile?.visualCode &&
-          s.exampleAssetIds.length === 0,
+          s.exampleAssetIds.length === 1,
       ),
     ).toBe(true);
+    const sizes = await page.evaluate(async () => {
+      const styles = (await window.comics.listStyles()).filter(
+        (style) => style.builtIn,
+      );
+      return Promise.all(
+        styles.map(async (style) => {
+          const image = new Image();
+          image.src = await window.comics.readStyleExample(
+            style.id,
+            style.exampleAssetIds[0],
+          );
+          await image.decode();
+          return { width: image.naturalWidth, height: image.naturalHeight };
+        }),
+      );
+    });
+    expect(sizes.every((size) => size.width > 500 && size.height > 500)).toBe(
+      true,
+    );
   } finally {
     await app.close();
   }

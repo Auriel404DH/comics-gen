@@ -17,6 +17,8 @@ export function productionProject(style: Style): Project {
   const p = createProject();
   p.id = `production-${style.id}`;
   p.style = structuredClone(style);
+  // The historical production artwork was generated without style-image attachments.
+  p.style.exampleAssetIds = [];
   p.styleLocked = true;
   p.story = {
     title: `Tea at Closing Time — ${style.name}`,

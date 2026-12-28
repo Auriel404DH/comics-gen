@@ -2,10 +2,12 @@
   "id": "textured-paper-cutout",
   "name": "TEXTURED PAPER CUTOUT",
   "description": "Organic paper-cutout narrative panels built from overlapping color masses with fine integrated fibrous texture and minimal contours.",
-  "exampleAssetIds": [],
+  "exampleAssetIds": [
+    "builtin-textured-paper-cutout-reference-1-1-0"
+  ],
   "profile": {
     "id": "textured-paper-cutout",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "visualCode": "2D handcrafted paper cutout comic panel, fine fibrous matte cardstock texture integrated into every shape. Forms constructed from overlapping organic color masses with minimal contour lines. Flowing hair ribbons, simplified expressive faces, unified atmospheric palette, soft flat lighting, observational composition. Tactile printed zine aesthetic, economical background details. No glossy rendering.",
     "rules": {
       "shapeLanguage": "Organic flowing asymmetric color masses; color shapes over outlines and organic flow over geometric construction.",
@@ -13,8 +15,8 @@
       "face": "Simplified expressive faces with recognizable individual construction and very few lines.",
       "eyes": "Expressive upper eyelids and simplified irises, integrated into the paper shapes.",
       "hair": "Large flowing color ribbons and overlapping masses, without individual hair strands.",
-      "contours": "No mandatory outer outline; boundaries emerge from color, with only necessary local facial and structural lines.",
-      "texture": "Fine fibrous matte cardstock texture integrated into each form, never a uniform noise overlay.",
+      "contours": "Boundaries emerge mainly from overlapping color and dark masses; selective facial, hair and structural lines are allowed without a compulsory thick outer outline.",
+      "texture": "Fine fibrous matte cardstock grain across layered color forms; avoid coarse synthetic static or glossy surfaces.",
       "color": "Unified scene-dependent atmospheric palette and restrained local accents; color relationships take priority over literal local colors.",
       "lighting": "Soft flat graphic lighting with matte paper surfaces, not glossy volumetric rendering.",
       "environment": "Essential overlapping color shapes and quiet areas, with background people only when narratively useful.",
@@ -35,9 +37,9 @@
     },
     "referenceRequirements": [
       {
-        "filename": "1000003348.png",
+        "filename": "reference.png",
         "purpose": "style",
-        "preparation": "Use the original user artwork. Preserve organic paper shapes and fine integrated grain; do not copy the dance floor, red-haired character or overhead pose."
+        "preparation": "PNG copy of the user-provided artwork; original JPEG preserved in references/originals. Transfer artistic technique only, not the characters, setting, composition or palette."
       }
     ]
   }

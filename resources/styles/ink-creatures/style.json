@@ -2,10 +2,12 @@
   "id": "ink-creatures",
   "name": "INK CREATURES",
   "description": "Expressive brush-and-ink narrative panels built from heavy black masses, raw contours and restrained matte color.",
-  "exampleAssetIds": [],
+  "exampleAssetIds": [
+    "builtin-ink-creatures-reference-1-1-0"
+  ],
   "profile": {
     "id": "ink-creatures",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "visualCode": "2D indie graphic novel panel, hand-drawn brush and ink art style. Heavy expressive black ink masses, dry-brush textures, raw incomplete linework, flat matte colors on off-white paper. Shadows, clothing and dark hair areas merge into solid black ink shapes. Simplified angular anatomy, heavy eyelids, minimalist background with large empty spaces. Rough, unpolished zine aesthetic, stark high-contrast chiaroscuro. No gradients, no 3D, no glossy lighting.",
     "rules": {
       "shapeLanguage": "Construct recognizable forms from bold black masses and coarse paint shapes; allow forms to merge in shadow.",
@@ -35,9 +37,9 @@
     },
     "referenceRequirements": [
       {
-        "filename": "1000003358.png",
+        "filename": "reference.png",
         "purpose": "style",
-        "preparation": "Use the original user-provided artwork. Transfer ink technique, not the nightclub, characters, pose or violet palette."
+        "preparation": "PNG copy of the user-provided artwork; original JPEG preserved in references/originals. Transfer artistic technique only, not the characters, setting, composition or palette."
       }
     ]
   }

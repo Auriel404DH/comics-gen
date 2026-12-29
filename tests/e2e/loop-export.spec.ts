@@ -262,7 +262,7 @@ test("packaged Windows app encodes animated WebP using its bundled Sharp", async
   const root = await mkdtemp(path.join(os.tmpdir(), "packaged-webp-"));
   const app = await electron.launch({
     executablePath: path.resolve("out/Comic Studio-win32-x64/Comic Studio.exe"),
-    args: [],
+    args: [`--user-data-dir=${path.join(root, "profile")}`],
     env: { ...process.env, COMIC_TEST_EXPORT_ROOT: root },
   });
   try {

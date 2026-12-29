@@ -14,6 +14,7 @@ import { layoutLettering } from "../lettering/layoutLettering";
 import { validateScriptResources } from "./parseScript";
 import { projectSchema } from "../../shared/projectSchema";
 import { variantTextChange } from "./variantTextChange";
+import { layoutPage } from "../pages/geometry";
 export type Conflict = {
   key: string;
   entityId: string;
@@ -301,13 +302,18 @@ export function applyImport(
           !bf?.texts.some((b) => b.id === t.id) &&
           !v.lettering.some((l) => l.sourceTextId === t.id),
       );
+      const page = p.pages.find((page) => page.frameIds.includes(f.id));
       v.lettering.push(
-        ...layoutLettering(absent, p.style, {
-          x: 0,
-          y: 0,
-          width: 500,
-          height: 800,
-        }),
+        ...layoutLettering(
+          absent,
+          p.style,
+          (page && layoutPage(page).get(f.id)) ?? {
+            x: 0,
+            y: 0,
+            width: 500,
+            height: 800,
+          },
+        ),
       );
     }
     old.prompt.sourceRevision = -1;

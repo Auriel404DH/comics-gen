@@ -1,6 +1,8 @@
 import type { Project, Lettering, TextStyle } from "../../shared/model";
 import { changeProject } from "../projects/projectStore";
 import { transferTextToScript } from "./letteringCommands";
+import { fitLettering } from "./layoutLettering";
+import { layoutPage } from "../pages/geometry";
 export function LetteringProperties({
   project: p,
   frameId,
@@ -14,6 +16,8 @@ export function LetteringProperties({
     v = f.variants.find((v) => v.id === f.activeVariantId),
     t = v?.lettering.find((t) => t.id === textId);
   if (!t) return null;
+  const page = p.pages.find((page) => page.frameIds.includes(frameId));
+  const frame = page ? layoutPage(page).get(frameId) : undefined;
   function patch(update: (t: Lettering) => void) {
     changeProject((q) => {
       const f = q.frames[frameId];
@@ -48,6 +52,22 @@ export function LetteringProperties({
           })
         }
       />
+      <button
+        disabled={!frame}
+        onClick={() =>
+          patch((text) => {
+            text.rect = fitLettering(text, frame!);
+          })
+        }
+      >
+        Подогнать под текст
+      </button>
+      {t.tail && (
+        <p className="muted small">
+          Зелёная точка задаёт направление к говорящему. Хвост остаётся коротким
+          и прикрепляется с нужной стороны облачка.
+        </p>
+      )}
       <label>Шрифт</label>
       <select
         value={t.style.fontId}

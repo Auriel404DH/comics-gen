@@ -1,6 +1,10 @@
 import { test, expect, _electron as electron } from "@playwright/test";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 test("desktop shell isolates Node and exposes only the app bridge", async () => {
-  const app = await electron.launch({ args: ["."] });
+  const root = await mkdtemp(path.join(os.tmpdir(), "comic-shell-profile-"));
+  const app = await electron.launch({ args: [".", `--user-data-dir=${root}`] });
   try {
     const page = await app.firstWindow();
     await expect(page).toHaveTitle("Редактор комиксов");
@@ -18,5 +22,6 @@ test("desktop shell isolates Node and exposes only the app bridge", async () => 
     });
   } finally {
     await app.close();
+    await rm(root, { recursive: true, force: true });
   }
 });

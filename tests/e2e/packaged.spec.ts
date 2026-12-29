@@ -1,12 +1,18 @@
 import { test, expect, _electron as electron } from "@playwright/test";
 import path from "node:path";
 import { existsSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
 test("packaged Windows executable opens its bundled editor without a dev server", async () => {
   const executablePath = path.resolve(
     "out/Comic Studio-win32-x64/Comic Studio.exe",
   );
   test.skip(!existsSync(executablePath), "Run npm run build first");
-  const app = await electron.launch({ executablePath, args: [] });
+  const root = await mkdtemp(path.join(os.tmpdir(), "comic-packaged-profile-"));
+  const app = await electron.launch({
+    executablePath,
+    args: [`--user-data-dir=${root}`],
+  });
   try {
     const page = await app.firstWindow();
     await expect(page).toHaveTitle("Редактор комиксов");
@@ -48,5 +54,6 @@ test("packaged Windows executable opens its bundled editor without a dev server"
     );
   } finally {
     await app.close();
+    await rm(root, { recursive: true, force: true });
   }
 });

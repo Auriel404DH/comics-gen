@@ -5,52 +5,62 @@ import {
   type Rect,
   type Lettering,
 } from "../../shared/model";
+import { measureLettering } from "./textMetrics";
+
+export function fitLettering(t: Lettering, frame: Rect): Rect {
+  const size = measureLettering(t, frame.width * 0.84);
+  const width = size.width / frame.width,
+    height = Math.min(0.92, size.height / frame.height);
+  return {
+    x:
+      t.clipToPanel === false
+        ? t.rect.x
+        : Math.max(0, Math.min(1 - width, t.rect.x)),
+    y:
+      t.clipToPanel === false
+        ? t.rect.y
+        : Math.max(0, Math.min(1 - height, t.rect.y)),
+    width,
+    height,
+  };
+}
 export function layoutLettering(
   texts: ScriptText[],
   style: Style,
   frame: Rect,
 ): Lettering[] {
   const items = texts.filter((t) => t.text.trim());
-  return items.map((t, i) => {
+  let y = 0.04;
+  return items.map((t) => {
     const font = style.letteringDefaults[t.kind];
-    const width = 0.78,
-      height = Math.min(
-        0.23,
-        Math.max(
-          0.09,
-          (Math.ceil(
-            t.text.length /
-              Math.max(8, (frame.width * 0.7) / (font.fontSize * 0.55)),
-          ) *
-            (font.fontSize * 1.2) +
-            28) /
-            frame.height,
-        ),
-      );
-    const y = 0.04 + i * (height + 0.025);
-    return {
+    const lettering: Lettering = {
       id: uid(),
       sourceTextId: t.id,
       kind: t.kind,
       text: t.text,
-      rect: { x: 0.08, y: Math.min(0.85, y), width, height },
-      tail:
-        t.kind === "dialogue"
-          ? { x: 0.35, y: Math.min(0.98, y + height + 0.07) }
-          : undefined,
+      rect: { x: 0.08, y, width: 0, height: 0 },
       style: structuredClone(font),
     };
+    lettering.rect = fitLettering(lettering, frame);
+    const rect = lettering.rect;
+    if (t.kind === "dialogue")
+      lettering.tail = {
+        x: rect.x + rect.width * 0.4,
+        y: Math.min(
+          0.98,
+          rect.y +
+            rect.height +
+            Math.min(24, font.fontSize * 0.8) / frame.height,
+        ),
+      };
+    y += rect.height + 0.025;
+    return lettering;
   });
 }
 export function textOverflows(t: Lettering, frame: Rect): boolean {
-  const width = t.rect.width * frame.width - 24,
-    height = t.rect.height * frame.height - 18;
-  const lines = Math.max(
-    t.text.split("\n").length,
-    Math.ceil(t.text.length / Math.max(1, width / (t.style.fontSize * 0.55))),
-  );
+  const size = measureLettering(t, t.rect.width * frame.width);
   return (
-    lines * t.style.fontSize * 1.2 > height ||
+    size.height > t.rect.height * frame.height + 0.5 ||
     t.rect.y + t.rect.height > 1 ||
     t.rect.x + t.rect.width > 1
   );

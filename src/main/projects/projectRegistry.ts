@@ -20,6 +20,11 @@ export async function rememberProject(root: string) {
   await mkdir(app.getPath("userData"), { recursive: true });
   await atomicWrite(registryFile(), JSON.stringify(records, null, 2));
 }
+export async function forgetProjects(roots: string[]) {
+  const records = await registry();
+  for (const root of roots) delete records[path.resolve(root)];
+  await atomicWrite(registryFile(), JSON.stringify(records, null, 2));
+}
 export async function knownRoots() {
   const records = await registry();
   let children: string[] = [];

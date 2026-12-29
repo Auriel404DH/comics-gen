@@ -249,3 +249,242 @@ it("imports the supplied style and character examples without dropping structure
     ).toEqual(result.definition);
   }
 });
+
+it("versions styles, retains historical images, restores as a new version and protects project snapshots", async () => {
+  const file = await withImage(newResource("style", "versioned"));
+  if (file.kind !== "style") throw Error("Expected style");
+  file.definition.referenceNotes = {
+    example: {
+      role: "faces",
+      take: "Soft pencil eyes",
+      ignore: "Character identity",
+      status: "primary",
+    },
+  };
+  const first = await invoke("resources:save", file);
+  expect(first.definition.version.number).toBe(1);
+  const referenceId = first.definition.exampleAssetIds[0];
+  expect(first.definition.referenceNotes[referenceId].take).toBe(
+    "Soft pencil eyes",
+  );
+  const projectSnapshot = await invoke("styles:select", "versioned");
+  const changed = structuredClone(first);
+  changed.definition.description = "Less polished, broken lines";
+  changed.definition.exampleAssetIds = [];
+  changed.definition.referenceNotes = {};
+  changed.images = [];
+  const second = await invoke(
+    "resources:save",
+    changed,
+    "versioned",
+    "Simplify",
+  );
+  expect(second.definition.version.number).toBe(2);
+  expect(
+    (await invoke("styles:history", "versioned")).map(
+      (item: any) => item.number,
+    ),
+  ).toEqual([1, 2]);
+  const historical = await invoke(
+    "styles:read-version",
+    "versioned",
+    first.definition.version.id,
+  );
+  expect(historical.images).toEqual(first.images);
+  expect((await repository.load(project)).style).toEqual(projectSnapshot.style);
+  expect(
+    await invoke(
+      "styles:restore-version",
+      "versioned",
+      first.definition.version.id,
+    ),
+  ).toBeNull();
+  fake.response = 1;
+  const restored = await invoke(
+    "styles:restore-version",
+    "versioned",
+    first.definition.version.id,
+  );
+  expect(restored.definition.version.number).toBe(3);
+  expect(restored.definition.version.id).not.toBe(first.definition.version.id);
+  expect(restored.images).toEqual(first.images);
+  await expect(invoke("resources:save", first, "versioned")).rejects.toThrow();
+  expect(await readdir(path.join(fake.data, "styles/assets"))).toContain(
+    `${referenceId}.png`,
+  );
+});
+it("migrates an unversioned style without losing its original definition", async () => {
+  await invoke("resources:list", "style");
+  const legacy = newResource("style", "legacy-style");
+  await writeFile(
+    path.join(fake.data, "styles/entries/legacy-style.json"),
+    JSON.stringify({ style: legacy.definition, assets: {} }),
+  );
+  const loaded = await invoke("resources:read", "style", "legacy-style");
+  loaded.definition.description = "Updated legacy rules";
+  const result = await invoke("resources:save", loaded, "legacy-style");
+  expect(result.definition.version.number).toBe(2);
+  const history = await invoke("styles:history", "legacy-style");
+  expect(history).toHaveLength(2);
+  expect(
+    (await invoke("styles:read-version", "legacy-style", history[0].id))
+      .definition.description,
+  ).toBe(legacy.definition.description);
+});
+it("exports an evolution packet with only active PNGs and previews chat JSON without writing a version", async () => {
+  const initial = await withImage(newResource("style", "evolution"));
+  if (initial.kind !== "style") throw Error("Expected style");
+  initial.images.push({ ...initial.images[0], id: "archive" });
+  initial.definition.exampleAssetIds.push("archive");
+  initial.definition.referenceNotes = {
+    archive: { role: "color", take: "", ignore: "", status: "archived" },
+  };
+  const saved = await invoke("resources:save", initial);
+  fake.save = path.join(root, "packet.json");
+  expect(
+    await invoke("styles:evolution-export", saved, "Clarify pencil faces"),
+  ).toBe(true);
+  const prompt = await readFile(path.join(root, "packet.prompt.txt"), "utf8");
+  expect(prompt).toContain("Clarify pencil faces");
+  const folder = (await readdir(root)).find((name) =>
+    name.startsWith("packet-references-"),
+  )!;
+  expect(await readdir(path.join(root, folder))).toEqual([
+    `${saved.definition.exampleAssetIds[0]}.png`,
+  ]);
+  expect(JSON.parse(await readFile(fake.save, "utf8")).images).toHaveLength(2);
+  const incoming = {
+    schemaVersion: 1,
+    kind: "style",
+    definition: { ...saved.definition, description: "Updated by chat" },
+  };
+  fake.open = [path.join(root, "chat-result.json")];
+  await writeFile(fake.open[0], JSON.stringify(incoming));
+  const preview = await invoke("styles:evolution-import", saved);
+  expect(preview.definition.description).toBe("Updated by chat");
+  expect(preview.images).toEqual(saved.images);
+  expect(
+    (await invoke("resources:read", "style", "evolution")).definition
+      .description,
+  ).toBe(saved.definition.description);
+  expect(await invoke("styles:history", "evolution")).toHaveLength(1);
+  const updated = await invoke("resources:save", preview, "evolution");
+  expect(updated.definition.version.number).toBe(2);
+});
+it("adds several references without modifying text rules", async () => {
+  const file = await withImage(newResource("style", "multi-reference"));
+  if (file.kind !== "style") throw Error("Expected style");
+  fake.open = [path.join(root, "one.png"), path.join(root, "two.png")];
+  for (const filename of fake.open)
+    await writeFile(
+      filename,
+      Buffer.from(file.images[0].dataUrl.split(",")[1], "base64"),
+    );
+  const updated = await invoke("resources:example", file);
+  expect(updated.images).toHaveLength(3);
+  expect(updated.definition.description).toBe(file.definition.description);
+  expect(updated.definition.rules).toEqual(file.definition.rules);
+});
+
+it("serializes competing saves and rejects a stale style version", async () => {
+  const first = await invoke(
+    "resources:save",
+    newResource("style", "concurrent"),
+  );
+  const left = structuredClone(first),
+    right = structuredClone(first);
+  left.definition.description = "Left change";
+  right.definition.description = "Right change";
+  const results = await Promise.allSettled([
+    invoke("resources:save", left, "concurrent"),
+    invoke("resources:save", right, "concurrent"),
+  ]);
+  expect(
+    results.filter((result) => result.status === "fulfilled"),
+  ).toHaveLength(1);
+  expect(results.filter((result) => result.status === "rejected")).toHaveLength(
+    1,
+  );
+  expect(await invoke("styles:history", "concurrent")).toHaveLength(2);
+});
+
+it("stores styled character references, exports and updates one variant, and preserves project snapshots after deletion", async () => {
+  const file = await withImage(newResource("character", "styled-sunset"));
+  if (file.kind !== "character") throw Error("Expected character");
+  file.definition.referenceAssetIds = [];
+  file.definition.description = "Common Sunset identity";
+  const p = await repository.load(project);
+  file.definition.styleVariants = [
+    {
+      id: "style-one",
+      styleId: p.style.id,
+      styleName: p.style.name,
+      description: "Pencil Sunset",
+      referenceAssetIds: ["example"],
+      continuityRules: [],
+      negativeRules: [],
+    },
+    {
+      id: "style-two",
+      styleId: "different-style",
+      styleName: "Other style",
+      description: "Other Sunset",
+      referenceAssetIds: ["other"],
+      continuityRules: [],
+      negativeRules: [],
+    },
+  ];
+  file.images.push({ ...file.images[0], id: "other" });
+  const saved = await invoke("resources:save", file);
+  expect(saved.images).toHaveLength(2);
+  const selected = await invoke("characters:select", "styled-sunset");
+  expect(selected.references["styled-sunset"].versions[0].assetId).toBe(
+    saved.definition.styleVariants[0].referenceAssetIds[0],
+  );
+  expect(selected.references["styled-sunset"].versions[0].styleId).toBe(
+    p.style.id,
+  );
+  await invoke("resources:save", newResource("style", "different-style"));
+  const switched = await invoke("styles:select", "different-style");
+  expect(
+    switched.references["styled-sunset"].versions.find(
+      (version: any) =>
+        version.id === switched.references["styled-sunset"].activeVersionId,
+    ).assetId,
+  ).toBe(saved.definition.styleVariants[1].referenceAssetIds[0]);
+  fake.save = path.join(root, "variant.character.json");
+  await invoke("characters:variant-export", saved, "style-one");
+  const exported = JSON.parse(await readFile(fake.save, "utf8"));
+  expect(exported.definition.styleVariants).toHaveLength(1);
+  expect(exported.images).toHaveLength(1);
+  exported.definition.description = "Attempt to overwrite common identity";
+  exported.definition.styleVariants[0].description = "Updated pencil Sunset";
+  delete exported.images;
+  await writeFile(fake.save, JSON.stringify(exported));
+  fake.open = [fake.save];
+  const imported = await invoke(
+    "characters:variant-import",
+    saved,
+    "style-one",
+  );
+  expect(imported.definition.description).toBe("Common Sunset identity");
+  expect(imported.definition.styleVariants[1]).toEqual(
+    saved.definition.styleVariants[1],
+  );
+  await invoke("resources:save", imported, "styled-sunset");
+  fake.response = 1;
+  const draft = await invoke("characters:variant-delete", saved, "style-one");
+  expect(draft.definition.styleVariants).toHaveLength(1);
+  expect(
+    (await invoke("resources:read", "character", "styled-sunset")).definition
+      .styleVariants,
+  ).toHaveLength(2);
+  await invoke("resources:save", draft, "styled-sunset");
+  expect(
+    (await invoke("resources:read", "character", "styled-sunset")).images,
+  ).toHaveLength(1);
+  expect(
+    (await repository.load(project)).characterDesigns!["styled-sunset"]
+      .styleVariants,
+  ).toHaveLength(2);
+});

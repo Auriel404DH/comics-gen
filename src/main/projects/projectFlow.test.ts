@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { importScript } from "../../features/pages/pageWorkflow";
+import { createProject } from "../../shared/model";
 import { scriptSchema } from "../../shared/scriptSchema";
 const fake = vi.hoisted(() => ({
   data: "",
+  response: 0,
+  onConfirm: undefined as (() => Promise<void>) | undefined,
   handlers: new Map<string, (...args: any[]) => any>(),
 }));
 vi.mock("electron", () => ({
@@ -14,7 +17,12 @@ vi.mock("electron", () => ({
     handle: (name: string, handler: (...args: any[]) => any) =>
       fake.handlers.set(name, handler),
   },
-  dialog: {},
+  dialog: {
+    showMessageBox: async () => {
+      await fake.onConfirm?.();
+      return { response: fake.response };
+    },
+  },
   shell: {},
   clipboard: {},
 }));
@@ -30,6 +38,8 @@ beforeEach(async () => {
   previous = process.env.COMIC_TEST_ROOT;
   process.env.COMIC_TEST_ROOT = root;
   fake.data = path.join(root, ".app-data");
+  fake.response = 0;
+  fake.onConfirm = undefined;
   registerProjectIpc();
   registerLibraryIpc();
   registerScriptIpc();
@@ -109,4 +119,45 @@ it("persists standalone pages through trash, restoration and archive", async () 
   await expect(
     invoke("library:status", path.join(root, "unknown"), "trashed"),
   ).rejects.toThrow();
+});
+
+it("empties only confirmed managed trash and keeps active comics", async () => {
+  const trashed = await invoke("project:create"),
+    kept = await invoke("project:create");
+  const folder = path.join(root, trashed.id);
+  await invoke("library:status", folder, "trashed");
+  expect((await invoke("library:empty-trash")).deleted).toBe(0);
+  expect(await stat(folder)).toBeDefined();
+  fake.response = 1;
+  expect((await invoke("library:empty-trash")).deleted).toBe(1);
+  await expect(stat(folder)).rejects.toThrow();
+  expect((await invoke("library:list")).projects.map((p: any) => p.id)).toEqual(
+    [kept.id],
+  );
+  expect((await invoke("library:empty-trash")).deleted).toBe(0);
+});
+it("rechecks trash status after the confirmation dialog", async () => {
+  const project = await invoke("project:create"),
+    folder = path.join(root, project.id);
+  await invoke("library:status", folder, "trashed");
+  fake.response = 1;
+  fake.onConfirm = async () => {
+    await invoke("library:status", folder, "restore");
+  };
+  const result = await invoke("library:empty-trash");
+  expect(result.deleted).toBe(0);
+  expect(result.errors).toHaveLength(1);
+  expect((await repository.load(folder)).library.status).toBe("active");
+});
+
+it("refuses permanent deletion of folders that are not managed comic directories", async () => {
+  const p = createProject(),
+    folder = path.join(root, "external-folder");
+  p.library.status = "trashed";
+  await repository.create(folder, p);
+  fake.response = 1;
+  const result = await invoke("library:empty-trash");
+  expect(result.deleted).toBe(0);
+  expect(result.errors).toHaveLength(1);
+  expect(await stat(folder)).toBeDefined();
 });

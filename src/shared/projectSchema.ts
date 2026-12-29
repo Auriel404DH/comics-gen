@@ -1,4 +1,5 @@
 import { characterSchema } from "./resourceSchema";
+import { characterAssetIds } from "./characterVariants";
 import { z } from "zod";
 import {
   idSchema,
@@ -60,6 +61,7 @@ export const visualSchema = z
         id: idSchema,
         assetId: idSchema,
         createdAt: z.string(),
+        styleId: idSchema.optional(),
         promptId: idSchema.optional(),
         approved: z.boolean(),
         finalState: z.string().optional(),
@@ -133,8 +135,8 @@ function validateAssetLinks(
   const report = (message: string) => ctx.addIssue({ code: "custom", message });
   const refs = [
     ...p.style.exampleAssetIds,
-    ...Object.values(p.characterDesigns ?? {}).flatMap(
-      (character) => character.referenceAssetIds,
+    ...Object.values(p.characterDesigns ?? {}).flatMap((character) =>
+      characterAssetIds(character),
     ),
   ];
   for (const [id, a] of Object.entries(p.assets))

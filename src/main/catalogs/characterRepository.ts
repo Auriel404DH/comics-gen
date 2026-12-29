@@ -3,8 +3,12 @@ import { copyFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { characterSchema } from "../../shared/resourceSchema";
+import {
+  characterAssetIds,
+  activateCharacterReferences,
+} from "../../shared/characterVariants";
 import { assetSchema } from "../../shared/projectSchema";
-import { emptyVisual, uid, type Asset } from "../../shared/model";
+import { emptyVisual, type Asset } from "../../shared/model";
 import { repository, requireRoot } from "../projects/projectSession";
 import { readCatalog, writeCatalog, removeCatalog } from "./catalogFiles";
 
@@ -32,7 +36,7 @@ export async function saveCharacterDefinition(
   assets: Record<string, Asset>,
 ) {
   const character = characterSchema.parse(raw);
-  for (const id of character.referenceAssetIds)
+  for (const id of characterAssetIds(character))
     if (!assets[id]) throw Error("Референс персонажа не найден");
   await writeCatalog(path.join(characterRoot(), "entries"), character.id, {
     character,
@@ -74,24 +78,7 @@ export async function selectLibraryCharacter(id: string, targetId?: string) {
   ];
   if (p.script) p.script.story.characters = structuredClone(p.story.characters);
   const visual = p.references[characterId] ?? emptyVisual(characterId);
-  visual.activeVersionId = undefined;
-  for (const assetId of snapshot.referenceAssetIds) {
-    let version = visual.versions.find(
-      (candidate) => candidate.assetId === assetId,
-    );
-    if (!version) {
-      version = {
-        id: uid(),
-        assetId,
-        createdAt: new Date().toISOString(),
-        approved: true,
-      };
-      visual.versions.push(version);
-    }
-    version.approved = true;
-    visual.activeVersionId = version.id;
-  }
-  visual.pendingPromptId = undefined;
+  activateCharacterReferences(visual, snapshot, p.style.id);
   p.references[characterId] = visual;
   p.revision++;
   await repository.save(requireRoot(), p);

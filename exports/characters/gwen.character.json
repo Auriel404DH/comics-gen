@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "kind": "character",
+  "definition": {
+    "id": "gwen",
+    "name": "Gwen",
+    "description": "Young adult Gwen from League of Legends, adapted as a bartender in This Can't Be. Warm, curious and lightly playful. She joins Sunset's guessing game with hot-and-cold clues, then prepares cocktail number four and asks about Sunset's world. Her own history is darker, but the account is interrupted before she explains it.",
+    "origin": {
+      "universe": "League of Legends",
+      "canonicalName": "Gwen",
+      "adaptation": "Crossover resident of the shared city, working at a neighborhood bar. Retain the recognizable curled blue hair and approved comic face."
+    },
+    "identity": {
+      "age": "Young adult; not a child or an exaggerated doll caricature.",
+      "personality": [
+        "Warm",
+        "Curious",
+        "Playful",
+        "Attentive",
+        "Practically competent"
+      ],
+      "motivation": "Build an ordinary life and connect with unfamiliar people without exposing her whole past immediately."
+    },
+    "appearance": {
+      "silhouette": "Distinctive voluminous blue curls, round hair ornaments and practical bartender apron.",
+      "build": "Slim stylized young adult; body and facial proportions remain clearly different from Sunset's.",
+      "face": "Keep the approved Gwen expression range: distinct expressive eyelids, small nose and mouth, readable but restrained reactions. Preserve her own stylized identity rather than copying Sunset's face.",
+      "eyes": "Expressive almond-shaped eyes with clear upper eyelid shapes. Subtle side glances should remain readable without turning the entire head.",
+      "hair": "Blue hair in large recognizable curls, with circular ornaments. Preserve the approved arrangement consistently within each scene.",
+      "clothing": "Light collared shirt with rolled sleeves, dark bartender apron and simple earrings. Practical bar clothes, without added combat equipment.",
+      "distinguishingFeatures": [
+        "Curled blue hair",
+        "Circular hair ornaments",
+        "Bartender apron",
+        "Face distinct from Sunset"
+      ]
+    },
+    "acting": {
+      "baseline": "At ease while working, attentive to guests and competent with bar tools.",
+      "expressions": "Small knowing smiles, curiosity, a slight brow lift and restrained concern. Preserve the expressive approved Gwen face without making her cartoonishly extreme.",
+      "gestures": "Hands occupied with towel, shaker, strainer or glass. When greeting Hyde, the head remains oriented toward Sunset while the eyes glance toward the entrance.",
+      "speech": "Natural concise English, lightly teasing during the guessing game and warm during ordinary conversation. No theatrical monologues."
+    },
+    "accentColor": "#87A8ED",
+    "continuityRules": [
+      "Keep her distinct from Sunset in face shape, hair silhouette and expression.",
+      "Do not change hairstyle arrangement or apron without an explicit scene transition.",
+      "Do not invent the darker backstory that she has not yet told.",
+      "Use understated reactions when a new guest arrives."
+    ],
+    "negativeRules": [
+      "Do not merge her identity with the other character.",
+      "Do not change her age or outfit without an explicit scene instruction.",
+      "No combat scissors in the bar scene unless explicitly requested"
+    ],
+    "referenceAssetIds": [],
+    "styleVariants": [
+      {
+        "styleId": "graphite-accent-comic",
+        "styleName": "Graphite Accent Comic",
+        "description": "Loose graphite comic on white paper; broken searching contours and economical crosshatching. Keep colored-pencil accents on identifying hair and emblems. This is finished comic drawing, not polished animation or a portrait.",
+        "continuityRules": [
+          "Preserve identity across profile, three-quarter, overhead and rear views. The face must obey the camera angle.",
+          "Expressions change through eyelids, brows, mouth and small gestures; never freeze the same pose."
+        ],
+        "negativeRules": [
+          "No photographic likeness, glossy shading, smooth animation cleanup or generic Disney face.",
+          "Do not increase detail beyond the approved pencil comic pages.",
+          "No realistic portrait",
+          "No oversized caricature eyes or childlike proportions",
+          "No permanent broad grin"
+        ],
+        "referenceAssetIds": [],
+        "id": "gwen-graphite",
+        "appearance": {
+          "silhouette": "Distinctive voluminous blue curls, round hair ornaments and practical bartender apron.",
+          "build": "Slim stylized young adult; body and facial proportions remain clearly different from Sunset's.",
+          "face": "Preserve the approved pencil-page Gwen: stylized and expressive, with economical brows, eyelids and mouth. Do not redesign her into a realistic woman or an extreme doll caricature.",
+          "eyes": "Expressive almond-shaped eyes with clear upper eyelid shapes. Subtle side glances should remain readable without turning the entire head.",
+          "hair": "Blue colored-pencil accents over graphite construction, grouped readable curls and circular ornaments. Avoid glossy highlights and individual-strand rendering.",
+          "clothing": "Light collared shirt with rolled sleeves, dark bartender apron and simple earrings. Practical bar clothes, without added combat equipment.",
+          "distinguishingFeatures": [
+            "Curled blue hair",
+            "Circular hair ornaments",
+            "Bartender apron",
+            "Face distinct from Sunset"
+          ]
+        },
+        "styleGuide": "Loose hand-drawn graphite comic on white paper, with colored-pencil accents reserved for character identity.\n\n{\n  \"technique\": \"A genuinely hand-drawn graphite pencil comic. This is the finished art treatment, not a draft awaiting polished rendering.\",\n  \"linework\": \"Broken, slightly uneven contours, searching pencil marks and irregular crosshatching. Keep natural imperfections and white paper gaps. Avoid clean animation outlines.\",\n  \"shading\": \"Economical graphite hatching and a few broad shadow masses. No glossy volume, portrait modeling, photographic blur or cinematic lighting.\",\n  \"color\": \"Use visible colored-pencil strokes only for character-specific hair, emblems or selected clothing accents. Keep skin, ordinary clothes, props and environment grayscale. Character-specific narration may use pale accent-colored paper and a rough matching border.\",\n  \"faces\": \"Individually recognizable, simplified expressive faces with modest noses and mouths. Preserve approved identity; do not make all faces alike or turn them into glamour portraits.\",\n  \"anatomy\": \"Young/adult proportions as specified by character references. Natural posture, weight-bearing movement and short everyday walking steps. Faces and bodies genuinely change perspective with the camera.\",\n  \"backgrounds\": \"Sparse but spatially coherent places, drawn with the same pencil as characters. Keep only features supporting navigation, action or atmosphere. No realistic material textures.\",\n  \"composition\": \"Continuous scrolling comic. Vary distant figures, high and low viewpoints, foreground framing, reaction details and meaningful closeups. Use asymmetry, diagonals and overlapping insets when useful. Preserve clear reading order and avoid arbitrary holes or a compulsory panel count.\",\n  \"lettering\": \"Render only supplied English dialogue, narration and sound effects. Use hand-drawn balloons with clear speaker tails. General narration uses rough off-white rectangular slips. Character narration can use that character's accent. Integrate sparse contextual SFX into movement.\",\n  \"continuity\": \"Continue the actual final moment of the previous selected page. Track clothing layers, bags, gaze, hands, props and emotional state. Keep approved staging and exact text during targeted edits. Reference pages teach technique rather than mandatory cast, setting or layout.\"\n}\n\nPolished animation cel finish or vector outlines\nPhoto-realistic faces, glossy hair, detailed material rendering\nHeroic poster compositions or constant dramatic lighting\nRepeated fixed character screen sides or identical head poses\nCaricature walking strides, model posing or constant smiles\nUnrequested text, new events, changed dialogue or invented character lore"
+      }
+    ]
+  },
+  "images": []
+}

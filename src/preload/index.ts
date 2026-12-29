@@ -3,17 +3,34 @@ import type { DesktopBridge } from "../shared/bridge";
 const bridge: DesktopBridge = {
   listResources: (kind) => ipcRenderer.invoke("resources:list", kind),
   readResource: (kind, id) => ipcRenderer.invoke("resources:read", kind, id),
-  saveResource: (file, originalId) =>
-    ipcRenderer.invoke("resources:save", file, originalId),
+  saveResource: (file, originalId, note) =>
+    ipcRenderer.invoke("resources:save", file, originalId, note),
+  listStyleHistory: (id) => ipcRenderer.invoke("styles:history", id),
+  readStyleVersion: (id, versionId) =>
+    ipcRenderer.invoke("styles:read-version", id, versionId),
+  restoreStyleVersion: (id, versionId) =>
+    ipcRenderer.invoke("styles:restore-version", id, versionId),
+  exportStyleEvolution: (file, goal) =>
+    ipcRenderer.invoke("styles:evolution-export", file, goal),
+  importStyleEvolution: (file) =>
+    ipcRenderer.invoke("styles:evolution-import", file),
   importResource: (kind) => ipcRenderer.invoke("resources:import", kind),
   exportResource: (kind, id) =>
     ipcRenderer.invoke("resources:export", kind, id),
   deleteResource: (kind, id) =>
     ipcRenderer.invoke("resources:delete", kind, id),
-  addResourceExample: (file) => ipcRenderer.invoke("resources:example", file),
+  addResourceExample: (file, variantId) =>
+    ipcRenderer.invoke("resources:example", file, variantId),
+  exportCharacterVariant: (file, variantId) =>
+    ipcRenderer.invoke("characters:variant-export", file, variantId),
+  importCharacterVariant: (file, variantId) =>
+    ipcRenderer.invoke("characters:variant-import", file, variantId),
+  deleteCharacterVariant: (file, variantId) =>
+    ipcRenderer.invoke("characters:variant-delete", file, variantId),
   selectLibraryCharacter: (id, targetId) =>
     ipcRenderer.invoke("characters:select", id, targetId),
   listProjects: () => ipcRenderer.invoke("library:list"),
+  emptyTrash: () => ipcRenderer.invoke("library:empty-trash"),
   openRecentProject: (root) => ipcRenderer.invoke("library:open", root),
   setProjectStatus: (root, status) =>
     ipcRenderer.invoke("library:status", root, status),

@@ -652,3 +652,34 @@ pre {
 .project-home .home-header .row {
   flex-wrap: wrap;
 }
+.reference-notes {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+.reference-notes textarea {
+  min-height: 65px;
+}
+.style-evolution {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #444;
+  border-radius: 8px;
+}
+.style-evolution details {
+  margin-top: 16px;
+}
+.style-history {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.style-diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 360px;
+  overflow: auto;
+  font-size: 13px;
+}

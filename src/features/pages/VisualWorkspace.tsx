@@ -418,6 +418,98 @@ function versionStatus(visual: Visual) {
   if (!version) return "Нет изображения";
   return version.approved ? "Утверждена" : "На проверке";
 }
+function VisualItems({
+  items,
+  p,
+  references,
+  entities,
+  selectedId,
+  onSelect,
+}: {
+  items: Visual[];
+  p: Project;
+  references: boolean;
+  entities: { id: string; name: string }[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <>
+      {items.map((item, index) => {
+        const v = activeVersion(item);
+        return (
+          <button
+            className="page-item"
+            key={item.id}
+            aria-pressed={item.id === selectedId}
+            onClick={() => onSelect(item.id)}
+          >
+            <Thumbnail asset={v ? p.assets[v.assetId] : undefined} />
+            <span>
+              <strong>
+                {references
+                  ? entities.find((e) => e.id === item.id)?.name
+                  : `Страница ${String(index + 1).padStart(2, "0")}`}
+              </strong>
+              <small>{versionStatus(item)}</small>
+            </span>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+function PromptOutput({
+  prompt,
+  p,
+  run,
+}: {
+  prompt?: Visual["prompts"][number];
+  p: Project;
+  run: Run;
+}) {
+  if (!prompt) return null;
+  return (
+    <details open>
+      <summary>Запрос и вложения</summary>
+      <textarea
+        className="prompt-text mono"
+        readOnly
+        value={prompt.text}
+        aria-label="Подготовленный промпт"
+      />
+      <div className="row">
+        <button
+          onClick={() => void run(() => window.comics.copyText(prompt.text))}
+        >
+          Копировать промпт
+        </button>
+        <button
+          onClick={() =>
+            void run(async () => {
+              await flushProject();
+              await window.comics.saveBundle(prompt.text, prompt.assetIds);
+            })
+          }
+        >
+          Сохранить запрос с референсами
+        </button>
+      </div>
+      <p className="muted">
+        Один комикс — один чат в ChatGPT. Приложите изображения из сохранённого
+        набора.
+      </p>
+      {prompt.assetIds.map((id) => (
+        <div className="attachment" key={id}>
+          <Thumbnail asset={p.assets[id]} />
+          <span className="mono">{id}</span>
+        </div>
+      ))}
+    </details>
+  );
+}
+
 export function VisualWorkspace({
   p,
   kind,
@@ -507,27 +599,14 @@ export function VisualWorkspace({
             }[kind]
           }
         </h2>
-        {items.map((item, index) => {
-          const v = activeVersion(item);
-          return (
-            <button
-              className="page-item"
-              key={item.id}
-              aria-pressed={item.id === visual.id}
-              onClick={() => setSelectedId(item.id)}
-            >
-              <Thumbnail asset={v ? p.assets[v.assetId] : undefined} />
-              <span>
-                <strong>
-                  {references
-                    ? entities.find((e) => e.id === item.id)?.name
-                    : `Страница ${String(index + 1).padStart(2, "0")}`}
-                </strong>
-                <small>{versionStatus(item)}</small>
-              </span>
-            </button>
-          );
-        })}
+        <VisualItems
+          items={items}
+          p={p}
+          references={references}
+          entities={entities}
+          selectedId={visual.id}
+          onSelect={setSelectedId}
+        />
       </aside>
       <section className="page-view" aria-label="Просмотр изображения">
         {current ? (
@@ -639,49 +718,7 @@ export function VisualWorkspace({
             />
           </>
         )}
-        {prompt && (
-          <details open>
-            <summary>Запрос и вложения</summary>
-            <textarea
-              className="prompt-text mono"
-              readOnly
-              value={prompt.text}
-              aria-label="Подготовленный промпт"
-            />
-            <div className="row">
-              <button
-                onClick={() =>
-                  void run(() => window.comics.copyText(prompt.text))
-                }
-              >
-                Копировать промпт
-              </button>
-              <button
-                onClick={() =>
-                  void run(async () => {
-                    await flushProject();
-                    await window.comics.saveBundle(
-                      prompt.text,
-                      prompt.assetIds,
-                    );
-                  })
-                }
-              >
-                Сохранить запрос с референсами
-              </button>
-            </div>
-            <p className="muted">
-              Один комикс — один чат в ChatGPT. Приложите изображения из
-              сохранённого набора.
-            </p>
-            {prompt.assetIds.map((id) => (
-              <div className="attachment" key={id}>
-                <Thumbnail asset={p.assets[id]} />
-                <span className="mono">{id}</span>
-              </div>
-            ))}
-          </details>
-        )}
+        <PromptOutput prompt={prompt} p={p} run={run} />
         <VisualHistory
           visual={visual}
           promptId={prompt?.id}

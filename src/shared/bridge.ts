@@ -1,5 +1,6 @@
 import type { LibraryItem, ResourceFile, ResourceKind } from "./resourceSchema";
 import type { Project, Style, Asset, Idea, ScriptDocument } from "./model";
+import type { StyleRevision } from "./styleEvolution";
 export type ProjectCard = {
   root: string;
   id: string;
@@ -17,14 +18,39 @@ export interface DesktopBridge {
   saveResource(
     file: ResourceFile,
     originalId?: string,
+    note?: string,
   ): Promise<ResourceFile | null>;
   importResource(kind: ResourceKind): Promise<ResourceFile | null>;
   exportResource(kind: ResourceKind, id: string): Promise<boolean>;
   deleteResource(kind: ResourceKind, id: string): Promise<boolean>;
-  addResourceExample(file: ResourceFile): Promise<ResourceFile>;
+  addResourceExample(
+    file: ResourceFile,
+    variantId?: string,
+  ): Promise<ResourceFile>;
+  exportCharacterVariant(
+    file: ResourceFile,
+    variantId: string,
+  ): Promise<boolean>;
+  importCharacterVariant(
+    file: ResourceFile,
+    variantId: string,
+  ): Promise<ResourceFile | null>;
+  deleteCharacterVariant(
+    file: ResourceFile,
+    variantId: string,
+  ): Promise<ResourceFile | null>;
+  listStyleHistory(id: string): Promise<StyleRevision[]>;
+  readStyleVersion(id: string, versionId: string): Promise<ResourceFile>;
+  restoreStyleVersion(
+    id: string,
+    versionId: string,
+  ): Promise<ResourceFile | null>;
+  exportStyleEvolution(file: ResourceFile, goal: string): Promise<boolean>;
+  importStyleEvolution(file: ResourceFile): Promise<ResourceFile | null>;
   selectLibraryCharacter(id: string, targetId?: string): Promise<Project>;
 
   listProjects(): Promise<{ projects: ProjectCard[]; errors: string[] }>;
+  emptyTrash(): Promise<{ deleted: number; errors: string[] }>;
   openRecentProject(root: string): Promise<Project>;
   setProjectStatus(
     root: string,

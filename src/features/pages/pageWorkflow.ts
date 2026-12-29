@@ -9,6 +9,8 @@ import {
 } from "../../shared/model";
 import { projectSchema, regionSchema } from "../../shared/projectSchema";
 import { scriptSchema } from "../../shared/scriptSchema";
+import { activeStyleExamples } from "../../shared/styleEvolution";
+import { characterForStyle } from "../../shared/characterVariants";
 const PAGE_ART_DIRECTION = `PAGE ART DIRECTION v3 — these rules override conflicting older style or global restrictions for complete pages, including bans on lettering, balloons, borders or effects. Preserve the selected drawing technique and degree of simplification.
 Build a continuous comic, not a series of self-contained illustrations. No fixed six-panel quota, repeated grid or compulsory horizontal strips. Use size, shape and adjacency for rhythm. Diagonals, insets, overlaps, borderless moments, shared backgrounds and figures or effects breaking borders are available when the scene benefits; never a checklist. Keep reading order clear, with no accidental holes or obscured faces, actions or text. Meaningful empty space may create a pause.
 Do not assign characters permanent screen sides. Vary motivated viewpoints and scale: over either shoulder, above, below, through objects, near hands or partial figures. Simple views remain welcome. Preserve geography through landmarks, gaze and object positions; never teleport characters. Avoid constant spectacle and decorative close-ups that repeat information.
@@ -175,6 +177,7 @@ export function addImage(
     finalState: "",
     promptId: visual.pendingPromptId,
     sourceVersionId: visual.activeVersionId,
+    styleId: p.style.id,
   };
   p.assets[asset.id] = asset;
   visual.versions.push(version);
@@ -190,7 +193,7 @@ export function selectVersion(visual: Visual, id: string) {
 export type Region = { x: number; y: number; width: number; height: number };
 export type PromptReference = { assetId: string; role: string };
 function referenceTask(p: Project, id: string) {
-  const design = p.characterDesigns?.[id];
+  const design = characterForStyle(p.characterDesigns?.[id], p.style.id);
   const character = p.story.characters.find((e) => e.id === id),
     entity = character ?? p.story.locations.find((e) => e.id === id);
   if (!entity) throw Error("Персонаж или локация не найдены");
@@ -206,10 +209,16 @@ function pageTask(p: Project, id: string, assets: string[]) {
   const entities = [
     ...p.story.characters.filter((e) => ids.characters.includes(e.id)),
     ...p.story.locations.filter((e) => ids.locations.includes(e.id)),
-  ].map((entity) => ({ ...entity, design: p.characterDesigns?.[entity.id] }));
+  ].map((entity) => ({
+    ...entity,
+    design: characterForStyle(p.characterDesigns?.[entity.id], p.style.id),
+  }));
   const refs = entities.flatMap((e) => {
     const v = activeVersion(p.references[e.id]);
     if (!v?.approved) return [];
+    const variants = p.characterDesigns?.[e.id]?.styleVariants;
+    if (v.styleId && v.styleId !== p.style.id) return [];
+    if (variants?.length && !v.styleId) return [];
     assets.push(v.assetId);
     return [
       `${e.name}: attached image ${v.assetId} is the approved visual reference.`,
@@ -289,6 +298,18 @@ function selectedStyle(p: Project) {
   return [
     p.style.name,
     p.style.description,
+    p.style.referenceNotes
+      ? "Use each style reference only for its assigned role. Primary examples have priority. Follow take and ignore notes; never copy unrelated characters or scenes.\n" +
+        JSON.stringify({
+          referenceNotes: Object.fromEntries(
+            activeStyleExamples(p.style).flatMap((id) =>
+              p.style.referenceNotes?.[id]
+                ? [[id, p.style.referenceNotes[id]]]
+                : [],
+            ),
+          ),
+        })
+      : "",
     p.style.profile?.specification ?? p.style.profile?.visualCode,
     p.style.rules ? JSON.stringify({ rules: p.style.rules }) : "",
     p.style.negativeRules
@@ -309,6 +330,15 @@ function attachReferences(
     assets.push(ref.assetId);
   }
 }
+function initialPromptAssets(p: Project, visual: Visual, reference: boolean) {
+  const assets = activeStyleExamples(p.style);
+  if (reference)
+    assets.push(
+      ...(characterForStyle(p.characterDesigns?.[visual.id], p.style.id)
+        ?.referenceAssetIds ?? []),
+    );
+  return assets;
+}
 export function preparePrompt(
   p: Project,
   visual: Visual,
@@ -320,7 +350,7 @@ export function preparePrompt(
 ) {
   const current = activeVersion(visual);
 
-  const assets = [...p.style.exampleAssetIds];
+  const assets = initialPromptAssets(p, visual, reference);
   attachReferences(p, references, assets);
   const style = selectedStyle(p);
   let task =

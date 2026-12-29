@@ -3,7 +3,13 @@ import { mkdir, readFile, copyFile, writeFile, stat } from "node:fs/promises";
 import { decodeImage } from "../assets/imageInfo";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { defaultStyle, type Style, type Asset } from "../../shared/model";
+import {
+  defaultStyle,
+  emptyVisual,
+  type Style,
+  type Asset,
+} from "../../shared/model";
+import { activateCharacterReferences } from "../../shared/characterVariants";
 import { styleSchema } from "../../shared/scriptSchema";
 import { atomicWrite } from "../projects/atomicWrite";
 import { z } from "zod";
@@ -13,18 +19,17 @@ import {
   writeCatalog,
   removeCatalog,
 } from "../catalogs/catalogFiles";
-import { assetSchema } from "../../shared/projectSchema";
+import {
+  styleEntrySchema as entrySchema,
+  nextStyleEntry,
+  type StyleEntry,
+} from "./styleHistory";
 import { loadBuiltInStyles, installBuiltInReferences } from "./builtInStyles";
 import {
   repository,
   requireRoot,
   activeRoot,
 } from "../projects/projectSession";
-const entrySchema = z.object({
-  style: styleSchema,
-  assets: z.record(z.string(), assetSchema),
-});
-export type StyleEntry = z.infer<typeof entrySchema> & { builtIn?: boolean };
 const stagedExamples = new Map<string, Asset>();
 const root = () => path.join(app.getPath("userData"), "styles");
 async function load(includeHidden = false): Promise<StyleEntry[]> {
@@ -109,7 +114,16 @@ export async function getStyleEntry(id: string) {
 export function stageStyleAsset(asset: Asset) {
   stagedExamples.set(asset.id, asset);
 }
-export async function saveStyleDefinition(raw: unknown) {
+let styleWrites: Promise<void> = Promise.resolve();
+export function saveStyleDefinition(raw: unknown, note = "") {
+  const style = styleSchema.parse(raw);
+  const work = styleWrites
+    .catch(() => {})
+    .then(() => saveDefinition(style, note));
+  styleWrites = work;
+  return work;
+}
+async function saveDefinition(raw: unknown, note: string) {
   const style = styleSchema.parse(raw);
   const entries = await load(true);
   if (entries.find((entry) => entry.style.id === style.id)?.builtIn)
@@ -145,7 +159,16 @@ export async function saveStyleDefinition(raw: unknown) {
       };
     }
   }
-  await writeCatalog(path.join(root(), "entries"), style.id, { style, assets });
+  const entry = nextStyleEntry(
+    style,
+    assets,
+    entries.find((item) => item.style.id === style.id),
+    note,
+  );
+  await writeCatalog(path.join(root(), "entries"), style.id, entry);
+  await setHidden(style.id, false);
+}
+async function setHidden(id: string, value: boolean) {
   const hidden = await readJson(
     path.join(root(), "hidden.json"),
     z.array(z.string()),
@@ -153,21 +176,17 @@ export async function saveStyleDefinition(raw: unknown) {
   );
   await atomicWrite(
     path.join(root(), "hidden.json"),
-    JSON.stringify(hidden.filter((id) => id !== style.id)),
+    JSON.stringify(
+      value
+        ? [...new Set([...hidden, id])]
+        : hidden.filter((item) => item !== id),
+    ),
   );
 }
 export async function removeStyleDefinition(id: string) {
   const entry = await getStyleEntry(id);
   if (!entry.builtIn) await removeCatalog(path.join(root(), "entries"), id);
-  const hidden = await readJson(
-    path.join(root(), "hidden.json"),
-    z.array(z.string()),
-    [],
-  );
-  await atomicWrite(
-    path.join(root(), "hidden.json"),
-    JSON.stringify([...new Set([...hidden, id])]),
-  );
+  await setHidden(id, true);
 }
 export function registerStyleIpc() {
   ipcMain.handle("styles:list", async () => {
@@ -187,6 +206,17 @@ export function registerStyleIpc() {
       p.assets[a.id] = a;
     }
     p.style = structuredClone(entry.style);
+    for (const [id, character] of Object.entries(p.characterDesigns ?? {})) {
+      if (
+        !character.styleVariants?.some(
+          (variant) => variant.styleId === p.style.id,
+        )
+      )
+        continue;
+      const visual = p.references[id] ?? emptyVisual(id);
+      activateCharacterReferences(visual, character, p.style.id);
+      p.references[id] = visual;
+    }
     p.revision++;
     await repository.save(requireRoot(), p);
     return p;

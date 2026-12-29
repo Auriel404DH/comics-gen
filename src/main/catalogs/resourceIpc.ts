@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   resourceFileSchema,
+  copyResource,
   type ResourceFile,
   type ResourceKind,
   type LibraryItem,
@@ -22,7 +23,9 @@ import {
   saveResource,
   encodeReference,
 } from "./resourceTransfer";
-import { atomicWrite } from "../projects/atomicWrite";
+import { registerCharacterVariantIpc } from "./characterVariantIpc";
+import { readResourceFile, writeResourceFile } from "./resourceDialogs";
+import { registerStyleEvolutionIpc } from "./styleEvolutionIpc";
 
 const kindSchema = z.enum(["style", "character"]);
 async function listResources(
@@ -57,68 +60,62 @@ async function resolveConflict(
   const duplicate = (await listResources(kind, true)).find(
     (item) => item.id.toLowerCase() === file.definition.id.toLowerCase(),
   );
-  if (
-    duplicate &&
-    (duplicate.id !== originalId || duplicate.id !== file.definition.id)
-  ) {
-    const choice = await dialog.showMessageBox({
-      type: "question",
-      message: "Запись с таким ID уже есть",
-      detail:
-        "Копия сохранит обе записи. Замена изменит только библиотеку, не проекты.",
-      buttons: ["Создать копию", "Заменить", "Отмена"],
-      defaultId: 0,
-      cancelId: 2,
-    });
-    if (choice.response === 2) return null;
-    if (choice.response === 0 || duplicate.builtIn) {
-      file.definition.id = randomUUID();
-      file.definition.name += " copy";
-      if (file.kind === "style" && file.definition.profile)
-        file.definition.profile.id = file.definition.id;
-    } else file.definition.id = duplicate.id;
-  }
+  if (!duplicate) return file;
+  if (duplicate.id === originalId && duplicate.id === file.definition.id)
+    return file;
+  const choice = await dialog.showMessageBox({
+    type: "question",
+    message: "Запись с таким ID уже есть",
+    detail:
+      "Копия сохранит обе записи. Замена изменит только библиотеку, не проекты.",
+    buttons: ["Создать копию", "Заменить", "Отмена"],
+    defaultId: 0,
+    cancelId: 2,
+  });
+  if (choice.response === 2) return null;
+  if (choice.response === 0 || duplicate.builtIn)
+    return copyResource(file, randomUUID());
+  file.definition.id = duplicate.id;
   return file;
 }
 async function importResource(kind: ResourceKind) {
-  const result = await dialog.showOpenDialog({
-    title: "Импорт JSON в библиотеку",
-    filters: [{ name: "JSON", extensions: ["json"] }],
-    properties: ["openFile"],
-  });
-  if (result.canceled) return null;
-  const file = resourceFileSchema.parse(
-    JSON.parse(
-      (await limitedRead(result.filePaths[0]))
-        .toString("utf8")
-        .replace(/^\uFEFF/, ""),
-    ),
-  );
+  const file = await readResourceFile("Импорт JSON в библиотеку");
+  if (!file) return null;
   if (file.kind !== kind)
     throw Error("Тип JSON не соответствует открытой библиотеке");
   const resolved = await resolveConflict(file);
   return resolved ? saveResource(resolved) : null;
 }
-async function addExample(raw: unknown) {
+async function addExample(raw: unknown, variantId?: string) {
   const file = resourceFileSchema.parse(raw);
   const result = await dialog.showOpenDialog({
     title: "Добавить референс",
     filters: [
       { name: "Изображения", extensions: ["png", "jpg", "jpeg", "webp"] },
     ],
-    properties: ["openFile"],
+    properties: ["openFile", "multiSelections"],
   });
   if (result.canceled) return file;
-  const id = randomUUID();
-  file.images.push({
-    id,
-    dataUrl: await encodeReference(await limitedRead(result.filePaths[0])),
-  });
-  if (file.kind === "style") file.definition.exampleAssetIds.push(id);
-  else file.definition.referenceAssetIds.push(id);
+  for (const filename of result.filePaths) {
+    const id = randomUUID();
+    file.images.push({
+      id,
+      dataUrl: await encodeReference(await limitedRead(filename)),
+    });
+    if (file.kind === "style") file.definition.exampleAssetIds.push(id);
+    else if (variantId) {
+      const variant = file.definition.styleVariants?.find(
+        (item) => item.id === variantId,
+      );
+      if (!variant) throw Error("Вариант персонажа не найден");
+      variant.referenceAssetIds.push(id);
+    } else file.definition.referenceAssetIds.push(id);
+  }
   return resourceFileSchema.parse(file);
 }
 export function registerResourceIpc() {
+  registerStyleEvolutionIpc();
+  registerCharacterVariantIpc();
   ipcMain.handle("resources:list", (_e, kind: unknown) =>
     listResources(kindSchema.parse(kind)),
   );
@@ -127,27 +124,25 @@ export function registerResourceIpc() {
   );
   ipcMain.handle(
     "resources:save",
-    async (_e, raw: unknown, originalId?: string) => {
+    async (_e, raw: unknown, originalId?: string, note: unknown = "") => {
       const resolved = await resolveConflict(
         resourceFileSchema.parse(raw),
         originalId,
       );
-      return resolved ? saveResource(resolved) : null;
+      return resolved
+        ? saveResource(resolved, z.string().max(2000).parse(note))
+        : null;
     },
   );
-  ipcMain.handle("resources:example", (_e, raw: unknown) => addExample(raw));
+  ipcMain.handle("resources:example", (_e, raw: unknown, variantId?: string) =>
+    addExample(raw, variantId),
+  );
   ipcMain.handle("resources:import", (_e, kind: unknown) =>
     importResource(kindSchema.parse(kind)),
   );
   ipcMain.handle("resources:export", async (_e, kind: unknown, id: string) => {
     const file = await readResource(kindSchema.parse(kind), id);
-    const result = await dialog.showSaveDialog({
-      defaultPath: `${file.definition.id}.${file.kind}.json`,
-      filters: [{ name: "JSON", extensions: ["json"] }],
-    });
-    if (result.canceled || !result.filePath) return false;
-    await atomicWrite(result.filePath, JSON.stringify(file, null, 2));
-    return true;
+    return writeResourceFile(file, `${file.definition.id}.${file.kind}.json`);
   });
   ipcMain.handle("resources:delete", async (_e, kind: unknown, id: string) => {
     const type = kindSchema.parse(kind);

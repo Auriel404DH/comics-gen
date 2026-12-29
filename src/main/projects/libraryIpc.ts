@@ -8,12 +8,14 @@ import { listProjectCards } from "./projectCards";
 import { repository, requireRoot, setActiveRoot } from "./projectSession";
 import { scanProjects } from "./scanProjects";
 import { atomicWrite } from "./atomicWrite";
+import { emptyTrash } from "./emptyTrash";
 async function requireKnown(root: string) {
   if (typeof root !== "string" || !(await knownRoots()).roots.includes(root))
     throw Error("Сначала откройте папку проекта");
   return root;
 }
 export function registerLibraryIpc() {
+  ipcMain.handle("library:empty-trash", emptyTrash);
   ipcMain.handle("library:list", listProjectCards);
   ipcMain.handle("library:open", async (_e, root: string) => {
     await requireKnown(root);

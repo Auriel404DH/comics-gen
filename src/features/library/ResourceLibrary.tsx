@@ -32,18 +32,25 @@ export function ResourceLibrary({
     [builtIn, setBuiltIn] = useState(false),
     [saved, setSaved] = useState(false),
     [dirty, setDirty] = useState(false),
-    [editorKey, setEditorKey] = useState(0);
+    [editorKey, setEditorKey] = useState(0),
+    [variantId, setVariantId] = useState("");
   const refresh = async () => {
     setItems(await window.comics.listResources(kind));
   };
   useEffect(() => {
     void refresh().catch(showError);
   }, [kind]);
-  const select = (file: ResourceFile, isBuiltIn = false, isSaved = false) => {
+  const select = (
+    file: ResourceFile,
+    isBuiltIn = false,
+    isSaved = false,
+    variant = "",
+  ) => {
     setSelected(file);
     setBuiltIn(isBuiltIn);
     setSaved(isSaved);
     setDirty(false);
+    setVariantId(variant);
     setEditorKey((key) => key + 1);
   };
   const importFile = () =>
@@ -132,13 +139,14 @@ export function ResourceLibrary({
               initial={selected}
               builtIn={builtIn}
               saved={saved}
+              initialVariantId={variantId}
               project={project}
               run={run}
               onDirty={setDirty}
               onCopy={(file) => select(file)}
-              onSaved={async (file) => {
+              onSaved={async (file, variant) => {
                 await refresh();
-                select(file, false, true);
+                select(file, false, true, variant);
               }}
               onDeleted={async () => {
                 await refresh();

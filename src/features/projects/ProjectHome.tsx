@@ -74,6 +74,7 @@ export function ProjectHome({
             ([key]) =>
               key === "active" ||
               key === "completed" ||
+              key === "trashed" ||
               cards.some((c) => c.status === key),
           )
           .map(([key, label]) => (
@@ -87,6 +88,20 @@ export function ProjectHome({
             </button>
           ))}
       </nav>
+      {status === "trashed" && (
+        <button
+          disabled={busy || !cards.some((card) => card.status === "trashed")}
+          onClick={() =>
+            void run(async () => {
+              const result = await window.comics.emptyTrash();
+              await refresh();
+              setErrors((previous) => [...previous, ...result.errors]);
+            })
+          }
+        >
+          Очистить корзину
+        </button>
+      )}
       {error && (
         <p role="alert" className="error">
           {error}

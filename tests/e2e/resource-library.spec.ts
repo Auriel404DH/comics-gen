@@ -29,6 +29,8 @@ test("opens standalone libraries and edits structured JSON without losing unsave
               .map((file) => ({ kind, ...file.definition })),
           readResource: async (_kind: string, id: string) =>
             structuredClone(files.get(id)),
+          listStyleHistory: async () => [],
+          listStyles: async () => [],
           saveResource: async (file: any) => {
             files.set(file.definition.id, structuredClone(file));
             return file;

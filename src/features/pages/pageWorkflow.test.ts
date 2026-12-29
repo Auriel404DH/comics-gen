@@ -343,3 +343,72 @@ it("keeps local edits free of instructions to redesign the page", () => {
   expect(prompt.text).toContain("LOCAL EDIT: preserve the existing layout");
   expect(prompt.text).not.toContain("PAGE ART DIRECTION v3");
 });
+
+it("attaches only active style examples and includes their scoped instructions", () => {
+  const p = fixture();
+  addImage(p, p.pages[0], asset("style-active"), true);
+  addImage(p, p.pages[0], asset("style-archived"), true);
+  p.style.exampleAssetIds = ["style-archived", "style-active"];
+  p.style.referenceNotes = {
+    "style-active": {
+      role: "faces",
+      take: "Keep the uneven pencil line",
+      ignore: "Do not copy the dress",
+      status: "primary",
+    },
+    "style-archived": {
+      role: "color",
+      take: "Old polished shading",
+      ignore: "",
+      status: "archived",
+    },
+  };
+  const prompt = preparePrompt(p, p.references["old-man"], true, "generate");
+  expect(prompt.assetIds).toContain("style-active");
+  expect(prompt.assetIds).not.toContain("style-archived");
+  expect(prompt.text).toContain("Keep the uneven pencil line");
+  expect(prompt.text).not.toContain("Old polished shading");
+});
+
+it("switches character variants with the project style without leaking the previous model", () => {
+  const p = fixture();
+  addImage(p, p.references["old-man"], asset("first-model"), false);
+  activeVersion(p.references["old-man"])!.approved = true;
+  p.assets["second-model"] = asset("second-model");
+  p.characterDesigns = {
+    "old-man": {
+      id: "old-man",
+      name: "Old man",
+      description: "Common identity",
+      continuityRules: [],
+      negativeRules: [],
+      referenceAssetIds: [],
+      styleVariants: [
+        {
+          id: "one",
+          styleId: p.style.id,
+          styleName: "First",
+          description: "First geometry",
+          continuityRules: [],
+          negativeRules: [],
+          referenceAssetIds: ["first-model"],
+        },
+        {
+          id: "two",
+          styleId: "second-style",
+          styleName: "Second",
+          description: "Second geometry",
+          continuityRules: [],
+          negativeRules: [],
+          referenceAssetIds: ["second-model"],
+        },
+      ],
+    },
+  };
+  p.style.id = "second-style";
+  const prompt = preparePrompt(p, p.pages[0], false, "generate");
+  expect(prompt.assetIds).toContain("second-model");
+  expect(prompt.assetIds).not.toContain("first-model");
+  expect(prompt.text).toContain("Second geometry");
+  expect(prompt.text).not.toContain("First geometry");
+});

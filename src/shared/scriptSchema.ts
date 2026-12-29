@@ -26,6 +26,34 @@ export const styleSchema = z.object({
   profile: artisticProfileSchema.optional(),
   rules: styleRulesSchema.optional(),
   negativeRules: z.array(z.string()).optional(),
+  version: z
+    .object({ id: idSchema, number: z.number().int().positive() })
+    .strict()
+    .optional(),
+  referenceNotes: z
+    .record(
+      idSchema,
+      z
+        .object({
+          role: z
+            .enum([
+              "general",
+              "faces",
+              "linework",
+              "color",
+              "composition",
+              "lettering",
+            ])
+            .default("general"),
+          take: z.string().default(""),
+          ignore: z.string().default(""),
+          status: z
+            .enum(["primary", "additional", "archived"])
+            .default("additional"),
+        })
+        .strict(),
+    )
+    .optional(),
 });
 export const ideaSchema = z.object({
   id: idSchema,

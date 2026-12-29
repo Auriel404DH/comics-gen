@@ -2,6 +2,8 @@ import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import sharp from "sharp";
+import { styleHistory } from "../styles/styleHistory";
+import { characterAssetIds } from "../../shared/characterVariants";
 import type { Asset } from "../../shared/model";
 import {
   resourceFileSchema,
@@ -24,7 +26,7 @@ import {
 const resourceAssetIds = (file: ResourceFile) =>
   file.kind === "style"
     ? file.definition.exampleAssetIds
-    : file.definition.referenceAssetIds;
+    : characterAssetIds(file.definition);
 function normalizeReference(bytes: Buffer) {
   return sharp(bytes, { limitInputPixels: 40_000_000 })
     .autoOrient()
@@ -44,15 +46,23 @@ export async function encodeReference(bytes: Buffer) {
 export async function readResource(
   kind: ResourceFile["kind"],
   id: string,
+  versionId?: string,
 ): Promise<ResourceFile> {
-  const entry =
+  let entry =
     kind === "style" ? await getStyleEntry(id) : await getCharacterEntry(id);
+  if (versionId && "style" in entry) {
+    const snapshot = styleHistory(entry).find(
+      (item) => item.style.version?.id === versionId,
+    );
+    if (!snapshot) throw Error("Версия стиля не найдена");
+    entry = snapshot;
+  }
   const definition = "style" in entry ? entry.style : entry.character;
   const folder = kind === "style" ? styleAssetRoot() : characterRoot();
   const ids =
     "exampleAssetIds" in definition
       ? definition.exampleAssetIds
-      : definition.referenceAssetIds;
+      : characterAssetIds(definition);
   const images = [];
   for (const imageId of ids) {
     const asset = entry.assets[imageId];
@@ -104,7 +114,40 @@ async function prepareReference(
   };
 }
 
-export async function saveResource(raw: unknown): Promise<ResourceFile> {
+async function persistDefinition(
+  file: ResourceFile,
+  ids: string[],
+  remapped: string[],
+  assets: Record<string, Asset>,
+  note: string,
+) {
+  if (file.kind === "style") {
+    file.definition.exampleAssetIds = remapped;
+    if (file.definition.referenceNotes) {
+      const notes = file.definition.referenceNotes;
+      file.definition.referenceNotes = Object.fromEntries(
+        ids.flatMap((id, i) => (notes[id] ? [[remapped[i], notes[id]]] : [])),
+      );
+    }
+    for (const asset of Object.values(assets)) stageStyleAsset(asset);
+    await saveStyleDefinition(file.definition, note);
+  } else {
+    const replacements = new Map(ids.map((id, i) => [id, remapped[i]]));
+    file.definition.referenceAssetIds = file.definition.referenceAssetIds.map(
+      (id) => replacements.get(id)!,
+    );
+    for (const variant of file.definition.styleVariants ?? [])
+      variant.referenceAssetIds = variant.referenceAssetIds.map((id) =>
+        replacements.get(id)!,
+      );
+    await saveCharacterDefinition(file.definition, assets);
+  }
+}
+
+export async function saveResource(
+  raw: unknown,
+  note = "",
+): Promise<ResourceFile> {
   const file = resourceFileSchema.parse(raw);
   const ids = resourceAssetIds(file);
   const images = new Map(file.images.map((image) => [image.id, image]));
@@ -124,9 +167,17 @@ export async function saveResource(raw: unknown): Promise<ResourceFile> {
   );
   // Decode every input before writing anything, so malformed imports leave no files behind.
   const prepared: Awaited<ReturnType<typeof prepareReference>>[] = [];
+  const reusable =
+    existing && "style" in existing
+      ? Object.assign(
+          {},
+          ...styleHistory(existing).map((snapshot) => snapshot.assets),
+          existing.assets,
+        )
+      : existing?.assets;
   for (const id of ids) {
     prepared.push(
-      await prepareReference(images.get(id)!, existing?.assets[id], folder),
+      await prepareReference(images.get(id)!, reusable?.[id], folder),
     );
   }
   await mkdir(path.join(folder, "assets"), { recursive: true });
@@ -141,15 +192,13 @@ export async function saveResource(raw: unknown): Promise<ResourceFile> {
       }
       assets[asset.id] = asset;
     }
-    const remapped = prepared.map(({ asset }) => asset.id);
-    if (file.kind === "style") {
-      file.definition.exampleAssetIds = remapped;
-      for (const asset of Object.values(assets)) stageStyleAsset(asset);
-      await saveStyleDefinition(file.definition);
-    } else {
-      file.definition.referenceAssetIds = remapped;
-      await saveCharacterDefinition(file.definition, assets);
-    }
+    await persistDefinition(
+      file,
+      ids,
+      prepared.map(({ asset }) => asset.id),
+      assets,
+      note,
+    );
   } catch (error) {
     // A definition write can succeed before a later metadata write fails.
     // Never remove files that the catalog has already committed.

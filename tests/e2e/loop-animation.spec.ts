@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -25,6 +26,7 @@ test("loop preview moves, pauses, restores static artwork and persists settings 
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
+    await enterWorkbench(page);
     await expect(
       page.getByRole("heading", { name: "Сценарий", exact: true }),
     ).toBeVisible();
@@ -79,6 +81,7 @@ test("loop preview moves, pauses, restores static artwork and persists settings 
     await page.evaluate((p) => window.comics.saveProject(p), project);
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await page
       .getByRole("button", { name: "Страница 1", exact: false })
       .first()
@@ -117,6 +120,7 @@ test("loop preview moves, pauses, restores static artwork and persists settings 
       .toBe(2);
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     const reopened = await manifest();
     expect(reopened.frames[ids[0]].loop?.duration).toBe(2);
     for (const id of ids) {
@@ -170,6 +174,7 @@ test("loop preview moves, pauses, restores static artwork and persists settings 
     await page.evaluate((p) => window.comics.saveProject(p), reopened);
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await page
       .getByRole("button", { name: "Страница 1", exact: false })
       .first()

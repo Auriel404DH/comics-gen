@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -21,6 +22,7 @@ test("create story, import script, add picture, edit lettering and export clean 
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
+    await enterWorkbench(page);
     await expect(
       page.getByRole("heading", { name: "Сценарий", exact: true }),
     ).toBeVisible();

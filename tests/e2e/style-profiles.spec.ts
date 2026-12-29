@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -19,6 +20,7 @@ test("referenced profiles, editable copies and project snapshots survive a libra
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
+    await enterWorkbench(page);
     await expect(
       page.getByRole("heading", { name: "Сценарий", exact: true }),
     ).toBeVisible();
@@ -107,6 +109,7 @@ test("referenced profiles, editable copies and project snapshots survive a libra
     });
     page = await app.firstWindow();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     expect((await manifest()).style).toEqual(selected);
     const reloaded = await page.evaluate(() => window.comics.listStyles());
     expect(reloaded.find((s) => s.id === selected.id)!.profile!.version).toBe(

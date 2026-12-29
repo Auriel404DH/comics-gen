@@ -1,3 +1,4 @@
+import { FrameLettering } from "./FrameLettering";
 import { LayoutSuggestions } from "./LayoutSuggestions";
 import { LoopControls } from "../animation/LoopControls";
 import { PanelControls } from "./PanelControls";
@@ -10,10 +11,6 @@ import {
 } from "../projects/projectStore";
 import { addVariant, setActiveVariant } from "../frames/variantCommands";
 import { trashEntity } from "../projects/trashCommands";
-import { LetteringProperties } from "../lettering/LetteringProperties";
-import { uid } from "../../shared/model";
-import { layoutLettering } from "../lettering/layoutLettering";
-import { layoutPage } from "../pages/geometry";
 import { VariantGenerationInfo } from "../frames/VariantGenerationInfo";
 import { updateCrop } from "../frames/cropCommands";
 import { CropReview } from "../frames/CropReview";
@@ -264,87 +261,13 @@ export function EditorProperties({
               >
                 Убрать вариант в корзину
               </button>
-              <div className="divider" />
-              <label>Текстовые элементы</label>
-              {v.lettering.map((t, i) => (
-                <button
-                  className={`page-item ${t.id === textId ? "selected" : ""}`}
-                  key={t.id}
-                  onClick={() => onSelect(f.id, t.id)}
-                >
-                  {
-                    { dialogue: "Реплика", caption: "Рассказчик", sfx: "Звук" }[
-                      t.kind
-                    ]
-                  }{" "}
-                  {i + 1}: {t.text.slice(0, 22)}
-                </button>
-              ))}
-              <div className="toolbar-group">
-                {(["dialogue", "caption", "sfx"] as const).map((kind) => (
-                  <button
-                    key={kind}
-                    onClick={() =>
-                      changeProject((q) => {
-                        const f = q.frames[frameId!],
-                          v = f.variants.find(
-                            (v) => v.id === f.activeVariantId,
-                          )!;
-                        const rect = layoutPage(page!).get(f.id)!;
-                        v.lettering.push(
-                          ...layoutLettering(
-                            [
-                              {
-                                id: uid(),
-                                kind,
-                                text: kind === "sfx" ? "BOOM" : "Text",
-                              },
-                            ],
-                            q.style,
-                            rect,
-                          ).map((t) => ({ ...t, sourceTextId: undefined })),
-                        );
-                        return q;
-                      })
-                    }
-                  >
-                    ＋{" "}
-                    {
-                      { dialogue: "Реплика", caption: "Подпись", sfx: "Звук" }[
-                        kind
-                      ]
-                    }
-                  </button>
-                ))}
-              </div>
-              {textId && (
-                <>
-                  <LetteringProperties
-                    project={p}
-                    frameId={f.id}
-                    textId={textId}
-                  />
-                  <button
-                    className="danger"
-                    style={{ marginTop: 10 }}
-                    onClick={() => {
-                      changeProject((q) => {
-                        const ff = q.frames[f.id],
-                          vv = ff.variants.find(
-                            (v) => v.id === ff.activeVariantId,
-                          )!;
-                        vv.lettering = vv.lettering.filter(
-                          (t) => t.id !== textId,
-                        );
-                        return q;
-                      });
-                      onSelect(f.id);
-                    }}
-                  >
-                    Удалить элемент
-                  </button>
-                </>
-              )}
+              <FrameLettering
+                project={p}
+                pageId={pageId!}
+                frameId={f.id}
+                textId={textId}
+                onSelect={onSelect}
+              />
             </>
           )}
         </>

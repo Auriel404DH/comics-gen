@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
 import os from "node:os";
@@ -18,6 +19,7 @@ test("home, checkpoint restore, lifecycle and reopening survive a restart", asyn
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
+    await enterWorkbench(page);
     await page.getByRole("button", { name: "Сохранения", exact: true }).click();
     await page
       .getByRole("textbox", { name: "Имя контрольной точки" })
@@ -71,6 +73,7 @@ test("home, checkpoint restore, lifecycle and reopening survive a restart", asyn
     page = await app.firstWindow();
     await page.getByRole("button", { name: /Завершённые/ }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await expect(
       page.getByRole("button", { name: "Сохранения", exact: true }),
     ).toBeVisible();

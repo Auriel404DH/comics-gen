@@ -16,22 +16,39 @@ export function SceneCanvas({
   frameId,
   textId,
   onSelect,
+  mode = "all",
 }: {
   project: Project;
   pageId: string;
   frameId?: string;
   textId?: string;
   onSelect: (frame: string, text?: string) => void;
+  mode?: "all" | "layout" | "art" | "lettering" | "animation";
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const liveStage = useRef<Konva.Stage | null>(null);
   const clock = useRef({ time: 0, last: 0 });
   const [play, setPlay] = useState(false);
   const [preview, setPreview] = useState(false);
   const [restart, setRestart] = useState(0);
-  const [compose, setCompose] = useState(false);
+  const [compose, setCompose] = useState(mode === "layout");
   const [snap, setSnap] = useState(true);
   const [safeArea, setSafeArea] = useState(false);
+  useEffect(() => {
+    const wrap = host.current?.closest(".stage-wrap");
+    if (!wrap) return;
+    const observer = new ResizeObserver(() =>
+      setViewport((previous) => {
+        const next = { width: wrap.clientWidth, height: wrap.clientHeight };
+        return next.width === previous.width && next.height === previous.height
+          ? previous
+          : next;
+      }),
+    );
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     let stage: Konva.Stage | undefined,
       cancel = false;
@@ -43,7 +60,7 @@ export function SceneCanvas({
       .then((images) => {
         if (cancel || !host.current) return;
         const width = Math.max(
-            220,
+            mode === "all" ? 220 : 140,
             Math.min(
               620,
               (host.current.closest(".stage-wrap") as HTMLElement).clientWidth -
@@ -72,7 +89,19 @@ export function SceneCanvas({
       stage?.destroy();
       liveStage.current = null;
     };
-  }, [p, pageId, frameId, textId, compose, snap, safeArea, preview, restart]);
+  }, [
+    p,
+    pageId,
+    frameId,
+    textId,
+    compose,
+    snap,
+    safeArea,
+    preview,
+    restart,
+    viewport,
+    mode,
+  ]);
   useEffect(() => {
     if (!play) return;
     const scene = buildScene(p, pageId, { includeText: true });
@@ -91,32 +120,36 @@ export function SceneCanvas({
   return (
     <div className="composition-canvas">
       <div className="composition-tools">
-        <button
-          onClick={() => {
-            setPreview(true);
-            setPlay(!play);
-          }}
-        >
-          {play ? "Пауза оживления" : "Предпросмотр оживления"}
-        </button>
-        <button
-          onClick={() => {
-            clock.current.time = 0;
-            setPreview(true);
-            setRestart((n) => n + 1);
-          }}
-        >
-          Перезапустить цикл
-        </button>
-        <button
-          onClick={() => {
-            setPlay(false);
-            setPreview(false);
-            clock.current.time = 0;
-          }}
-        >
-          Статичный кадр
-        </button>
+        {(mode === "all" || mode === "animation") && (
+          <>
+            <button
+              onClick={() => {
+                setPreview(true);
+                setPlay(!play);
+              }}
+            >
+              {play ? "Пауза оживления" : "Предпросмотр оживления"}
+            </button>
+            <button
+              onClick={() => {
+                clock.current.time = 0;
+                setPreview(true);
+                setRestart((n) => n + 1);
+              }}
+            >
+              Перезапустить цикл
+            </button>
+            <button
+              onClick={() => {
+                setPlay(false);
+                setPreview(false);
+                clock.current.time = 0;
+              }}
+            >
+              Статичный кадр
+            </button>
+          </>
+        )}
         <label>
           <input
             type="checkbox"
@@ -125,20 +158,22 @@ export function SceneCanvas({
           />
           Safe Area
         </label>
-        <button
-          disabled={preview}
-          className={compose ? "primary" : ""}
-          onClick={() => {
-            if (!compose)
-              changeProject((q) => {
-                makeCustom(q.pages.find((s) => s.id === pageId)!);
-                return q;
-              });
-            setCompose(!compose);
-          }}
-        >
-          {compose ? "Готово: кадры" : "Чуть поправить"}
-        </button>
+        {(mode === "all" || mode === "layout") && (
+          <button
+            disabled={preview}
+            className={compose ? "primary" : ""}
+            onClick={() => {
+              if (!compose)
+                changeProject((q) => {
+                  makeCustom(q.pages.find((s) => s.id === pageId)!);
+                  return q;
+                });
+              setCompose(!compose);
+            }}
+          >
+            {compose ? "Готово: кадры" : "Чуть поправить"}
+          </button>
+        )}
         {compose && (
           <label>
             <input

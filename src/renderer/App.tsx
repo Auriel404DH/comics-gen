@@ -1,3 +1,4 @@
+import { WizardWorkspace } from "../features/wizard/WizardWorkspace";
 import { ProjectHome } from "../features/projects/ProjectHome";
 import { ProjectSaves } from "../features/projects/ProjectSaves";
 import { useEffect, useState } from "react";
@@ -29,6 +30,7 @@ export function App() {
   const { project: p, error, saveState } = useProject();
   const [home, setHome] = useState(true);
   const [saves, setSaves] = useState(false);
+  const [wizard, setWizard] = useState(true);
   const [view, setView] = useState<View>("editor"),
     [pageId, setPageId] = useState<string>(),
     [frameId, setFrameId] = useState<string>(),
@@ -74,6 +76,7 @@ export function App() {
       const next = await window.comics.createProject();
       if (next) {
         setHome(false);
+        setWizard(true);
         setProject(next);
         setView("script");
       }
@@ -87,10 +90,24 @@ export function App() {
         : window.comics.openProject());
       if (next) {
         setHome(false);
+        setWizard(true);
         setProject(next);
         setView("editor");
         setPageId(next.pages[0]?.id);
       }
+    });
+  }
+  function returnHome() {
+    void action(async () => {
+      await flushProject();
+      setProject(null);
+      setHome(true);
+    });
+  }
+  function saveArchive() {
+    void action(async () => {
+      await flushProject();
+      await window.comics.saveArchive();
     });
   }
   function exportScenario() {
@@ -162,239 +179,273 @@ export function App() {
             const next = await window.comics.openRecentProject(root);
             setProject(next);
             setView("editor");
+            setWizard(true);
             setHome(false);
           })
         }
       />
     );
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <button
-          disabled={busy}
-          onClick={() =>
-            void action(async () => {
-              await flushProject();
-              setProject(null);
-              setHome(true);
-            })
-          }
-        >
-          Главная
-        </button>
-        {p && (
-          <button disabled={busy} onClick={() => setSaves(true)}>
-            Сохранения
-          </button>
-        )}
-        <div className="brand">
-          <span className="brand-icon">C</span>
-          <strong>
-            COMIC<span>STUDIO</span>
-          </strong>
-        </div>
-        <div className="breadcrumbs">
-          Мастерская <span>/</span> {p?.story.title ?? "Новый комикс"}
-        </div>
-        <span className="status">
-          <i />
-          {busy ? "Выполняется…" : saveState || "Локальная мастерская"}
-        </span>
-        <button disabled={busy} onClick={() => open()}>
-          Открыть
-        </button>
-        <button disabled={busy} onClick={() => open(true)}>
-          Из архива
-        </button>
-        {p && (
-          <button
-            disabled={busy}
-            onClick={() =>
-              action(async () => {
-                await flushProject();
-                await window.comics.saveArchive();
-              })
-            }
-          >
-            Сохранить архив
-          </button>
-        )}
-      </header>
-      <div className="workspace">
-        <ProjectSidebar
+    <>
+      {wizard && p ? (
+        <WizardWorkspace
+          key={p.id}
           project={p}
           pageId={pageId}
           frameId={frameId}
-          view={view}
-          onView={setView}
+          textId={textId}
+          saveState={saveState}
           busy={busy}
-          onCreate={create}
+          error={error}
+          onClearError={clearError}
+          onSelect={select}
           onPage={(id) => {
             setPageId(id);
-            setFrameId(p?.pages.find((page) => page.id === id)?.frameIds[0]);
+            setFrameId(p.pages.find((page) => page.id === id)?.frameIds[0]);
             setTextId(undefined);
-            setView("editor");
           }}
-          onFrame={(id) => {
-            select(id);
-            setView("editor");
+          onDrop={dropped}
+          actions={{
+            home: returnHome,
+            open: () => open(),
+            openArchive: () => open(true),
+            saves: () => setSaves(true),
+            archive: saveArchive,
+            import: () => setDialog("import"),
+            scenario: () => setDialog("scenario"),
+            prompt: () => setDialog("prompt"),
+            export: () => setDialog("export"),
+            loopExport: () => setDialog("loop-export"),
+            exportScenario,
+            workbench: (next = "editor") => {
+              setView(next);
+              setWizard(false);
+            },
+            run: action,
           }}
         />
-        <main
-          className="canvas-area"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={dropped}
-        >
-          <div className="workspace-toolbar">
-            <span>
-              {
-                {
-                  editor: "Редактор страницы",
-                  script: "Сценарий и контекст",
-                  styles: "Библиотека стилей",
-                  trash: "Корзина проекта",
-                }[view]
-              }
+      ) : (
+        <div className="app-shell">
+          <header className="topbar">
+            <button onClick={() => setWizard(true)}>Мастер</button>
+            <button disabled={busy} onClick={returnHome}>
+              Главная
+            </button>
+            {p && (
+              <button disabled={busy} onClick={() => setSaves(true)}>
+                Сохранения
+              </button>
+            )}
+            <div className="brand">
+              <span className="brand-icon">C</span>
+              <strong>
+                COMIC<span>STUDIO</span>
+              </strong>
+            </div>
+            <div className="breadcrumbs">
+              Мастерская <span>/</span> {p?.story.title ?? "Новый комикс"}
+            </div>
+            <span className="status">
+              <i />
+              {busy ? "Выполняется…" : saveState || "Локальная мастерская"}
             </span>
-            <div className="toolbar-group">
-              {p && (
-                <>
-                  <button onClick={() => setDialog("import")}>
-                    Импорт сценария
-                  </button>
-                  <button onClick={exportScenario}>Сценарий для ChatGPT</button>
-                  <button
-                    className="primary"
-                    disabled={!p.pages.length}
-                    onClick={() => setDialog("export")}
-                  >
-                    Экспорт PNG
-                  </button>
-                  <button
-                    disabled={!frameId || !pageId}
-                    onClick={() => setDialog("loop-export")}
-                  >
-                    Экспорт цикла
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-          {error && (
-            <div role="alert" className="error">
-              {error}
-              <button
-                onClick={clearError}
-                style={{ float: "right", padding: "0 6px" }}
-              >
-                ×
+            <button disabled={busy} onClick={() => open()}>
+              Открыть
+            </button>
+            <button disabled={busy} onClick={() => open(true)}>
+              Из архива
+            </button>
+            {p && (
+              <button disabled={busy} onClick={saveArchive}>
+                Сохранить архив
               </button>
-            </div>
-          )}
-          {view === "styles" ? (
-            <StyleLibrary
-              locked={p?.styleLocked ?? true}
-              onSelect={() => setView("script")}
-            />
-          ) : !p ? (
-            <div className="empty-state">
-              <span className="eyebrow">ВАША СЛЕДУЮЩАЯ ИСТОРИЯ</span>
-              <h1>
-                От идеи —<br />к первому кадру.
-              </h1>
-              <p>
-                Выберите стиль, придумайте сюжет
-                <br />и создайте комикс вместе с ChatGPT.
-              </p>
-              <button className="primary" onClick={create}>
-                ＋ Создать комикс
-              </button>
-              <div className="empty-caption">СТИЛЬ → ИСТОРИЯ → КАДР</div>
-            </div>
-          ) : view === "script" ? (
-            <ScriptEditor project={p} />
-          ) : view === "trash" ? (
-            <ProjectTrash project={p} />
-          ) : page ? (
-            <div className="stage-wrap">
-              <SceneCanvas
-                project={p}
-                pageId={page.id}
-                frameId={frameId}
-                textId={textId}
-                onSelect={select}
-              />
-            </div>
-          ) : (
-            <div className="empty-state">
-              <span className="eyebrow">НАЧНЁМ С СЮЖЕТА</span>
-              <h1>
-                История ждёт
-                <br />
-                первую страницу.
-              </h1>
-              <p>
-                Введите идею в сценарии и подготовьте
-                <br />
-                запрос для ChatGPT.
-              </p>
-              <button className="primary" onClick={() => setDialog("scenario")}>
-                Подготовить запрос сценария
-              </button>
-              <button
-                style={{ marginLeft: 10 }}
-                onClick={() => changeProject((q) => addPage(q, 0))}
-              >
-                Добавить страницу вручную
-              </button>
-            </div>
-          )}
-          <footer className="canvas-footer">
-            <span>
-              Один чат — один комикс ·{" "}
-              {p?.styleLocked
-                ? "Стиль зафиксирован"
-                : "Выберите стиль до импорта"}
-            </span>
-            <span>9:16 · 1080 × 1920</span>
-          </footer>
-        </main>
-        <aside className="properties" aria-label="Настройки">
-          {p && view === "editor" ? (
-            <EditorProperties
+            )}
+          </header>
+          <div className="workspace">
+            <ProjectSidebar
               project={p}
               pageId={pageId}
               frameId={frameId}
-              textId={textId}
-              onSelect={select}
-              onPrompt={() => setDialog("prompt")}
+              view={view}
+              onView={setView}
+              busy={busy}
+              onCreate={create}
+              onPage={(id) => {
+                setPageId(id);
+                setFrameId(
+                  p?.pages.find((page) => page.id === id)?.frameIds[0],
+                );
+                setTextId(undefined);
+                setView("editor");
+              }}
+              onFrame={(id) => {
+                select(id);
+                setView("editor");
+              }}
             />
-          ) : p && view === "script" ? (
-            <ScriptProperties
-              project={p}
-              run={action}
-              onChooseStyle={() => setView("styles")}
-              onScenario={() => setDialog("scenario")}
-            />
-          ) : (
-            <>
-              <div className="section-label">МАСТЕРСКАЯ</div>
-              <h3>Один чат — одна история</h3>
-              <p className="muted">
-                Сценарий и изображения создаются в ChatGPT. Здесь они
-                превращаются в комикс.
-              </p>
-              <div className="info-card">
-                <span>01 → 02 → 03</span>
-                <h4>Стиль. История. Кадр.</h4>
-                <p>
-                  Ваши картинки, тексты и все варианты хранятся на компьютере.
-                </p>
+            <main
+              className="canvas-area"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={dropped}
+            >
+              <div className="workspace-toolbar">
+                <span>
+                  {
+                    {
+                      editor: "Редактор страницы",
+                      script: "Сценарий и контекст",
+                      styles: "Библиотека стилей",
+                      trash: "Корзина проекта",
+                    }[view]
+                  }
+                </span>
+                <div className="toolbar-group">
+                  {p && (
+                    <>
+                      <button onClick={() => setDialog("import")}>
+                        Импорт сценария
+                      </button>
+                      <button onClick={exportScenario}>
+                        Сценарий для ChatGPT
+                      </button>
+                      <button
+                        className="primary"
+                        disabled={!p.pages.length}
+                        onClick={() => setDialog("export")}
+                      >
+                        Экспорт PNG
+                      </button>
+                      <button
+                        disabled={!frameId || !pageId}
+                        onClick={() => setDialog("loop-export")}
+                      >
+                        Экспорт цикла
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-            </>
-          )}
-        </aside>
-      </div>
+              {error && (
+                <div role="alert" className="error">
+                  {error}
+                  <button
+                    onClick={clearError}
+                    style={{ float: "right", padding: "0 6px" }}
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+              {view === "styles" ? (
+                <StyleLibrary
+                  locked={p?.styleLocked ?? true}
+                  onSelect={() => setView("script")}
+                />
+              ) : !p ? (
+                <div className="empty-state">
+                  <span className="eyebrow">ВАША СЛЕДУЮЩАЯ ИСТОРИЯ</span>
+                  <h1>
+                    От идеи —<br />к первому кадру.
+                  </h1>
+                  <p>
+                    Выберите стиль, придумайте сюжет
+                    <br />и создайте комикс вместе с ChatGPT.
+                  </p>
+                  <button className="primary" onClick={create}>
+                    ＋ Создать комикс
+                  </button>
+                  <div className="empty-caption">СТИЛЬ → ИСТОРИЯ → КАДР</div>
+                </div>
+              ) : view === "script" ? (
+                <ScriptEditor project={p} />
+              ) : view === "trash" ? (
+                <ProjectTrash project={p} />
+              ) : page ? (
+                <div className="stage-wrap">
+                  <SceneCanvas
+                    project={p}
+                    pageId={page.id}
+                    frameId={frameId}
+                    textId={textId}
+                    onSelect={select}
+                  />
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <span className="eyebrow">НАЧНЁМ С СЮЖЕТА</span>
+                  <h1>
+                    История ждёт
+                    <br />
+                    первую страницу.
+                  </h1>
+                  <p>
+                    Введите идею в сценарии и подготовьте
+                    <br />
+                    запрос для ChatGPT.
+                  </p>
+                  <button
+                    className="primary"
+                    onClick={() => setDialog("scenario")}
+                  >
+                    Подготовить запрос сценария
+                  </button>
+                  <button
+                    style={{ marginLeft: 10 }}
+                    onClick={() => changeProject((q) => addPage(q, 0))}
+                  >
+                    Добавить страницу вручную
+                  </button>
+                </div>
+              )}
+              <footer className="canvas-footer">
+                <span>
+                  Один чат — один комикс ·{" "}
+                  {p?.styleLocked
+                    ? "Стиль зафиксирован"
+                    : "Выберите стиль до импорта"}
+                </span>
+                <span>9:16 · 1080 × 1920</span>
+              </footer>
+            </main>
+            <aside className="properties" aria-label="Настройки">
+              {p && view === "editor" ? (
+                <EditorProperties
+                  project={p}
+                  pageId={pageId}
+                  frameId={frameId}
+                  textId={textId}
+                  onSelect={select}
+                  onPrompt={() => setDialog("prompt")}
+                />
+              ) : p && view === "script" ? (
+                <ScriptProperties
+                  project={p}
+                  run={action}
+                  onChooseStyle={() => setView("styles")}
+                  onScenario={() => setDialog("scenario")}
+                />
+              ) : (
+                <>
+                  <div className="section-label">МАСТЕРСКАЯ</div>
+                  <h3>Один чат — одна история</h3>
+                  <p className="muted">
+                    Сценарий и изображения создаются в ChatGPT. Здесь они
+                    превращаются в комикс.
+                  </p>
+                  <div className="info-card">
+                    <span>01 → 02 → 03</span>
+                    <h4>Стиль. История. Кадр.</h4>
+                    <p>
+                      Ваши картинки, тексты и все варианты хранятся на
+                      компьютере.
+                    </p>
+                  </div>
+                </>
+              )}
+            </aside>
+          </div>
+        </div>
+      )}
       {p && saves && (
         <ProjectSaves project={p} onClose={() => setSaves(false)} />
       )}
@@ -429,6 +480,6 @@ export function App() {
           onClose={() => setDialog(null)}
         />
       )}
-    </div>
+    </>
   );
 }

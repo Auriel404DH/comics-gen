@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -20,6 +21,7 @@ test("panel and chat context stay separate while history and confirmed provenanc
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
+    await enterWorkbench(page);
     await expect(
       page.getByRole("heading", { name: "Сценарий", exact: true }),
     ).toBeVisible();
@@ -49,6 +51,7 @@ test("panel and chat context stay separate while history and confirmed provenanc
     await page.evaluate((p) => window.comics.saveProject(p), seed);
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await page
       .getByRole("button", { name: "Страница 1", exact: false })
       .first()

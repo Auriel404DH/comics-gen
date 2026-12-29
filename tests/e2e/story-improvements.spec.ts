@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -23,6 +24,7 @@ test("optional storytelling characteristics persist, survive scenario exchange a
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
+    await enterWorkbench(page);
     await expect(
       page.getByRole("heading", { name: "Сценарий", exact: true }),
     ).toBeVisible();
@@ -45,6 +47,7 @@ test("optional storytelling characteristics persist, survive scenario exchange a
     await page.evaluate((p) => window.comics.saveProject(p), seed);
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await page.getByRole("button", { name: "≡ Сценарий", exact: true }).click();
     await page
       .getByText("Визуальные характеристики кадра · необязательно", {
@@ -104,6 +107,7 @@ test("optional storytelling characteristics persist, survive scenario exchange a
     });
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await page.getByRole("button", { name: "≡ Сценарий", exact: true }).click();
     await page
       .getByText("Визуальные характеристики кадра · необязательно", {

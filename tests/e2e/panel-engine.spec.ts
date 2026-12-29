@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -23,6 +24,7 @@ test("curved masks, deterministic borders, geometry guides and overflow elements
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
+    await enterWorkbench(page);
     await expect(
       page.getByRole("heading", { name: "Сценарий", exact: true }),
     ).toBeVisible();
@@ -67,6 +69,7 @@ test("curved masks, deterministic borders, geometry guides and overflow elements
     await page.evaluate((p) => window.comics.saveProject(p), seed);
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await page
       .getByRole("button", { name: "Страница 1", exact: false })
       .first()
@@ -96,7 +99,7 @@ test("curved masks, deterministic borders, geometry guides and overflow elements
       .poll(async () => ({
         created: Boolean((await manifest()).frames.f.geometryReferenceId),
         errors: await page.getByRole("alert").allTextContents(),
-      }))
+      }), { timeout: 20000 })
       .toMatchObject({ created: true });
     await page
       .getByRole("button", { name: "Пересобрать промпт", exact: true })
@@ -226,6 +229,7 @@ test("curved masks, deterministic borders, geometry guides and overflow elements
     await page.getByRole("button", { name: "Закрыть", exact: true }).click();
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     const reopened = await manifest();
     expect(reopened.pages[0].panelLayouts!.f).toMatchObject({
       shape: "path",

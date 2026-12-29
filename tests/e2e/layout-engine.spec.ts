@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -20,6 +21,7 @@ test("layout choices, locks, saved presets, manual contours and previous geometr
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
+    await enterWorkbench(page);
     await expect(
       page.getByRole("heading", { name: "Сценарий", exact: true }),
     ).toBeVisible();
@@ -38,6 +40,7 @@ test("layout choices, locks, saved presets, manual contours and previous geometr
     await page.evaluate((p) => window.comics.saveProject(p), seed);
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await page
       .getByRole("button", { name: "Страница 1", exact: false })
       .first()
@@ -99,6 +102,7 @@ test("layout choices, locks, saved presets, manual contours and previous geometr
     expect(regenerated.pages[0].panelLayouts!.f1).not.toEqual(baseline.f1);
     await page.getByRole("button", { name: "Главная", exact: true }).click();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await enterWorkbench(page);
     await page
       .getByRole("button", { name: "Страница 1", exact: false })
       .first()

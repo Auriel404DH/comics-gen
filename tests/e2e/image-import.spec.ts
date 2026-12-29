@@ -1,3 +1,4 @@
+import { enterWorkbench } from "./workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
@@ -13,7 +14,10 @@ test("image import rejects invalid content and honors JPEG EXIF rotation", async
     await page
       .getByRole("button", { name: "＋ Создать комикс", exact: true })
       .click();
-    await expect(page.getByRole('heading',{name:'Сценарий',exact:true})).toBeVisible();
+    await enterWorkbench(page);
+    await expect(
+      page.getByRole("heading", { name: "Сценарий", exact: true }),
+    ).toBeVisible();
     const bad = await page.evaluate(() =>
       window.comics
         .importImage({ name: "fake.png", bytes: new Uint8Array([1, 2, 3]) })

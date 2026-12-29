@@ -49,9 +49,11 @@ function StylePreview({ style: s, id }: { style: Style; id?: string }) {
 export function StyleLibrary({
   locked,
   onSelect,
+  selectionOnly = false,
 }: {
   locked: boolean;
   onSelect: () => void;
+  selectionOnly?: boolean;
 }) {
   const [styles, setStyles] = useState<LibraryStyle[]>([]),
     [editing, setEditing] = useState<Style | null>(null);
@@ -77,9 +79,11 @@ export function StyleLibrary({
       <p className="muted">
         Выберите характер вашей истории или создайте собственный стиль.
       </p>
-      <button className="primary" onClick={() => setEditing(defaultStyle())}>
-        ＋ Новый стиль
-      </button>
+      {!selectionOnly && (
+        <button className="primary" onClick={() => setEditing(defaultStyle())}>
+          ＋ Новый стиль
+        </button>
+      )}
       {editing && (
         <div className="card" style={{ margin: "20px 0" }}>
           <label>Название</label>
@@ -222,15 +226,17 @@ export function StyleLibrary({
               <button disabled={locked} onClick={() => choose(s)}>
                 Выбрать
               </button>
-              <button
-                onClick={() =>
-                  setEditing(
-                    s.builtIn ? createStyleCopy(s) : structuredClone(s),
-                  )
-                }
-              >
-                {s.builtIn ? "Создать копию" : "Изменить"}
-              </button>
+              {!selectionOnly && (
+                <button
+                  onClick={() =>
+                    setEditing(
+                      s.builtIn ? createStyleCopy(s) : structuredClone(s),
+                    )
+                  }
+                >
+                  {s.builtIn ? "Создать копию" : "Изменить"}
+                </button>
+              )}
             </div>
           </div>
         ))}

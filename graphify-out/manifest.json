@@ -56,9 +56,9 @@
     "semantic_hash": "378be1b90011da03b7a8da9816f2aa3d"
   },
   "src/features/editor/EditorProperties.tsx": {
-    "mtime": 1798486233.581625,
-    "seen": 1798486283.9143913,
-    "ast_hash": "87a8de1bf7540c088767e4198369ed56",
+    "mtime": 1798502045.47316,
+    "seen": 1798502835.8636959,
+    "ast_hash": "4c588f57b0a0f3eb3630dfd149423e8f",
     "semantic_hash": ""
   },
   "src/features/editor/LayoutSuggestions.tsx": {
@@ -74,9 +74,9 @@
     "semantic_hash": ""
   },
   "src/features/editor/SceneCanvas.tsx": {
-    "mtime": 1798486233.531294,
-    "seen": 1798486283.9143913,
-    "ast_hash": "faf5fd02748b3cac0cb5b8b09cdb1753",
+    "mtime": 1798502615.7394927,
+    "seen": 1798502835.8636959,
+    "ast_hash": "22d0a4946c442ff508cdacd403cc79f1",
     "semantic_hash": ""
   },
   "src/features/editor/buildScene.test.ts": {
@@ -392,9 +392,9 @@
     "semantic_hash": ""
   },
   "src/features/styles/StyleLibrary.tsx": {
-    "mtime": 1798414744.6278937,
-    "seen": 1798414887.180367,
-    "ast_hash": "b269ca92b1c3083de321b8a8a2df7538",
+    "mtime": 1798502045.540372,
+    "seen": 1798502835.8636959,
+    "ast_hash": "fdc2bdcc3faa38b46be096211ee21b8b",
     "semantic_hash": ""
   },
   "src/features/styles/StyleTextDefaults.tsx": {
@@ -554,9 +554,9 @@
     "semantic_hash": ""
   },
   "src/renderer/App.tsx": {
-    "mtime": 1798487539.7817507,
-    "seen": 1798487856.4035456,
-    "ast_hash": "a58292498a26a55b3f8918bd748ca03b",
+    "mtime": 1798502045.593191,
+    "seen": 1798502835.8636959,
+    "ast_hash": "0cf25261f3eff13d1115ece58e161605",
     "semantic_hash": ""
   },
   "src/renderer/app.css": {
@@ -603,22 +603,22 @@
     "semantic_hash": "a459e5619c798533d1afcaca8e05effe"
   },
   "tests/e2e/comic-workflow.spec.ts": {
-    "mtime": 1798465122.7461593,
-    "seen": 1798465226.2285278,
-    "ast_hash": "1a6f056232fc468c145edb4d996282be",
+    "mtime": 1798502141.347316,
+    "seen": 1798502835.8636959,
+    "ast_hash": "b96e8456bcea9322a2fd4fb33d32ceb6",
     "semantic_hash": ""
   },
   "tests/e2e/eight-panels.spec.ts": {
-    "mtime": 1798465122.7919106,
-    "seen": 1798465226.2285278,
-    "ast_hash": "70b61523a5802811c3d00188e68681bc",
+    "mtime": 1798502141.3829658,
+    "seen": 1798502835.8636959,
+    "ast_hash": "3918180785faa8cfedd2f654cae6ee79",
     "semantic_hash": ""
   },
   "tests/e2e/image-import.spec.ts": {
-    "mtime": 1797952208.0345404,
-    "seen": 1798325777.2180433,
-    "ast_hash": "7b6887850816f2046514d9dc22786a4b",
-    "semantic_hash": "7b6887850816f2046514d9dc22786a4b"
+    "mtime": 1798502141.3972118,
+    "seen": 1798502835.8636959,
+    "ast_hash": "e2fbf66bebfb8c24b31524c42954a79d",
+    "semantic_hash": ""
   },
   "tests/e2e/packaged.spec.ts": {
     "mtime": 1798489885.173232,
@@ -627,16 +627,16 @@
     "semantic_hash": ""
   },
   "tests/e2e/project-library.spec.ts": {
-    "mtime": 1797952327.251261,
-    "seen": 1798325777.22005,
-    "ast_hash": "cdcb7d703d98b53be4ec86f42020a9a3",
-    "semantic_hash": "cdcb7d703d98b53be4ec86f42020a9a3"
+    "mtime": 1798502141.578266,
+    "seen": 1798502835.8636959,
+    "ast_hash": "f47a373e672a4e495fec7e538d57b77f",
+    "semantic_hash": ""
   },
   "tests/e2e/save-and-style.spec.ts": {
-    "mtime": 1797952208.0365393,
-    "seen": 1798325777.22005,
-    "ast_hash": "7fdce3c09158a0f941316de29418d196",
-    "semantic_hash": "7fdce3c09158a0f941316de29418d196"
+    "mtime": 1798502141.6259902,
+    "seen": 1798502835.8636959,
+    "ast_hash": "3715c44a57437a5bac140bfa98c77873",
+    "semantic_hash": ""
   },
   "tests/e2e/shell.spec.ts": {
     "mtime": 1797952327.290522,
@@ -832,9 +832,9 @@
     "semantic_hash": ""
   },
   "docs/user-guide.md": {
-    "mtime": 1798490080.717158,
-    "seen": 1798490085.636936,
-    "ast_hash": "8392c810240665d22be074b6fa6585fe",
+    "mtime": 1798502788.8702264,
+    "seen": 1798502835.8636959,
+    "ast_hash": "44723c5e6c1990aabc5b5500d2536707",
     "semantic_hash": ""
   },
   "resources/THIRD_PARTY_NOTICES.md": {
@@ -880,9 +880,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/process-regressions.spec.ts": {
-    "mtime": 1798460940.6445377,
-    "seen": 1798461093.44315,
-    "ast_hash": "c83d2ef8035c1aacbc6adb27f9be7543",
+    "mtime": 1798502141.5733638,
+    "seen": 1798502835.8636959,
+    "ast_hash": "7b1b5b5f9e812c79ee963e60f8002bcb",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_AUDIT_v2.1.md": {
@@ -976,9 +976,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/style-profiles.spec.ts": {
-    "mtime": 1798489885.160813,
-    "seen": 1798490085.636936,
-    "ast_hash": "1aee0c2ada409de5566d8dfc4763e5be",
+    "mtime": 1798502141.6641123,
+    "seen": 1798502835.8636959,
+    "ast_hash": "16911c5251c48e0285e94635f4ddcfd3",
     "semantic_hash": ""
   },
   "resources/styles/angular-paper-gothic/specification.md": {
@@ -1114,9 +1114,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/prompt-engine.spec.ts": {
-    "mtime": 1798490158.6392777,
-    "seen": 1798490202.084342,
-    "ast_hash": "141f5618b16a7c993dc13a2ecc6418de",
+    "mtime": 1798502141.6102028,
+    "seen": 1798502835.8636959,
+    "ast_hash": "f08aec35cdce5c9193ffaf68c3e55827",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_STAGE_A_TECHNICAL.md": {
@@ -1168,9 +1168,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/story-improvements.spec.ts": {
-    "mtime": 1798461953.215033,
-    "seen": 1798462056.9630616,
-    "ast_hash": "bd86cf45568d3461481785bbba078e64",
+    "mtime": 1798502141.641992,
+    "seen": 1798502835.8636959,
+    "ast_hash": "a3fbb8bd9b6f8126c51a2ab700c8f99a",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_STAGE_C.md": {
@@ -1252,9 +1252,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/layout-engine.spec.ts": {
-    "mtime": 1798463213.1896806,
-    "seen": 1798463341.102716,
-    "ast_hash": "708b55fad4bf0d8a2710593176b947ef",
+    "mtime": 1798502141.4274578,
+    "seen": 1798502835.8636959,
+    "ast_hash": "93c8306a7e15fe96a2891cf6e33b46ee",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_STAGE_D.md": {
@@ -1366,9 +1366,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/panel-engine.spec.ts": {
-    "mtime": 1798488153.0294335,
-    "seen": 1798488272.4971921,
-    "ast_hash": "e9b0f7db47be0b58a6afe88ab85244ff",
+    "mtime": 1798503048.1114237,
+    "seen": 1798503073.4876068,
+    "ast_hash": "c7c78f0e28f8955c001ebc1a467a69a9",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_STAGE_E.md": {
@@ -1396,9 +1396,9 @@
     "semantic_hash": ""
   },
   "tests/production/production.spec.ts": {
-    "mtime": 1798484433.745189,
-    "seen": 1798484561.0153382,
-    "ast_hash": "97a27a9da127521e6cf6cfbb32981c69",
+    "mtime": 1798502141.6977773,
+    "seen": 1798502835.8636959,
+    "ast_hash": "10d76b2bfed5291ead5f9faaa7c71793",
     "semantic_hash": ""
   },
   "tests/production/review.ts": {
@@ -1618,9 +1618,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/loop-animation.spec.ts": {
-    "mtime": 1798486655.8502803,
-    "seen": 1798486688.5280607,
-    "ast_hash": "f619ba9817a9c01f36e71f307cae33c7",
+    "mtime": 1798502141.4639478,
+    "seen": 1798502835.8636959,
+    "ast_hash": "2ff79cbc7df1af8178541837847fe579",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_STAGE_G.md": {
@@ -1678,9 +1678,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/loop-export.spec.ts": {
-    "mtime": 1798487972.0139704,
-    "seen": 1798488054.604947,
-    "ast_hash": "d05fd7c1fed523f283630b7c6632455f",
+    "mtime": 1798502141.4942465,
+    "seen": 1798502835.8636959,
+    "ast_hash": "21d0b263dcc35178e1d7b24d7f1ea36c",
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_STAGE_H.md": {
@@ -1702,9 +1702,9 @@
     "semantic_hash": ""
   },
   "docs/COMIC_STUDIO_REFERENCES.md": {
-    "mtime": 1798490079.7811158,
-    "seen": 1798490085.636936,
-    "ast_hash": "c0ba2f1270ec8a8bb466fde0abacf77e",
+    "mtime": 1798490279.3997624,
+    "seen": 1798502835.8636959,
+    "ast_hash": "f1eea13067df2eb65f2eb8f95e2eb2b1",
     "semantic_hash": ""
   },
   "resources/styles/angular-paper-gothic/references/originals/photo_2026-12-24_13-18-43.jpg": {
@@ -1765,6 +1765,102 @@
     "mtime": 1798489698.351,
     "seen": 1798490085.636936,
     "ast_hash": "0eaa4212d4f082c24bac39bfb6d674ca",
+    "semantic_hash": ""
+  },
+  "src/features/editor/FrameLettering.tsx": {
+    "mtime": 1798502045.4283645,
+    "seen": 1798502835.8636959,
+    "ast_hash": "64eac2601492804e4f4f859b05186f34",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/WizardCanvas.tsx": {
+    "mtime": 1798502282.651728,
+    "seen": 1798502835.8636959,
+    "ast_hash": "81d348e731e5897b032f73798743f59c",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/WizardFrame.tsx": {
+    "mtime": 1798502486.631067,
+    "seen": 1798502835.8636959,
+    "ast_hash": "06d0b0b1bf4cc5ed1b0e95928d21e974",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/WizardFrameItem.tsx": {
+    "mtime": 1798502615.5850165,
+    "seen": 1798502835.8636959,
+    "ast_hash": "5ca24b9159e1b06b056f62a00549ff0d",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/WizardIdea.tsx": {
+    "mtime": 1798502045.309791,
+    "seen": 1798502835.8636959,
+    "ast_hash": "4a61b6b4c9248b77037eb7e4f349bb75",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/WizardScenario.tsx": {
+    "mtime": 1798502045.3223903,
+    "seen": 1798502835.8636959,
+    "ast_hash": "34c4acfd399726409b379cdb4cb97fe0",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/WizardWorkspace.tsx": {
+    "mtime": 1798502615.7043238,
+    "seen": 1798502835.8636959,
+    "ast_hash": "8044fb2e4ee18a0c6c8c61a9ee79db72",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/wizard.css": {
+    "mtime": 1798502615.4418447,
+    "seen": 1798502835.8636959,
+    "ast_hash": "290ca88d63a57db0b3827a1124e59b91",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/wizardState.test.ts": {
+    "mtime": 1798502326.2998078,
+    "seen": 1798502835.8636959,
+    "ast_hash": "a1a715a91112fbc137cbdbaf44eaecc3",
+    "semantic_hash": ""
+  },
+  "src/features/wizard/wizardState.ts": {
+    "mtime": 1798502282.7304916,
+    "seen": 1798502835.8636959,
+    "ast_hash": "75cdba4423cde18e0c4133ef9ebac401",
+    "semantic_hash": ""
+  },
+  "tests/e2e/wizard.spec.ts": {
+    "mtime": 1798502919.6123,
+    "seen": 1798502972.8395512,
+    "ast_hash": "9e55c3deabed6095ba9d9b4d26597960",
+    "semantic_hash": ""
+  },
+  "tests/e2e/workbench.ts": {
+    "mtime": 1798502141.6677315,
+    "seen": 1798502835.8636959,
+    "ast_hash": "65c0800effeb4d0bf61a29812314c731",
+    "semantic_hash": ""
+  },
+  "docs/COMIC_STUDIO_COMPLETION_SPEC_v2.2.md": {
+    "mtime": 1798490822.4201913,
+    "seen": 1798502835.8636959,
+    "ast_hash": "5178cca6fe05d1fba1ee5a63e7f963ab",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-12-28-wizard.md": {
+    "mtime": 1798502789.8997014,
+    "seen": 1798502835.8636959,
+    "ast_hash": "a93128f2dd749a3e24f6136bc347a322",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-28-wizard-design.md": {
+    "mtime": 1798502952.1933022,
+    "seen": 1798502972.8395512,
+    "ast_hash": "ce0575debe3581b48ff36be7b398e6de",
+    "semantic_hash": ""
+  },
+  "docs/COMIC_STUDIO_WIZARD.md": {
+    "mtime": 1798503012.7030036,
+    "seen": 1798503073.4876068,
+    "ast_hash": "0c2cd967ab18cd932b315382bbcc0297",
     "semantic_hash": ""
   },
   "package-lock.json": {

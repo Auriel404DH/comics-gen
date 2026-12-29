@@ -1,3 +1,4 @@
+import { enterWorkbench } from "../e2e/workbench";
 import { test, expect, _electron as electron } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -70,6 +71,7 @@ test("production workflow with real generated art in five profiles", async () =>
         await page
           .getByRole("button", { name: "Продолжить", exact: true })
           .click();
+        await enterWorkbench(page);
         await page
           .getByRole("button", { name: "≡ Сценарий", exact: true })
           .click();
@@ -77,6 +79,7 @@ test("production workflow with real generated art in five profiles", async () =>
         await page
           .getByRole("button", { name: "＋ Создать комикс", exact: true })
           .click();
+      await enterWorkbench(page);
       await expect(
         page.getByRole("heading", { name: "Сценарий", exact: true }),
       ).toBeVisible();
@@ -92,6 +95,7 @@ test("production workflow with real generated art in five profiles", async () =>
       await page
         .getByRole("button", { name: "Продолжить", exact: true })
         .click();
+      await enterWorkbench(page);
       await page
         .getByRole("button", { name: "Страница 1", exact: false })
         .first()
@@ -158,6 +162,7 @@ test("production workflow with real generated art in five profiles", async () =>
         await page
           .getByRole("button", { name: "Продолжить", exact: true })
           .click();
+        await enterWorkbench(page);
         p = projectSchema.parse(
           JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8")),
         );

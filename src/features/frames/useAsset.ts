@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Asset } from "../../shared/model";
+import { showError } from "../projects/projectStore";
 export function useAsset(asset: Asset | undefined) {
   const [url, setUrl] = useState("");
   useEffect(() => {
@@ -11,7 +12,9 @@ export function useAsset(asset: Asset | undefined) {
         .then((s) => {
           if (active) setUrl(s);
         })
-        .catch(() => {});
+        .catch((e) => {
+          if (active) showError(e);
+        });
     return () => {
       active = false;
     };

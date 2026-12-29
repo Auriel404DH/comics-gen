@@ -10,6 +10,7 @@ const labels = {
 export function ProjectHome({
   busy,
   error,
+  onLibrary,
   onCreate,
   onOpen,
   onContinue,
@@ -17,6 +18,7 @@ export function ProjectHome({
 }: {
   busy: boolean;
   error: string;
+  onLibrary: (kind: "style" | "character") => void;
   onCreate: () => void;
   onOpen: () => void;
   onContinue: (root: string) => void;
@@ -52,6 +54,12 @@ export function ProjectHome({
           </p>
         </div>
         <div className="row">
+          <button disabled={busy} onClick={() => onLibrary("style")}>
+            Библиотека стилей
+          </button>
+          <button disabled={busy} onClick={() => onLibrary("character")}>
+            Библиотека персонажей
+          </button>
           <button disabled={busy} onClick={onOpen}>
             Открыть папку проекта
           </button>
@@ -61,16 +69,23 @@ export function ProjectHome({
         </div>
       </header>
       <nav className="row" aria-label="Разделы комиксов">
-        {Object.entries(labels).map(([key, label]) => (
-          <button
-            key={key}
-            className={status === key ? "primary" : ""}
-            disabled={busy}
-            onClick={() => setStatus(key as ProjectCard["status"])}
-          >
-            {label} · {cards.filter((c) => c.status === key).length}
-          </button>
-        ))}
+        {Object.entries(labels)
+          .filter(
+            ([key]) =>
+              key === "active" ||
+              key === "completed" ||
+              cards.some((c) => c.status === key),
+          )
+          .map(([key, label]) => (
+            <button
+              key={key}
+              className={status === key ? "primary" : ""}
+              disabled={busy}
+              onClick={() => setStatus(key as ProjectCard["status"])}
+            >
+              {label} · {cards.filter((c) => c.status === key).length}
+            </button>
+          ))}
       </nav>
       {error && (
         <p role="alert" className="error">
@@ -118,14 +133,6 @@ export function ProjectHome({
                           Вернуть в работу
                         </button>
                       )}
-                      {status === "active" && (
-                        <button
-                          disabled={busy}
-                          onClick={() => changeStatus(c.root, "completed")}
-                        >
-                          Завершить
-                        </button>
-                      )}
                       {status !== "archived" && (
                         <button
                           disabled={busy}
@@ -138,7 +145,15 @@ export function ProjectHome({
                         disabled={busy}
                         onClick={() => changeStatus(c.root, "trashed")}
                       >
-                        В корзину
+                        Удалить в корзину
+                      </button>
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          void run(() => window.comics.revealProject(c.root))
+                        }
+                      >
+                        Открыть папку
                       </button>
                     </>
                   ) : (

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "style",
+  "definition": {
+    "id": "graphite-accent-comic",
+    "name": "Graphite Accent Comic",
+    "description": "Loose hand-drawn graphite comic on white paper, with colored-pencil accents reserved for character identity.",
+    "exampleAssetIds": [],
+    "rules": {
+      "technique": "A genuinely hand-drawn graphite pencil comic. This is the finished art treatment, not a draft awaiting polished rendering.",
+      "linework": "Broken, slightly uneven contours, searching pencil marks and irregular crosshatching. Keep natural imperfections and white paper gaps. Avoid clean animation outlines.",
+      "shading": "Economical graphite hatching and a few broad shadow masses. No glossy volume, portrait modeling, photographic blur or cinematic lighting.",
+      "color": "Use visible colored-pencil strokes only for character-specific hair, emblems or selected clothing accents. Keep skin, ordinary clothes, props and environment grayscale. Character-specific narration may use pale accent-colored paper and a rough matching border.",
+      "faces": "Individually recognizable, simplified expressive faces with modest noses and mouths. Preserve approved identity; do not make all faces alike or turn them into glamour portraits.",
+      "anatomy": "Young/adult proportions as specified by character references. Natural posture, weight-bearing movement and short everyday walking steps. Faces and bodies genuinely change perspective with the camera.",
+      "backgrounds": "Sparse but spatially coherent places, drawn with the same pencil as characters. Keep only features supporting navigation, action or atmosphere. No realistic material textures.",
+      "composition": "Continuous scrolling comic. Vary distant figures, high and low viewpoints, foreground framing, reaction details and meaningful closeups. Use asymmetry, diagonals and overlapping insets when useful. Preserve clear reading order and avoid arbitrary holes or a compulsory panel count.",
+      "lettering": "Render only supplied English dialogue, narration and sound effects. Use hand-drawn balloons with clear speaker tails. General narration uses rough off-white rectangular slips. Character narration can use that character's accent. Integrate sparse contextual SFX into movement.",
+      "continuity": "Continue the actual final moment of the previous selected page. Track clothing layers, bags, gaze, hands, props and emotional state. Keep approved staging and exact text during targeted edits. Reference pages teach technique rather than mandatory cast, setting or layout."
+    },
+    "negativeRules": [
+      "Polished animation cel finish or vector outlines",
+      "Photo-realistic faces, glossy hair, detailed material rendering",
+      "Heroic poster compositions or constant dramatic lighting",
+      "Repeated fixed character screen sides or identical head poses",
+      "Caricature walking strides, model posing or constant smiles",
+      "Unrequested text, new events, changed dialogue or invented character lore"
+    ]
+  },
+  "images": []
+}

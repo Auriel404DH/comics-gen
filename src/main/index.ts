@@ -1,9 +1,9 @@
+import { registerResourceIpc } from "./catalogs/resourceIpc";
 import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
 import { mkdirSync } from "node:fs";
 import squirrelStartup from "electron-squirrel-startup";
 import { registerExportIpc } from "./export/exportIpc";
-import { registerArchiveIpc } from "./projects/archiveIpc";
 import { registerAssetIpc } from "./assets/assetIpc";
 import { registerStyleIpc } from "./styles/styleRepository";
 import { registerScriptIpc } from "./projects/scriptIpc";
@@ -94,8 +94,8 @@ if (ownsInstance && !squirrelStartup)
     registerLibraryIpc();
     registerScriptIpc();
     registerStyleIpc();
+    registerResourceIpc();
     registerAssetIpc();
-    registerArchiveIpc();
     registerExportIpc();
     createWindow();
   });

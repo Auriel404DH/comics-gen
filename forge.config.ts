@@ -7,6 +7,7 @@ const config: ForgeConfig = {
   packagerConfig: {
     asar: { unpack: "**/*.{node,dll}" },
     download: { checksums },
+    electronZipDir: process.env.COMIC_ELECTRON_ZIP_DIR,
     icon: "resources/app.ico",
     extraResource: ["resources", "docs/formats"],
     ignore: [

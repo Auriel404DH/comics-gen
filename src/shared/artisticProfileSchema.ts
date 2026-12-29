@@ -38,5 +38,3 @@ export const artisticProfileSchema = z.object({
     }),
   ),
 });
-
-export type ArtisticProfile = z.infer<typeof artisticProfileSchema>;

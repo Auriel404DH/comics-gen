@@ -8,11 +8,10 @@ function coverAsset(project: Project) {
   const id =
     project.library?.coverAssetId ??
     project.pages
-      .flatMap((page) => page.frameIds)
-      .map((id) => {
-        const frame = project.frames[id];
-        return frame.variants.find(
-          (variant) => variant.id === frame.activeVariantId,
+      .filter((page) => !page.excluded)
+      .map((page) => {
+        return page.versions.find(
+          (variant) => variant.id === page.activeVersionId,
         )?.assetId;
       })
       .find(Boolean);

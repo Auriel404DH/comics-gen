@@ -96,14 +96,13 @@ it("lists five structured built-ins with supplied image assets or modifying the 
   expect(await repository.load(path.join(root, "project"))).toEqual(before);
 });
 
-it("keeps a legacy library, its lettering and its real reference while adding built-ins", async () => {
+it("keeps a legacy library and its real reference while adding built-ins", async () => {
   const legacy = {
     ...defaultStyle(),
     id: "legacy-user",
     name: "My old style",
     exampleAssetIds: ["ref"],
   };
-  legacy.letteringDefaults.dialogue.fontSize = 47;
   const asset = {
     id: "ref",
     path: "assets/ref.png",

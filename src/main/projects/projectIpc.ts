@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, clipboard } from "electron";
+import { dialog, ipcMain, clipboard } from "electron";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import { repository, requireRoot, setActiveRoot } from "./projectSession";
@@ -7,7 +7,7 @@ import { createProject, type Project } from "../../shared/model";
 export function registerProjectIpc() {
   ipcMain.handle("project:create", async () => {
     const p = createProject();
-    const root = process.env.COMIC_TEST_ROOT || path.join(comicsRoot(), p.id);
+    const root = path.join(comicsRoot(), p.id);
     await mkdir(root, { recursive: true });
     if ((await readdir(root)).includes("manifest.json"))
       throw Error(

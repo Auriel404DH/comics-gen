@@ -38,7 +38,7 @@ it("recovers the last valid manifest and reports corruption instead of making an
     ).id,
   ).toBe(p.id);
 });
-it("rejects broken frame references instead of saving an unopenable project", async () => {
+it("rejects broken image references instead of saving an unopenable project", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "comic-invalid-"));
   dirs.push(root);
   const repo = new ProjectRepository();
@@ -47,11 +47,10 @@ it("rejects broken frame references instead of saving an unopenable project", as
   p.pages = [
     {
       id: "p",
-      frameIds: ["missing"],
-      templateId: "grid-1",
-      margin: 32,
-      gutter: 20,
-      background: "#fff",
+      versions: [
+        { id: "v", assetId: "missing", approved: false, createdAt: "now" },
+      ],
+      prompts: [],
     },
   ];
   await expect(repo.save(root, p)).rejects.toThrow();

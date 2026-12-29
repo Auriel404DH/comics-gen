@@ -1,11 +1,34 @@
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Project } from "../../shared/model";
 import { projectSchema } from "../../shared/projectSchema";
 import { atomicWrite } from "./atomicWrite";
+import { migrateProject } from "../../shared/migrateProject";
 export class ProjectRepository {
   private queues = new Map<string, Promise<void>>();
   private revisions = new Map<string, number>();
+  private recovered = new Set<string>();
+  private async readCurrent(root: string) {
+    try {
+      const bytes = await readFile(path.join(root, "manifest.json"), "utf8");
+      const raw = JSON.parse(bytes);
+      return {
+        current: migrateProject(raw),
+        backup: path.join(root, "manifest.previous.json"),
+        legacyBytes: raw.schemaVersion === 1 ? bytes : undefined,
+      };
+    } catch (e) {
+      const invalid =
+        e instanceof SyntaxError ||
+        (e instanceof Error && e.name === "ZodError");
+      if (
+        (e as NodeJS.ErrnoException).code !== "ENOENT" &&
+        !(this.recovered.has(root) && invalid)
+      )
+        throw e;
+      return { current: undefined, backup: undefined, legacyBytes: undefined };
+    }
+  }
   async create(root: string, project: Project) {
     await mkdir(path.join(root, "assets"), { recursive: true });
     await this.save(root, project);
@@ -14,10 +37,11 @@ export class ProjectRepository {
     let last: unknown;
     for (const name of ["manifest.json", "manifest.previous.json"])
       try {
-        const p = projectSchema.parse(
+        const p = migrateProject(
           JSON.parse(await readFile(path.join(root, name), "utf8")),
         );
         this.revisions.set(root, p.revision);
+        if (name === "manifest.previous.json") this.recovered.add(root);
         return p;
       } catch (e) {
         last = e;
@@ -31,16 +55,7 @@ export class ProjectRepository {
       .then(async () => {
         if (snapshot.revision < (this.revisions.get(root) ?? -1))
           throw Error("STALE_REVISION: проект на диске новее");
-        let backup: string | undefined;
-        let current: Project | undefined;
-        try {
-          current = projectSchema.parse(
-            JSON.parse(
-              await readFile(path.join(root, "manifest.json"), "utf8"),
-            ),
-          );
-          backup = path.join(root, "manifest.previous.json");
-        } catch {}
+        const { current, backup, legacyBytes } = await this.readCurrent(root);
         if (
           current &&
           (snapshot.revision < current.revision ||
@@ -50,12 +65,22 @@ export class ProjectRepository {
           throw Error(
             "STALE_REVISION: другая версия уже сохранена. Откройте проект заново.",
           );
+        if (legacyBytes) {
+          try {
+            await writeFile(path.join(root, "manifest.v1.json"), legacyBytes, {
+              flag: "wx",
+            });
+          } catch (e) {
+            if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+          }
+        }
         await atomicWrite(
           path.join(root, "manifest.json"),
           JSON.stringify(snapshot, null, 2),
           backup,
         );
         this.revisions.set(root, snapshot.revision);
+        this.recovered.delete(root);
       });
     this.queues.set(root, work);
     return work;

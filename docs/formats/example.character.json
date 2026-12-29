@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "kind": "character",
+  "definition": {
+    "id": "example-character",
+    "name": "Example character",
+    "description": "A recurring character. Replace these values with the approved identity.",
+    "origin": {
+      "universe": "Original setting",
+      "canonicalName": "Example character",
+      "adaptation": "Describe which version of this character is being used."
+    },
+    "identity": {
+      "age": "Adult",
+      "personality": [
+        "Attentive"
+      ],
+      "motivation": "What this character currently wants."
+    },
+    "appearance": {
+      "silhouette": "Distinctive head and body silhouette.",
+      "build": "Body proportions.",
+      "face": "Approved face shape.",
+      "eyes": "Eye shape, lids and eyebrows.",
+      "hair": "Recognizable cut, masses and colors.",
+      "clothing": "Current clothing layers and accessories.",
+      "distinguishingFeatures": [
+        "One recognizable feature"
+      ]
+    },
+    "acting": {
+      "baseline": "Default emotional bearing.",
+      "expressions": "How emotions change eyes, brows and mouth.",
+      "gestures": "Natural habitual gestures, not a frozen pose.",
+      "speech": "Tone, rhythm and verbal habits."
+    },
+    "accentColor": "#B26D45",
+    "continuityRules": [
+      "Preserve identity across viewpoints; allow pose and expression to change."
+    ],
+    "negativeRules": [
+      "Do not invent personal history."
+    ],
+    "referenceAssetIds": []
+  },
+  "images": []
+}

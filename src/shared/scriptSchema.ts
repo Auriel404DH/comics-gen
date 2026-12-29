@@ -1,93 +1,120 @@
 import { z } from "zod";
 import { artisticProfileSchema } from "./artisticProfileSchema";
-import { frameVisualSchema } from "./frameVisualSchema";
-const id = z
+export const idSchema = z
   .string()
   .regex(/^[A-Za-z0-9_-]+$/)
-  .max(128);
-const refIds = z.array(id);
-const entity = z.object({
-  id,
-  name: z.string(),
-  description: z.string(),
-  assetIds: refIds,
-});
-export const textStyleSchema = z.object({
-  fontId: id,
-  fontSize: z.number().min(1).max(400),
-  color: z.string(),
-  align: z.enum(["left", "center", "right"]),
-  outlineColor: z.string(),
-  outlineWidth: z.number().min(0).max(30),
-  background: z.string(),
-  borderColor: z.string(),
-  borderWidth: z.number().min(0).max(30),
-});
+  .max(160);
+export const styleRulesSchema = z
+  .object({
+    technique: z.string().default(""),
+    linework: z.string().default(""),
+    shading: z.string().default(""),
+    color: z.string().default(""),
+    faces: z.string().default(""),
+    anatomy: z.string().default(""),
+    backgrounds: z.string().default(""),
+    composition: z.string().default(""),
+    lettering: z.string().default(""),
+    continuity: z.string().default(""),
+  })
+  .strict();
 export const styleSchema = z.object({
-  profile: artisticProfileSchema.optional(),
-  id,
-  name: z.string(),
+  id: idSchema,
+  name: z.string().trim().min(1),
   description: z.string(),
-  exampleAssetIds: refIds,
-  letteringDefaults: z.object({
-    dialogue: textStyleSchema,
-    caption: textStyleSchema,
-    sfx: textStyleSchema,
-  }),
+  exampleAssetIds: z.array(idSchema).default([]),
+  profile: artisticProfileSchema.optional(),
+  rules: styleRulesSchema.optional(),
+  negativeRules: z.array(z.string()).optional(),
 });
-export const storySchema = z.object({
-  title: z.string(),
-  idea: z.string(),
-  plot: z.string(),
-  setting: z.string(),
-  details: z.string(),
-  requestedFrameRange: z
-    .object({
-      min: z.number().int().positive(),
-      max: z.number().int().positive(),
-    })
-    .refine((r) => r.min <= r.max)
-    .optional(),
-  characters: z.array(entity),
-  locations: z.array(entity),
-  assetIds: refIds,
+export const ideaSchema = z.object({
+  id: idSchema,
+  title: z.string().trim().min(1),
+  description: z.string(),
+  genre: z.string().default(""),
+  setting: z.string().default(""),
+  world: z.string().default(""),
 });
-export const scriptTextSchema = z.object({
-  id,
-  kind: z.enum(["dialogue", "caption", "sfx"]),
-  text: z.string(),
-  speakerId: id.optional(),
-});
-export const scriptFrameSchema = z.object({
-  ...frameVisualSchema.shape,
-  id,
-  action: z.string(),
-  composition: z.string(),
-  characterIds: refIds,
-  locationIds: refIds,
-  texts: z.array(scriptTextSchema),
-});
-export const scriptSchema = z.object({
-  scenarioId: z
-    .string()
-    .regex(/^[A-Za-z0-9_-]+$/)
-    .max(160)
-    .optional(),
-  schemaVersion: z.literal(1),
-  comicId: id,
-  baseExchangeRevision: z.number().int().nonnegative().nullable(),
-  style: styleSchema,
-  story: storySchema,
-  pages: z
-    .array(
-      z.object({
-        id,
-        templateId: z.string().optional(),
-        frames: z.array(scriptFrameSchema).min(1).max(8),
-      }),
-    )
-    .min(1),
-  variantTextOverrides: z.array(
-    z.object({ frameId: id, variantId: id, textId: id, text: z.string() }),
-  ),
-});
+const entity = z
+  .object({
+    id: idSchema,
+    name: z.string().trim().min(1),
+    description: z.string(),
+  })
+  .strict();
+export const storySchema = z
+  .object({
+    title: z.string().trim().min(1),
+    idea: z.string().default(""),
+    plot: z.string().default(""),
+    setting: z.string().default(""),
+    details: z.string().default(""),
+    characters: z.array(entity).default([]),
+    locations: z.array(entity).default([]),
+  })
+  .strict();
+export const scriptFrameSchema = z
+  .object({
+    id: idSchema,
+    action: z.string().trim().min(1),
+    composition: z.string().default(""),
+    emotion: z.string().default(""),
+    gaze: z.string().default(""),
+    angle: z.string().default(""),
+    shot: z.string().default(""),
+    details: z.string().default(""),
+    characterIds: z.array(idSchema).default([]),
+    locationIds: z.array(idSchema).default([]),
+    texts: z
+      .array(
+        z
+          .object({
+            id: idSchema,
+            kind: z.enum(["dialogue", "thought", "caption", "sfx", "sign"]),
+            text: z.string(),
+            speakerId: idSchema.optional(),
+          })
+          .strict(),
+      )
+      .default([]),
+  })
+  .strict();
+export const scriptSchema = z
+  .object({
+    schemaVersion: z.literal(2),
+    scenarioId: idSchema,
+    story: storySchema,
+    pages: z
+      .array(
+        z
+          .object({ id: idSchema, frames: z.array(scriptFrameSchema).min(1) })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict()
+  .superRefine((s, ctx) => {
+    const report = (message: string) =>
+      ctx.addIssue({ code: "custom", message });
+    const frames = s.pages.flatMap((page) => page.frames);
+    const texts = frames.flatMap((frame) => frame.texts);
+    const ids = [
+      ...s.story.characters,
+      ...s.story.locations,
+      ...s.pages,
+      ...frames,
+      ...texts,
+    ].map((e) => e.id);
+    if (new Set(ids).size !== ids.length)
+      report("Повторяющийся идентификатор сценария");
+    const characters = new Set(s.story.characters.map((c) => c.id)),
+      locations = new Set(s.story.locations.map((c) => c.id));
+    const characterRefs = [
+      ...frames.flatMap((f) => f.characterIds),
+      ...texts.flatMap((t) => (t.speakerId ? [t.speakerId] : [])),
+    ];
+    for (const id of characterRefs)
+      if (!characters.has(id)) report(`Неизвестный персонаж: ${id}`);
+    for (const id of frames.flatMap((f) => f.locationIds))
+      if (!locations.has(id)) report(`Неизвестная локация: ${id}`);
+  });

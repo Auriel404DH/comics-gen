@@ -7,7 +7,7 @@ export default defineConfig({
       fileName: () => "main.cjs",
     },
     rollupOptions: {
-      external: ["electron-squirrel-startup", "yauzl", "yazl", "sharp"],
+      external: ["electron-squirrel-startup", "sharp"],
     },
   },
 });

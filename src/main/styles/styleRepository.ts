@@ -7,6 +7,12 @@ import { defaultStyle, type Style, type Asset } from "../../shared/model";
 import { styleSchema } from "../../shared/scriptSchema";
 import { atomicWrite } from "../projects/atomicWrite";
 import { z } from "zod";
+import {
+  readCatalog,
+  readJson,
+  writeCatalog,
+  removeCatalog,
+} from "../catalogs/catalogFiles";
 import { assetSchema } from "../../shared/projectSchema";
 import { loadBuiltInStyles, installBuiltInReferences } from "./builtInStyles";
 import {
@@ -18,39 +24,61 @@ const entrySchema = z.object({
   style: styleSchema,
   assets: z.record(z.string(), assetSchema),
 });
-type Entry = z.infer<typeof entrySchema> & { builtIn?: boolean };
+export type StyleEntry = z.infer<typeof entrySchema> & { builtIn?: boolean };
 const stagedExamples = new Map<string, Asset>();
 const root = () => path.join(app.getPath("userData"), "styles");
-async function load(): Promise<Entry[]> {
-  let saved: Entry[];
-  try {
-    saved = z
-      .array(entrySchema)
-      .parse(
-        JSON.parse(await readFile(path.join(root(), "library.json"), "utf8")),
-      );
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    saved = ["Ink Comic", "Flat Color", "Watercolor"].map((name, i) => ({
-      style: {
-        ...defaultStyle(),
-        id: `preset-${i}`,
-        name,
-        description: [
-          "Bold ink outlines, warm limited palette, cinematic comic book illustration.",
-          "Clean flat colors, geometric shapes, expressive cartoon illustration.",
-          "Soft watercolor washes, paper texture, gentle natural light.",
-        ][i],
-      },
-      assets: {},
-    }));
+async function load(includeHidden = false): Promise<StyleEntry[]> {
+  const folder = path.join(root(), "entries");
+  const migrated = await readJson(
+    path.join(root(), "entries-migrated.json"),
+    z.boolean(),
+    false,
+  );
+  if (!migrated) {
+    let saved: StyleEntry[];
+    try {
+      saved = z
+        .array(entrySchema)
+        .parse(
+          JSON.parse(await readFile(path.join(root(), "library.json"), "utf8")),
+        );
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+      saved = ["Ink Comic", "Flat Color", "Watercolor"].map((name, i) => ({
+        style: {
+          ...defaultStyle(),
+          id: `preset-${i}`,
+          name,
+          description: [
+            "Bold ink outlines, warm limited palette, cinematic comic book illustration.",
+            "Clean flat colors, geometric shapes, expressive cartoon illustration.",
+            "Soft watercolor washes, paper texture, gentle natural light.",
+          ][i],
+        },
+        assets: {},
+      }));
+    }
+    const existing = await readCatalog(
+      folder,
+      entrySchema,
+      (entry) => entry.style.id,
+    );
+    for (const entry of saved)
+      if (!existing.some((item) => item.style.id === entry.style.id))
+        await writeCatalog(folder, entry.style.id, entry);
+    await atomicWrite(path.join(root(), "entries-migrated.json"), "true");
   }
+  const saved = await readCatalog(
+    folder,
+    entrySchema,
+    (entry) => entry.style.id,
+  );
   const directory = app.isPackaged
     ? path.join(process.resourcesPath, "resources", "styles")
     : path.join(app.getAppPath(), "resources", "styles");
   const builtIns = await loadBuiltInStyles(directory);
   const ids = new Set(saved.map((entry) => entry.style.id));
-  return [
+  const entries = [
     ...(await Promise.all(
       builtIns
         .filter((style) => !ids.has(style.id))
@@ -62,59 +90,93 @@ async function load(): Promise<Entry[]> {
     )),
     ...saved,
   ];
+  const hidden = await readJson(
+    path.join(root(), "hidden.json"),
+    z.array(z.string()),
+    [],
+  );
+  return entries.filter(
+    (entry) => includeHidden || !hidden.includes(entry.style.id),
+  );
+}
+export const styleAssetRoot = root;
+export const listStyleEntries = (includeHidden = false) => load(includeHidden);
+export async function getStyleEntry(id: string) {
+  const entry = (await load()).find((entry) => entry.style.id === id);
+  if (!entry) throw Error("Стиль не найден");
+  return entry;
+}
+export function stageStyleAsset(asset: Asset) {
+  stagedExamples.set(asset.id, asset);
+}
+export async function saveStyleDefinition(raw: unknown) {
+  const style = styleSchema.parse(raw);
+  const entries = await load(true);
+  if (entries.find((entry) => entry.style.id === style.id)?.builtIn)
+    throw Error(
+      "Встроенный профиль доступен только для чтения. Создайте пользовательскую копию.",
+    );
+  const assets: Record<string, Asset> = {};
+  await mkdir(path.join(root(), "assets"), { recursive: true });
+  if (style.exampleAssetIds.length) {
+    const p = activeRoot ? await repository.load(requireRoot()) : undefined;
+    for (const id of style.exampleAssetIds) {
+      const a = p?.assets[id];
+      if (!a) {
+        const existing =
+          stagedExamples.get(id) ??
+          entries.find((e) => e.assets[id])?.assets[id];
+        if (existing) {
+          assets[id] = existing;
+          continue;
+        }
+        throw Error("Пример стиля не найден");
+      }
+      await copyFile(
+        path.join(requireRoot(), a.previewPath ?? a.path),
+        path.join(root(), "assets", `${id}.png`),
+      );
+      assets[id] = {
+        ...a,
+        path: `assets/${id}.png`,
+        previewPath: undefined,
+        thumbnailPath: undefined,
+        editorPath: undefined,
+      };
+    }
+  }
+  await writeCatalog(path.join(root(), "entries"), style.id, { style, assets });
+  const hidden = await readJson(
+    path.join(root(), "hidden.json"),
+    z.array(z.string()),
+    [],
+  );
+  await atomicWrite(
+    path.join(root(), "hidden.json"),
+    JSON.stringify(hidden.filter((id) => id !== style.id)),
+  );
+}
+export async function removeStyleDefinition(id: string) {
+  const entry = await getStyleEntry(id);
+  if (!entry.builtIn) await removeCatalog(path.join(root(), "entries"), id);
+  const hidden = await readJson(
+    path.join(root(), "hidden.json"),
+    z.array(z.string()),
+    [],
+  );
+  await atomicWrite(
+    path.join(root(), "hidden.json"),
+    JSON.stringify([...new Set([...hidden, id])]),
+  );
 }
 export function registerStyleIpc() {
   ipcMain.handle("styles:list", async () => {
     return (await load()).map((e) => ({ ...e.style, builtIn: !!e.builtIn }));
   });
-  ipcMain.handle("styles:save", async (_e, raw: Style) => {
-    const style = styleSchema.parse(raw);
-    const entries = await load();
-    if (entries.find((entry) => entry.style.id === style.id)?.builtIn)
-      throw Error(
-        "Встроенный профиль доступен только для чтения. Создайте пользовательскую копию.",
-      );
-    const assets: Record<string, Asset> = {};
-    await mkdir(path.join(root(), "assets"), { recursive: true });
-    if (style.exampleAssetIds.length) {
-      const p = activeRoot ? await repository.load(requireRoot()) : undefined;
-      for (const id of style.exampleAssetIds) {
-        const a = p?.assets[id];
-        if (!a) {
-          const existing =
-            stagedExamples.get(id) ??
-            entries.find((e) => e.assets[id])?.assets[id];
-          if (existing) {
-            assets[id] = existing;
-            continue;
-          }
-          throw Error("Пример стиля не найден");
-        }
-        await copyFile(
-          path.join(requireRoot(), a.previewPath ?? a.path),
-          path.join(root(), "assets", `${id}.png`),
-        );
-        assets[id] = {
-          ...a,
-          path: `assets/${id}.png`,
-          previewPath: undefined,
-          thumbnailPath: undefined,
-          editorPath: undefined,
-        };
-      }
-    }
-    const filtered = entries.filter(
-      (e) => !e.builtIn && e.style.id !== style.id,
-    );
-    filtered.push({ style, assets });
-    await atomicWrite(
-      path.join(root(), "library.json"),
-      JSON.stringify(filtered, null, 2),
-    );
-  });
+  ipcMain.handle("styles:save", (_e, raw: Style) => saveStyleDefinition(raw));
   ipcMain.handle("styles:select", async (_e, id: string) => {
     const p = await repository.load(requireRoot());
-    if (p.styleLocked) throw Error("Стиль комикса зафиксирован");
+
     const entry = (await load()).find((e) => e.style.id === id);
     if (!entry) throw Error("Стиль не найден");
     for (const a of Object.values(entry.assets)) {

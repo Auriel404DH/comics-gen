@@ -27,8 +27,8 @@ export function CharacterVariants({
   saved: boolean;
   run: Run;
 }) {
-  const [styles, setStyles] = useState<LibraryStyle[]>([]),
-    [styleId, setStyleId] = useState("");
+  const [styles, setStyles] = useState<LibraryStyle[]>([]);
+  const styleId = selectedId.startsWith("new:") ? selectedId.slice(4) : "";
   useEffect(() => {
     void window.comics.listStyles().then(setStyles).catch(showError);
   }, []);
@@ -44,7 +44,7 @@ export function CharacterVariants({
       <label>
         Вариант рисовки
         <select
-          value={selected?.id ?? ""}
+          value={selected?.id ?? (styleId ? `new:${styleId}` : "")}
           onChange={(e) => onSelect(e.target.value)}
         >
           <option value="">Общие характеристики и нейтральные референсы</option>
@@ -54,54 +54,49 @@ export function CharacterVariants({
               {variant.styleVersion ? ` · v${variant.styleVersion.number}` : ""}
             </option>
           ))}
+          {available.map((style) => (
+            <option key={style.id} value={`new:${style.id}`}>
+              {style.name} · вариант ещё не создан
+            </option>
+          ))}
         </select>
       </label>
-      <div className="row">
-        <label>
-          Добавить стиль
-          <select value={styleId} onChange={(e) => setStyleId(e.target.value)}>
-            <option value="">Выбери стиль из библиотеки</option>
-            {available.map((style) => (
-              <option key={style.id} value={style.id}>
-                {style.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          disabled={!available.some((style) => style.id === styleId)}
-          onClick={() =>
-            void run(async () => {
-              const draft = readDraft(),
-                style = available.find((item) => item.id === styleId);
-              if (draft.kind !== "character" || !style) return;
-              const variant = characterVariantSchema.parse({
-                id: uid(),
-                styleId: style.id,
-                styleName: style.name,
-                styleGuide: [
-                  style.description,
-                  style.profile?.specification ?? style.profile?.visualCode,
-                  style.rules ? JSON.stringify(style.rules) : "",
-                  style.negativeRules?.join("\n"),
-                ]
-                  .filter(Boolean)
-                  .join("\n\n"),
-                styleVersion: style.version,
-              });
-              draft.definition.styleVariants = [
-                ...(draft.definition.styleVariants ?? []),
-                variant,
-              ];
-              replaceDraft(draft);
-              onSelect(variant.id);
-              setStyleId("");
-            })
-          }
-        >
-          Создать вариант
-        </button>
-      </div>
+      {styleId && (
+        <div className="row">
+          <button
+            disabled={!available.some((style) => style.id === styleId)}
+            onClick={() =>
+              void run(async () => {
+                const draft = readDraft(),
+                  style = available.find((item) => item.id === styleId);
+                if (draft.kind !== "character" || !style) return;
+                const variant = characterVariantSchema.parse({
+                  id: uid(),
+                  styleId: style.id,
+                  styleName: style.name,
+                  styleGuide: [
+                    style.description,
+                    style.profile?.specification ?? style.profile?.visualCode,
+                    style.rules ? JSON.stringify(style.rules) : "",
+                    style.negativeRules?.join("\n"),
+                  ]
+                    .filter(Boolean)
+                    .join("\n\n"),
+                  styleVersion: style.version,
+                });
+                draft.definition.styleVariants = [
+                  ...(draft.definition.styleVariants ?? []),
+                  variant,
+                ];
+                replaceDraft(draft);
+                onSelect(variant.id);
+              })
+            }
+          >
+            Создать вариант
+          </button>
+        </div>
+      )}
       {selected && (
         <>
           <p className="muted">

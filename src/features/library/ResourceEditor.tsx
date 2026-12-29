@@ -109,9 +109,11 @@ export function ResourceEditor({
           (variant) => variant.id === variantId,
         )?.referenceAssetIds ?? current.definition.referenceAssetIds)
       : undefined;
-  const visibleImages = visibleIds
-    ? images.filter((image) => visibleIds.includes(image.id))
-    : images;
+  const visibleImages = variantId.startsWith("new:")
+    ? []
+    : visibleIds
+      ? images.filter((image) => visibleIds.includes(image.id))
+      : images;
   return (
     <section className="resource-editor">
       <h2>{initial.definition.name}</h2>
@@ -280,6 +282,7 @@ export function ResourceEditor({
       </div>
       {!builtIn && (
         <button
+          disabled={variantId.startsWith("new:")}
           onClick={() =>
             void run(async () =>
               replaceDraft(

@@ -44,13 +44,18 @@ export function ResourceLibrary({
     file: ResourceFile,
     isBuiltIn = false,
     isSaved = false,
-    variant = "",
+    variant?: string,
   ) => {
     setSelected(file);
     setBuiltIn(isBuiltIn);
     setSaved(isSaved);
     setDirty(false);
-    setVariantId(variant);
+    setVariantId(
+      variant ??
+        (file.kind === "character"
+          ? (file.definition.styleVariants?.[0]?.id ?? "")
+          : ""),
+    );
     setEditorKey((key) => key + 1);
   };
   const importFile = () =>

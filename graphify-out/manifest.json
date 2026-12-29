@@ -596,9 +596,9 @@
     "semantic_hash": ""
   },
   "src/features/pages/ComicReader.tsx": {
-    "mtime": 1798565647.4990668,
-    "seen": 1798565989.7445703,
-    "ast_hash": "5b5da545e5a70797de209a54e68b6a5b",
+    "mtime": 1798586643.9750848,
+    "seen": 1798586650.0557578,
+    "ast_hash": "ec0799216f7d39ca0abf6ff12a60e954",
     "semantic_hash": ""
   },
   "src/features/pages/VisualWorkspace.tsx": {
@@ -716,9 +716,9 @@
     "semantic_hash": ""
   },
   "FUTURE_TASKS.md": {
-    "mtime": 1798563969.5679455,
-    "seen": 1798565989.7445703,
-    "ast_hash": "3842e8011f25d14b24f5b1d867d2e7fa",
+    "mtime": 1798586341.998393,
+    "seen": 1798586628.9758773,
+    "ast_hash": "72920b846d77d9eb136d27e494b83b3a",
     "semantic_hash": ""
   },
   "docs/formats/example.character.json": {
@@ -734,15 +734,15 @@
     "semantic_hash": ""
   },
   "src/features/library/ResourceEditor.tsx": {
-    "mtime": 1798581754.998419,
-    "seen": 1798581830.5617414,
-    "ast_hash": "f53abe79337b99ced880503601defe19",
+    "mtime": 1798583790.9164612,
+    "seen": 1798583804.8331711,
+    "ast_hash": "027e1518588dbc1a473ec4b098c8550d",
     "semantic_hash": ""
   },
   "src/features/library/ResourceLibrary.tsx": {
-    "mtime": 1798581535.0417106,
-    "seen": 1798581560.2178445,
-    "ast_hash": "3afb40acd0edee97731f79e0d01e0065",
+    "mtime": 1798583790.8622258,
+    "seen": 1798583804.8331711,
+    "ast_hash": "eb3da92d23e45f3327903b4b594b0fea",
     "semantic_hash": ""
   },
   "src/main/catalogs/catalogFiles.ts": {
@@ -848,21 +848,21 @@
     "semantic_hash": ""
   },
   "exports/characters/gwen.character.json": {
-    "mtime": 1798581658.8138492,
-    "seen": 1798581830.5617414,
-    "ast_hash": "ad772924ff94b3f5e7492a9b372fff2d",
+    "mtime": 1798583788.56092,
+    "seen": 1798583804.8331711,
+    "ast_hash": "40176e87b4905b91b892178abd0a4432",
     "semantic_hash": ""
   },
   "exports/characters/sunset-shimmer.character.json": {
-    "mtime": 1798581658.8138492,
-    "seen": 1798581830.5617414,
-    "ast_hash": "480ce46c59b8d975b236c9d405111c21",
+    "mtime": 1798583788.4931831,
+    "seen": 1798583804.8331711,
+    "ast_hash": "c39f6f62b708701dbd2d3e1a55cbde31",
     "semantic_hash": ""
   },
   "src/features/library/CharacterVariants.tsx": {
-    "mtime": 1798581715.2762716,
-    "seen": 1798581830.5617414,
-    "ast_hash": "7a39ce4daaaa6b24c4a0b3fbf2661d44",
+    "mtime": 1798583790.8223546,
+    "seen": 1798583804.8331711,
+    "ast_hash": "23a8988317a7689095020182cddb2db5",
     "semantic_hash": ""
   },
   "src/main/catalogs/characterVariantIpc.ts": {
@@ -890,9 +890,27 @@
     "semantic_hash": ""
   },
   "docs/character-variants.md": {
-    "mtime": 1798581825.337015,
-    "seen": 1798581830.5627406,
-    "ast_hash": "fcbba9d0675f11bda2c025f0db8f71f1",
+    "mtime": 1798583800.7851672,
+    "seen": 1798583804.8331711,
+    "ast_hash": "04c1007caa20c6a3384f02af23d9b745",
+    "semantic_hash": ""
+  },
+  "exports/styles/graphite-accent-comic.style.json": {
+    "mtime": 1798582836.0414817,
+    "seen": 1798583804.8331711,
+    "ast_hash": "81452e4cf967bafa1fcb88485975235c",
+    "semantic_hash": ""
+  },
+  "exports/styles/graphite.style.json": {
+    "mtime": 1798582836.0414817,
+    "seen": 1798583804.8331711,
+    "ast_hash": "81452e4cf967bafa1fcb88485975235c",
+    "semantic_hash": ""
+  },
+  "docs/NEXT_STAGE_SPEC.md": {
+    "mtime": 1798586341.998393,
+    "seen": 1798586628.9758773,
+    "ast_hash": "718f1253d2564a3b95f13be3814aef6e",
     "semantic_hash": ""
   },
   "package-lock.json": {

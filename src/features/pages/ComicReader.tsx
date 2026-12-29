@@ -31,6 +31,9 @@ export function ComicReader({
     const current = activeVersion(v);
     return current ? p.assets[current.assetId] : undefined;
   });
+  const unapproved = pages.flatMap((page, index) =>
+    activeVersion(page)?.approved ? [] : [index + 1],
+  );
   const complete = assets.length > 0 && assets.every(Boolean),
     approved = complete && pages.every((v) => activeVersion(v)?.approved);
   const viewport = useRef<HTMLDivElement>(null),
@@ -141,7 +144,9 @@ export function ComicReader({
           </div>
           {!approved && (
             <p className="notice">
-              Перед экспортом утвердите активные версии всех страниц.
+              Не утверждены активные версии страниц: {unapproved.join(", ")}.
+              Открой каждую и нажми «Утвердить версию». Утверждение относится к
+              выбранной версии изображения.
             </p>
           )}
           <button

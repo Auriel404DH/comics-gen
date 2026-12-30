@@ -43,6 +43,7 @@ const bridge: DesktopBridge = {
   inspectScript: (text) => ipcRenderer.invoke("script:inspect", text),
   readScriptFile: () => ipcRenderer.invoke("script:read"),
   copyText: (text) => ipcRenderer.invoke("clipboard:write", text),
+  exportProjectStyle: () => ipcRenderer.invoke("prompt:export-style"),
   saveText: (name, text) => ipcRenderer.invoke("text:save", name, text),
   listStyles: () => ipcRenderer.invoke("styles:list"),
   saveStyle: (style) => ipcRenderer.invoke("styles:save", style),

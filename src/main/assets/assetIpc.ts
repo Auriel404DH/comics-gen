@@ -1,9 +1,10 @@
 import { decodeImage } from "./imageInfo";
-import { ipcMain, dialog } from "electron";
+import { ipcMain, dialog, shell } from "electron";
 import {
   readFile,
   writeFile,
   mkdir,
+  mkdtemp,
   copyFile,
   stat,
   realpath,
@@ -13,6 +14,8 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { repository, requireRoot } from "../projects/projectSession";
 import type { Asset } from "../../shared/model";
+import { encodeReference } from "../catalogs/resourceTransfer";
+import { resourceFileSchema } from "../../shared/resourceSchema";
 export async function resolveAsset(relative: string): Promise<string> {
   const root = await realpath(requireRoot());
   const target = await realpath(path.resolve(root, relative));
@@ -54,6 +57,33 @@ async function storeImage(bytes: Buffer): Promise<Asset> {
   return asset;
 }
 export function registerAssetIpc() {
+  ipcMain.handle("prompt:export-style", async () => {
+    const project = await repository.load(requireRoot());
+    const images = await Promise.all(
+      project.style.exampleAssetIds.map(async (id) => {
+        const asset = project.assets[id];
+        if (!asset) throw Error(`Референс стиля ${id} не найден`);
+        return {
+          id,
+          dataUrl: await encodeReference(
+            await readFile(await resolveAsset(asset.path)),
+          ),
+        };
+      }),
+    );
+    const file = resourceFileSchema.parse({
+      schemaVersion: 1,
+      kind: "style",
+      definition: project.style,
+      images,
+    });
+    const exportsRoot = path.join(requireRoot(), "exports");
+    await mkdir(exportsRoot, { recursive: true });
+    const folder = await mkdtemp(path.join(exportsRoot, "style-"));
+    const filename = path.join(folder, `${project.style.id}.style.json`);
+    await writeFile(filename, JSON.stringify(file, null, 2), "utf8");
+    shell.showItemInFolder(filename);
+  });
   ipcMain.handle(
     "asset:import",
     async (_e, file?: { name: string; bytes: Uint8Array }) => {
@@ -130,27 +160,31 @@ export function registerAssetIpc() {
       properties: ["openDirectory", "createDirectory"],
     });
     if (r.canceled) return;
-    const destination = path.join(r.filePaths[0], `request-${Date.now()}`);
-    await mkdir(path.join(destination, "refs"), { recursive: true });
     const p = await repository.load(requireRoot());
+    const files = await Promise.all(
+      [...new Set(ids)].map(async (id) => {
+        const asset = p.assets[id];
+        if (!asset) throw Error(`Референс ${id} не найден`);
+        const source = await resolveAsset(asset.previewPath ?? asset.path);
+        return { id, source, file: `${id}${path.extname(source)}` };
+      }),
+    );
+    const destination = await mkdtemp(path.join(r.filePaths[0], "request-"));
     await writeFile(path.join(destination, "prompt.txt"), text, "utf8");
-    const manifest = [];
-    for (const id of [...new Set(ids)]) {
-      const a = p.assets[id];
-      if (!a) throw Error(`Референс ${id} не найден`);
-      const filename = `${id}${path.extname(a.previewPath ?? a.path)}`;
-      await copyFile(
-        await resolveAsset(a.previewPath ?? a.path),
-        path.join(destination, "refs", filename),
-      );
-      manifest.push({
-        id,
-        file: `refs/${filename}`,
-      });
-    }
+    for (const { source, file } of files)
+      await copyFile(source, path.join(destination, file));
     await writeFile(
       path.join(destination, "references.json"),
-      JSON.stringify(manifest, null, 2),
+      JSON.stringify(
+        files.map(({ id, file }) => ({ id, file })),
+        null,
+        2,
+      ),
     );
+    const error = await shell.openPath(destination);
+    if (error)
+      throw Error(
+        `Пакет сохранён в ${destination}, но папку не удалось открыть: ${error}`,
+      );
   });
 }

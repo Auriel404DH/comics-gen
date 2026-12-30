@@ -31,6 +31,15 @@
               "kind": "caption",
               "text": "Even here, something was growing."
             }
+          ],
+          "effects": [
+            {
+              "type": "emphasis",
+              "purpose": "Draw attention to the tiny living plant",
+              "placement": "Around the plant, clear of the caption",
+              "appearance": "Three short uneven rays",
+              "intensity": "subtle"
+            }
           ]
         }
       ]

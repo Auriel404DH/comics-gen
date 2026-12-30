@@ -53,11 +53,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "name",
-              "description"
-            ],
+            "required": ["id", "name", "description"],
             "additionalProperties": false
           }
         },
@@ -80,18 +76,12 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "name",
-              "description"
-            ],
+            "required": ["id", "name", "description"],
             "additionalProperties": false
           }
         }
       },
-      "required": [
-        "title"
-      ],
+      "required": ["title"],
       "additionalProperties": false
     },
     "pages": {
@@ -192,36 +182,92 @@
                         "pattern": "^[A-Za-z0-9_-]+$"
                       }
                     },
-                    "required": [
-                      "id",
-                      "kind",
-                      "text"
-                    ],
+                    "required": ["id", "kind", "text"],
                     "additionalProperties": false
+                  }
+                },
+                "effects": {
+                  "default": [],
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "reaction",
+                          "motion",
+                          "emphasis",
+                          "background",
+                          "border",
+                          "sfx"
+                        ]
+                      },
+                      "purpose": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "placement": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "appearance": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "intensity": {
+                        "type": "string",
+                        "enum": ["subtle", "moderate", "strong"]
+                      },
+                      "textId": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "purpose",
+                      "placement",
+                      "appearance",
+                      "intensity"
+                    ],
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "type": {
+                              "const": "sfx"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": ["textId"]
+                        },
+                        "else": {
+                          "not": {
+                            "required": ["textId"]
+                          }
+                        }
+                      }
+                    ]
                   }
                 }
               },
-              "required": [
-                "id",
-                "action"
-              ],
+              "required": ["id", "action"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "id",
-          "frames"
-        ],
+        "required": ["id", "frames"],
         "additionalProperties": false
       }
     }
   },
-  "required": [
-    "schemaVersion",
-    "scenarioId",
-    "story",
-    "pages"
-  ],
+  "required": ["schemaVersion", "scenarioId", "story", "pages"],
   "additionalProperties": false
 }

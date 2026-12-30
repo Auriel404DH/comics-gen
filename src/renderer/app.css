@@ -361,6 +361,79 @@ small {
 .page-properties > button {
   width: 100%;
 }
+.property-section {
+  border-top: 1px solid #393a3c;
+  padding: 20px 0;
+}
+.property-section h3 {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.property-section > details,
+.prompt-output > details {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+}
+.property-section > label:last-child {
+  margin-bottom: 0;
+}
+.property-section > button,
+.prompt-output > button {
+  width: 100%;
+  margin: 4px 0;
+}
+.style-handoff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: #1b1c1e;
+  border: 1px solid #393a3c;
+  border-radius: 6px;
+}
+.style-handoff strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 500;
+}
+.style-handoff small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.style-handoff > small {
+  grid-column: 1 / -1;
+}
+.style-handoff button {
+  white-space: nowrap;
+}
+.prompt-output {
+  margin-top: 8px;
+}
+.prompt-output .prompt-text {
+  min-height: 160px;
+  max-height: 320px;
+  margin-bottom: 0;
+}
+.prompt-attachments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.prompt-attachments .attachment {
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.prompt-attachments .attachment span {
+  font-size: 12px;
+}
 .revision-actions {
   margin-top: 24px;
 }

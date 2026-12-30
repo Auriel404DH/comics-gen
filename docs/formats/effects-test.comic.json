@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "scenarioId": "effects-test-gwen-sunset-01",
+  "story": {
+    "title": "The Little Clink — Effects Test",
+    "idea": "A small surprise at the bar leads to one sharp sound and an awkward silent pause.",
+    "plot": "Sunset notices an absurdly tiny umbrella on her drink. Gwen notices Sunset's reaction and sets down a water glass a little too quickly. They exchange a silent look.",
+    "setting": "A small, nearly empty neighborhood bar late in the evening.",
+    "details": "One continuous moment, one page, exactly three frames for this controlled effects test. No dialogue, captions, signs or lettering except the supplied CLINK. The only reaction mark belongs to Sunset in the first frame; the second frame has motion lines, one sound and an expressive border; the final frame has no added effects. Keep the drink, umbrella and water glass distinct and preserve their positions across frames.",
+    "characters": [
+      {
+        "id": "gwen",
+        "name": "Gwen",
+        "description": "Adult bartender with blue curled hair and recognizable hair clips, practical clothes and an apron. Warm and direct; her final reaction is restrained embarrassment."
+      },
+      {
+        "id": "sunset",
+        "name": "Sunset Shimmer",
+        "description": "Adult guest with red-and-gold hair, turquoise eyes and a jacket. Observant, reserved, with dry humor."
+      }
+    ],
+    "locations": [
+      {
+        "id": "bar",
+        "name": "Neighborhood bar",
+        "description": "A worn counter separates Gwen's work area from Sunset's stool. A drink with one tiny cocktail umbrella stands in front of Sunset. Gwen holds a separate water glass behind the counter at the start. Sparse shelves and a folded towel establish the same location throughout."
+      }
+    ]
+  },
+  "pages": [
+    {
+      "id": "effects-page-1",
+      "frames": [
+        {
+          "id": "effects-frame-1",
+          "action": "Sunset pauses with her fingers just short of her drink after noticing its absurdly tiny umbrella. Gwen watches from behind the counter, still holding the separate water glass.",
+          "composition": "Make the umbrella and Sunset's interrupted gesture readable together. Leave a small clear area beside Sunset's head for the reaction mark.",
+          "emotion": "Sunset: mild disbelief, one eyebrow lifted, mouth still. Gwen: attentive, not smiling by default.",
+          "gaze": "Sunset looks down at the umbrella; Gwen looks at Sunset.",
+          "angle": "Oblique view from above the guest side of the counter.",
+          "shot": "Medium view including both faces and the drink.",
+          "characterIds": ["sunset", "gwen"],
+          "locationIds": ["bar"],
+          "texts": [],
+          "effects": [
+            {
+              "type": "reaction",
+              "purpose": "Make Sunset's small, sudden surprise immediately readable.",
+              "placement": "Beside Sunset's head, inside the frame, clear of her hair and face.",
+              "appearance": "Three short uneven rays grouped as one compact reaction mark, large enough to read on a phone.",
+              "intensity": "moderate"
+            }
+          ]
+        },
+        {
+          "id": "effects-frame-2",
+          "action": "Distracted by Sunset's look, Gwen sets the water glass down a little too quickly. Its base has just made contact with the counter. Sunset's umbrella drink remains untouched in its previous position.",
+          "composition": "Focus on Gwen's hand and the water glass at contact. Keep space beside the glass for the sound; avoid hiding the contact point.",
+          "emotion": "A small involuntary rush, not a violent impact.",
+          "angle": "Low diagonal view along the counter, close to the glass base.",
+          "shot": "Close view of the hand and water glass.",
+          "characterIds": ["gwen"],
+          "locationIds": ["bar"],
+          "texts": [
+            {
+              "id": "effects-sound-1",
+              "kind": "sfx",
+              "text": "CLINK"
+            }
+          ],
+          "effects": [
+            {
+              "type": "motion",
+              "purpose": "Show the short quick downward movement that has just ended.",
+              "placement": "Along the descending side of Gwen's hand and water glass, above the counter.",
+              "appearance": "Two short tapered strokes following the downward movement; no duplicate glass or extra hand.",
+              "intensity": "moderate"
+            },
+            {
+              "type": "sfx",
+              "purpose": "Make the single crisp glass contact audible to the reader.",
+              "placement": "Beside the water glass base, clear of the hand and contact point.",
+              "appearance": "Compact uneven lettering with a slight upward tilt, readable without dominating the frame.",
+              "intensity": "moderate",
+              "textId": "effects-sound-1"
+            },
+            {
+              "type": "border",
+              "purpose": "Give this brief interruption a sharper rhythm than the neighboring frames.",
+              "placement": "The boundary of this frame only.",
+              "appearance": "An angular irregular contour with one small jagged interruption, visibly different from the neighboring frame boundaries.",
+              "intensity": "moderate"
+            }
+          ]
+        },
+        {
+          "id": "effects-frame-3",
+          "action": "Gwen leaves her empty hand resting beside the water glass. Sunset looks up from her untouched umbrella drink. They meet each other's eyes and hold an awkward quiet pause.",
+          "composition": "Give the shared look room to breathe. Both glasses stay where they were placed. Use a simple unobtrusive frame boundary.",
+          "emotion": "Gwen: slight embarrassment, lowered shoulders. Sunset: dry amusement visible in a tiny change of mouth and eyelids.",
+          "gaze": "They look at each other.",
+          "angle": "A gentle oblique view from behind Gwen's shoulder, showing Sunset and Gwen's partial profile.",
+          "shot": "Medium two-person view.",
+          "details": "No reaction marks, motion lines, emphasis rays, decorative background effects, sound lettering or expressive border. Convey the pause through posture and spacing alone.",
+          "characterIds": ["gwen", "sunset"],
+          "locationIds": ["bar"],
+          "texts": [],
+          "effects": []
+        }
+      ]
+    }
+  ]
+}

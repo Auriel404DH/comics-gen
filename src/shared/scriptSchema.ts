@@ -93,6 +93,27 @@ export const scriptFrameSchema = z
     details: z.string().default(""),
     characterIds: z.array(idSchema).default([]),
     locationIds: z.array(idSchema).default([]),
+    effects: z
+      .array(
+        z
+          .object({
+            type: z.enum([
+              "reaction",
+              "motion",
+              "emphasis",
+              "background",
+              "border",
+              "sfx",
+            ]),
+            purpose: z.string().trim().min(1),
+            placement: z.string().trim().min(1),
+            appearance: z.string().trim().min(1),
+            intensity: z.enum(["subtle", "moderate", "strong"]),
+            textId: idSchema.optional(),
+          })
+          .strict(),
+      )
+      .default([]),
     texts: z
       .array(
         z
@@ -106,7 +127,24 @@ export const scriptFrameSchema = z
       )
       .default([]),
   })
-  .strict();
+  .strict()
+  .superRefine((frame, ctx) => {
+    frame.effects.forEach((effect, index) => {
+      if (
+        effect.type === "sfx"
+          ? !frame.texts.some(
+              (text) => text.id === effect.textId && text.kind === "sfx",
+            )
+          : effect.textId !== undefined
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["effects", index, "textId"],
+          message:
+            "Только эффект sfx ссылается на текст kind sfx в том же кадре.",
+        });
+    });
+  });
 export const scriptSchema = z
   .object({
     schemaVersion: z.literal(2),

@@ -1,11 +1,13 @@
 {
   "0": "styleRepository.ts",
   "1": "package.json",
-  "2": "model.ts",
-  "3": "ResourceEditor",
+  "2": "pageWorkflow.ts",
+  "3": "App.tsx",
   "4": "forge.config.ts",
+  "5": "Project",
   "6": "vite",
   "7": "resourceIpc.ts",
+  "8": "bridge.ts",
   "9": "properties",
   "10": "properties",
   "11": "devDependencies",
@@ -18,8 +20,10 @@
   "18": "idea",
   "19": "locations",
   "20": "scripts",
-  "21": "autosave.ts",
+  "21": "ResourceFile",
   "22": "dependencies",
+  "23": "ResourceKind",
+  "24": "Idea",
   "26": "DesktopBridge",
   "28": "main/index.ts"
 }

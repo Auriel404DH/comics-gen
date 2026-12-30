@@ -81,6 +81,102 @@ it("keeps independent script snapshots and rejects style/layout data", () => {
   expect(() => scriptSchema.parse(bad)).toThrow();
   expect(() => importScript(p, other.script!)).toThrow("закреплён");
 });
+it("keeps frame effects through import, save and generation without decorating quiet frames", () => {
+  const p = fixture();
+  const script = structuredClone(p.script!);
+  const frame = script.pages[0].frames[0];
+  frame.texts = [{ id: "sound-1", kind: "sfx", text: "CLINK" }];
+  frame.effects = [
+    {
+      type: "reaction",
+      purpose: "Recognition",
+      placement: "Near the head",
+      appearance: "Three uneven rays",
+      intensity: "subtle",
+    },
+    {
+      type: "motion",
+      purpose: "Quick lift",
+      placement: "Along the hand",
+      appearance: "Two curved strokes",
+      intensity: "moderate",
+    },
+    {
+      type: "border",
+      purpose: "Tension",
+      placement: "Panel edge",
+      appearance: "Uneven trembling contour",
+      intensity: "strong",
+    },
+    {
+      type: "sfx",
+      purpose: "Glass contact",
+      placement: "By the lantern",
+      appearance: "Small tilted letters",
+      intensity: "subtle",
+      textId: "sound-1",
+    },
+  ];
+  const imported = importScript(createProject(), script);
+  const saved = projectSchema.parse(JSON.parse(JSON.stringify(imported)));
+  expect(saved.script!.pages[0].frames[0].effects).toEqual(frame.effects);
+  expect(saved.script!.pages[1].frames[0].effects).toEqual([]);
+  const prompt = preparePrompt(saved, saved.pages[0], false, "generate").text;
+  expect(prompt).toContain(JSON.stringify(saved.script!.pages[0], null, 2));
+  expect(prompt).toContain("empty effects array means no added effects");
+  expect(prompt).toContain("render that text once, exactly");
+  const scenario = scenarioPrompt(createProject());
+  expect(scenario).toContain('"effects"');
+  expect(scenario).toContain(
+    "Expressive panel borders may be described through effects",
+  );
+});
+
+it("rejects malformed effects and sfx references outside the frame", () => {
+  const script = fixture().script!;
+  const frame = script.pages[0].frames[0];
+  const effect = {
+    type: "reaction",
+    purpose: "Recognition",
+    placement: "Near the head",
+    appearance: "Three rays",
+    intensity: "subtle",
+  };
+  for (const invalid of [
+    { ...effect, type: "fire" },
+    { ...effect, intensity: "maximum" },
+    { ...effect, placement: " " },
+    { ...effect, appearance: "" },
+    { ...effect, extra: true },
+    { ...effect, textId: "other" },
+    { ...effect, type: "sfx" },
+    { ...effect, type: "sfx", textId: "other" },
+  ]) {
+    expect(
+      scriptSchema.safeParse({
+        ...script,
+        pages: [{ id: "page-1", frames: [{ ...frame, effects: [invalid] }] }],
+      }).success,
+    ).toBe(false);
+  }
+  frame.texts = [{ id: "dialogue-1", kind: "dialogue", text: "Hello" }];
+  expect(
+    scriptSchema.safeParse({
+      ...script,
+      pages: [
+        {
+          id: "page-1",
+          frames: [
+            {
+              ...frame,
+              effects: [{ ...effect, type: "sfx", textId: "dialogue-1" }],
+            },
+          ],
+        },
+      ],
+    }).success,
+  ).toBe(false);
+});
 it("allows generation without model sheets and includes participating approved references", () => {
   const p = fixture(),
     page = p.pages[0];

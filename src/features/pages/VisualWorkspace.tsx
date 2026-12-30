@@ -125,7 +125,7 @@ function PageScript({ p, id }: { p: Project; id: string }) {
   const script = p.script?.pages.find((page) => page.id === id);
   if (!script) return null;
   return (
-    <details open>
+    <details>
       <summary>Сценарий страницы</summary>
       <div className="page-script">
         {script.frames.map((f, index) => (
@@ -460,6 +460,45 @@ function VisualItems({
   );
 }
 
+function StyleExport({ p, run }: { p: Project; run: Run }) {
+  const [exported, setExported] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  useEffect(() => setExported(false), [p.id, p.style.id, p.style.version?.id]);
+  return (
+    <div className="style-handoff">
+      <div>
+        <strong>{p.style.name}</strong>
+        <small>
+          Передайте файл стиля в чат один раз, затем отправляйте запросы страниц
+        </small>
+      </div>
+      <button
+        disabled={preparing}
+        onClick={() =>
+          void run(async () => {
+            setPreparing(true);
+            setExported(false);
+            try {
+              await flushProject();
+              await window.comics.exportProjectStyle();
+              setExported(true);
+            } finally {
+              setPreparing(false);
+            }
+          })
+        }
+      >
+        {preparing ? "Подготовка…" : "JSON стиля"}
+      </button>
+      {exported && (
+        <small role="status">
+          Файл готов — перетащите выделенный .style.json в чат
+        </small>
+      )}
+    </div>
+  );
+}
+
 function PromptOutput({
   prompt,
   p,
@@ -469,22 +508,53 @@ function PromptOutput({
   p: Project;
   run: Run;
 }) {
-  if (!prompt) return null;
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setCopied(false), [prompt?.id]);
+  if (!prompt)
+    return (
+      <p className="muted small">Подготовьте запрос для выбранной страницы</p>
+    );
   return (
-    <details open>
-      <summary>Запрос и вложения</summary>
-      <textarea
-        className="prompt-text mono"
-        readOnly
-        value={prompt.text}
-        aria-label="Подготовленный промпт"
-      />
-      <div className="row">
-        <button
-          onClick={() => void run(() => window.comics.copyText(prompt.text))}
-        >
-          Копировать промпт
-        </button>
+    <div className="prompt-output">
+      <button
+        className="primary"
+        onClick={() =>
+          void run(async () => {
+            await window.comics.copyText(prompt.text);
+            setCopied(true);
+          })
+        }
+      >
+        Скопировать запрос
+      </button>
+      {copied && <small role="status">Запрос скопирован</small>}
+      <details>
+        <summary>Текст запроса</summary>
+        <textarea
+          className="prompt-text mono"
+          readOnly
+          value={prompt.text}
+          aria-label="Подготовленный промпт"
+        />
+      </details>
+      <details>
+        <summary>Референсы и пакет · {prompt.assetIds.length}</summary>
+        <p className="muted small">
+          При необходимости передайте изображения отдельно вместе с запросом
+        </p>
+        <div className="prompt-attachments">
+          {prompt.assetIds.map((id, index) => (
+            <div className="attachment" key={id} title={id}>
+              <Thumbnail asset={p.assets[id]} />
+              <span>
+                {p.style.exampleAssetIds.includes(id)
+                  ? "Пример стиля"
+                  : "Референс"}{" "}
+                {index + 1}
+              </span>
+            </div>
+          ))}
+        </div>
         <button
           onClick={() =>
             void run(async () => {
@@ -493,20 +563,10 @@ function PromptOutput({
             })
           }
         >
-          Сохранить запрос с референсами
+          Сохранить запрос с изображениями
         </button>
-      </div>
-      <p className="muted">
-        Один комикс — один чат в ChatGPT. Приложите изображения из сохранённого
-        набора.
-      </p>
-      {prompt.assetIds.map((id) => (
-        <div className="attachment" key={id}>
-          <Thumbnail asset={p.assets[id]} />
-          <span className="mono">{id}</span>
-        </div>
-      ))}
-    </details>
+      </details>
+    </div>
   );
 }
 
@@ -631,44 +691,55 @@ export function VisualWorkspace({
       <aside className="page-properties">
         <h2>{entity?.name ?? `Страница ${items.indexOf(visual) + 1}`}</h2>
         {entity && <p>{entity.description}</p>}
-        <PageScript p={p} id={visual.id} />
-        {!references && (
-          <>
-            <WorkingScript key={p.id} p={p} />
-            <PageOrderControls p={p} visual={visual} />
-            <label>
-              Действия и пожелания страницы · English
-              <textarea
-                value={visual.brief ?? ""}
-                onChange={(e) =>
-                  update((v) => {
-                    v.brief = e.target.value;
-                  })
-                }
-              />
-            </label>
-            <PageFinalState
-              visual={visual}
-              onChange={(value) =>
-                update((v) => {
-                  activeVersion(v)!.finalState = value;
-                })
-              }
-            />
-          </>
-        )}
-        <PromptReferencePicker
-          p={p}
-          currentAssetId={current?.assetId}
-          selected={promptRefs}
-          onChange={setPromptRefs}
-        />
-        <div className="action-stack">
-          <button disabled={!ready} onClick={() => generate("generate")}>
+        <section
+          className="property-section"
+          aria-label="Сценарий и постановка"
+        >
+          <h3>Сценарий и постановка</h3>
+          <PageScript p={p} id={visual.id} />
+          {!references && (
+            <>
+              <WorkingScript key={p.id} p={p} />
+              <details>
+                <summary>Порядок страницы</summary>
+                <PageOrderControls p={p} visual={visual} />
+              </details>
+              <label>
+                Действия и пожелания страницы · English
+                <textarea
+                  value={visual.brief ?? ""}
+                  onChange={(e) =>
+                    update((v) => {
+                      v.brief = e.target.value;
+                    })
+                  }
+                />
+              </label>
+            </>
+          )}
+        </section>
+        <section className="property-section" aria-label="Запрос для ChatGPT">
+          <h3>Запрос для ChatGPT</h3>
+          <StyleExport p={p} run={run} />
+          <PromptReferencePicker
+            p={p}
+            currentAssetId={current?.assetId}
+            selected={promptRefs}
+            onChange={setPromptRefs}
+          />
+          <button
+            className="prepare-prompt"
+            disabled={!ready}
+            onClick={() => generate("generate")}
+          >
             Подготовить промпт
           </button>
+          <PromptOutput prompt={prompt} p={p} run={run} />
+        </section>
+        <section className="property-section" aria-label="Результат и правки">
+          <h3>Результат и правки</h3>
           <button
-            className="primary"
+            className="import-result"
             onClick={() =>
               void run(async () => {
                 const asset = await window.comics.importImage();
@@ -678,47 +749,57 @@ export function VisualWorkspace({
           >
             Импортировать {current ? "новую версию" : "изображение"}
           </button>
-        </div>
-        {current && (
-          <>
-            <button
-              onClick={() =>
-                update((v) => {
-                  activeVersion(v)!.approved = !current.approved;
-                })
-              }
-            >
-              {current.approved ? "Снять утверждение" : "Утвердить версию"}
-            </button>
-            <label>
-              Заметка о версии
-              <input
-                value={current.note ?? ""}
-                onChange={(e) =>
+          {current && (
+            <>
+              <button
+                className={current.approved ? undefined : "primary"}
+                onClick={() =>
                   update((v) => {
-                    activeVersion(v)!.note = e.target.value;
+                    activeVersion(v)!.approved = !current.approved;
                   })
                 }
+              >
+                {current.approved ? "Снять утверждение" : "Утвердить версию"}
+              </button>
+              <label>
+                Заметка к версии
+                <input
+                  value={current.note ?? ""}
+                  onChange={(e) =>
+                    update((v) => {
+                      activeVersion(v)!.note = e.target.value;
+                    })
+                  }
+                />
+              </label>
+              {!references && (
+                <PageFinalState
+                  visual={visual}
+                  onChange={(value) =>
+                    update((v) => {
+                      activeVersion(v)!.finalState = value;
+                    })
+                  }
+                />
+              )}
+              <SavePageStyle
+                key={resourcesKey}
+                assetId={current.assetId}
+                run={run}
               />
-            </label>
-            <SavePageStyle
-              key={resourcesKey}
-              assetId={current.assetId}
-              run={run}
-            />
-            <EditControls
-              ready={ready}
-              instruction={instruction}
-              setInstruction={setInstruction}
-              editing={editing}
-              setEditing={setEditing}
-              region={region}
-              setRegion={setRegion}
-              onGenerate={generate}
-            />
-          </>
-        )}
-        <PromptOutput prompt={prompt} p={p} run={run} />
+              <EditControls
+                ready={ready}
+                instruction={instruction}
+                setInstruction={setInstruction}
+                editing={editing}
+                setEditing={setEditing}
+                region={region}
+                setRegion={setRegion}
+                onGenerate={generate}
+              />
+            </>
+          )}
+        </section>
         <VisualHistory
           visual={visual}
           promptId={prompt?.id}

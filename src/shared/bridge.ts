@@ -69,6 +69,7 @@ export interface DesktopBridge {
   }>;
   readScriptFile(): Promise<string | null>;
   copyText(text: string): Promise<void>;
+  exportProjectStyle(): Promise<void>;
   saveText(name: string, text: string): Promise<boolean>;
   onBeforeClose(callback: () => Promise<void>): void;
   listStyles(): Promise<LibraryStyle[]>;

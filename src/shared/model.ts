@@ -51,3 +51,10 @@ export function createProject(): Project {
 export function activeVersion(visual: Visual) {
   return visual.versions.find((v) => v.id === visual.activeVersionId);
 }
+export function approvedVersion(visual: Visual) {
+  return (
+    visual.versions.find(
+      (version) => version.id === visual.activeVersionId && version.approved,
+    ) ?? visual.versions.filter((version) => version.approved).at(-1)
+  );
+}

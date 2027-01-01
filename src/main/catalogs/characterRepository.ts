@@ -1,4 +1,4 @@
-import { app } from "electron";
+import { libraryRoot } from "../dataPaths";
 import { copyFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
@@ -16,8 +16,7 @@ const entrySchema = z.object({
   character: characterSchema,
   assets: z.record(z.string(), assetSchema),
 });
-export const characterRoot = () =>
-  path.join(app.getPath("userData"), "characters");
+export const characterRoot = () => path.join(libraryRoot(), "characters");
 export const listCharacterEntries = () =>
   readCatalog(
     path.join(characterRoot(), "entries"),
@@ -67,6 +66,7 @@ export async function selectLibraryCharacter(id: string, targetId?: string) {
   }
   const snapshot = { ...structuredClone(entry.character), id: characterId };
   p.characterDesigns = { ...p.characterDesigns, [characterId]: snapshot };
+  p.characterLibraryIds = { ...p.characterLibraryIds, [characterId]: id };
   const narrative = {
     id: characterId,
     name: snapshot.name,

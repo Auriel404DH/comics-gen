@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "solution",
+  "definition": {
+    "id": "tall-figure-with-insets",
+    "name": "Tall figure with small reaction panels",
+    "description": "A large figure anchors the page while small nearby panels show successive reactions.",
+    "type": "composition",
+    "whenToUse": "A character's presence matters while several short reactions unfold around them.",
+    "take": "The contrast in scale, the relationship of the large figure to the small panels and clear reading order.",
+    "ignore": "Do not copy the source characters, dialogue, events, setting, exact poses or drawing technique.",
+    "avoid": "Do not use when the large figure would reveal a later arrival or drown out an intimate exchange.",
+    "tags": [
+      "scale",
+      "insets",
+      "reactions"
+    ],
+    "source": "Add your own reference and its source",
+    "sourceUrl": "",
+    "status": "active",
+    "referenceAssetIds": [],
+    "artisticPurpose": "Emphasize presence while keeping small reactions readable.",
+    "pacing": "A sustained dominant moment with short reaction beats.",
+    "emotionalEffect": "Scale creates pressure; insets preserve personal reactions.",
+    "compatibility": "Can combine with negative space and overlapping panels when reading order stays clear.",
+    "limitations": "Keep dialogue and important gestures outside inset overlaps."
+  },
+  "images": []
+}

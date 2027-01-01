@@ -4,6 +4,14 @@ import type { Project } from "../../shared/model";
 import { projectSchema } from "../../shared/projectSchema";
 import { atomicWrite } from "./atomicWrite";
 import { migrateProject } from "../../shared/migrateProject";
+async function preserveOriginal(file: string, bytes: string | undefined) {
+  if (!bytes) return;
+  try {
+    await writeFile(file, bytes, { flag: "wx" });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+  }
+}
 export class ProjectRepository {
   private queues = new Map<string, Promise<void>>();
   private revisions = new Map<string, number>();
@@ -16,6 +24,7 @@ export class ProjectRepository {
         current: migrateProject(raw),
         backup: path.join(root, "manifest.previous.json"),
         legacyBytes: raw.schemaVersion === 1 ? bytes : undefined,
+        chatBytes: raw.chat ? bytes : undefined,
       };
     } catch (e) {
       const invalid =
@@ -55,7 +64,8 @@ export class ProjectRepository {
       .then(async () => {
         if (snapshot.revision < (this.revisions.get(root) ?? -1))
           throw Error("STALE_REVISION: проект на диске новее");
-        const { current, backup, legacyBytes } = await this.readCurrent(root);
+        const { current, backup, legacyBytes, chatBytes } =
+          await this.readCurrent(root);
         if (
           current &&
           (snapshot.revision < current.revision ||
@@ -65,15 +75,14 @@ export class ProjectRepository {
           throw Error(
             "STALE_REVISION: другая версия уже сохранена. Откройте проект заново.",
           );
-        if (legacyBytes) {
-          try {
-            await writeFile(path.join(root, "manifest.v1.json"), legacyBytes, {
-              flag: "wx",
-            });
-          } catch (e) {
-            if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
-          }
-        }
+        await preserveOriginal(
+          path.join(root, "manifest.v1.json"),
+          legacyBytes,
+        );
+        await preserveOriginal(
+          path.join(root, "manifest.pre-context.json"),
+          chatBytes,
+        );
         await atomicWrite(
           path.join(root, "manifest.json"),
           JSON.stringify(snapshot, null, 2),

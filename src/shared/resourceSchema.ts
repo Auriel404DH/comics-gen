@@ -92,6 +92,84 @@ export const characterSchema = z
           message: "Повторяющийся референс варианта",
         });
   });
+export const solutionSchema = z
+  .object({
+    id: idSchema,
+    name: z.string().trim().min(1),
+    description: z.string().default(""),
+    type: z
+      .enum([
+        "composition",
+        "angle",
+        "rhythm",
+        "transition",
+        "text",
+        "effect",
+        "mixed",
+      ])
+      .default("composition"),
+    whenToUse: z.string().default(""),
+    artisticPurpose: z.string().default(""),
+    pacing: z.string().default(""),
+    emotionalEffect: z.string().default(""),
+    compatibility: z.string().default(""),
+    limitations: z.string().default(""),
+    take: z.string().default(""),
+    ignore: z.string().default(""),
+    avoid: z.string().default(""),
+    tags: z.array(z.string().trim().min(1)).default([]),
+    source: z.string().default(""),
+    sourceUrl: z.union([z.literal(""), z.url()]).default(""),
+    status: z.enum(["active", "favorite", "archived"]).default("active"),
+    referenceAssetIds: z.array(idSchema).default([]),
+    version: z
+      .object({ id: idSchema, number: z.number().int().positive() })
+      .strict()
+      .optional(),
+  })
+  .strict();
+export type VisualSolution = z.infer<typeof solutionSchema>;
+
+export const solutionDescriptionSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    kind: z.literal("solution"),
+    definition: solutionSchema,
+    references: z
+      .array(
+        z
+          .object({
+            id: idSchema,
+            filename: z
+              .string()
+              .min(1)
+              .refine(
+                (value) => !/[\\/]/.test(value),
+                "Нужно имя файла без пути",
+              ),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(20),
+  })
+  .strict()
+  .superRefine((file, ctx) => {
+    const ids = file.references.map((reference) => reference.id);
+    const names = file.references.map((reference) => reference.filename);
+    if (
+      new Set(ids).size !== ids.length ||
+      new Set(names).size !== names.length ||
+      file.definition.referenceAssetIds.length !== ids.length ||
+      file.definition.referenceAssetIds.some((id) => !ids.includes(id))
+    )
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Референсы описания должны однозначно соответствовать referenceAssetIds",
+      });
+  });
+
 const image = z
   .object({
     id: idSchema,
@@ -119,6 +197,13 @@ export const resourceFileSchema = z
         ...base,
         kind: z.literal("character"),
         definition: characterSchema,
+      })
+      .strict(),
+    z
+      .object({
+        ...base,
+        kind: z.literal("solution"),
+        definition: solutionSchema,
       })
       .strict(),
   ])
@@ -153,6 +238,7 @@ export function copyResource(file: ResourceFile, id: string): ResourceFile {
   const copy = structuredClone(file);
   copy.definition.id = id;
   copy.definition.name += " copy";
+  if (copy.kind === "solution") delete copy.definition.version;
   if (copy.kind === "style") {
     delete copy.definition.version;
     if (copy.definition.profile) copy.definition.profile.id = id;
@@ -165,8 +251,20 @@ export type LibraryItem = {
   name: string;
   description: string;
   builtIn?: boolean;
+  solution?: VisualSolution;
 };
 export function newResource(kind: ResourceKind, id: string): ResourceFile {
+  if (kind === "solution")
+    return resourceFileSchema.parse({
+      schemaVersion: 1,
+      kind,
+      definition: {
+        id,
+        name: "New visual solution",
+        ignore:
+          "Do not copy the source characters, story, dialogue or drawing style.",
+      },
+    });
   if (kind === "style")
     return resourceFileSchema.parse({
       schemaVersion: 1,

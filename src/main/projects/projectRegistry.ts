@@ -1,10 +1,9 @@
-import { app } from "electron";
+import { projectsRoot, projectRegistryFile } from "../dataPaths";
 import { mkdir, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { atomicWrite } from "./atomicWrite";
-export const comicsRoot = () => process.env.COMIC_TEST_ROOT || "C:\\comics";
-const registryFile = () =>
-  path.join(app.getPath("userData"), "comic-library.json");
+export const comicsRoot = projectsRoot;
+const registryFile = projectRegistryFile;
 type Registry = Record<string, { openedAt: string }>;
 async function registry(): Promise<Registry> {
   try {
@@ -17,12 +16,20 @@ async function registry(): Promise<Registry> {
 export async function rememberProject(root: string) {
   const records = await registry();
   records[path.resolve(root)] = { openedAt: new Date().toISOString() };
-  await mkdir(app.getPath("userData"), { recursive: true });
+  await mkdir(path.dirname(registryFile()), { recursive: true });
   await atomicWrite(registryFile(), JSON.stringify(records, null, 2));
 }
 export async function forgetProjects(roots: string[]) {
   const records = await registry();
   for (const root of roots) delete records[path.resolve(root)];
+  await atomicWrite(registryFile(), JSON.stringify(records, null, 2));
+}
+export async function relocateProject(root: string, destination: string) {
+  const records = await registry();
+  records[path.resolve(destination)] = records[path.resolve(root)] ?? {
+    openedAt: new Date().toISOString(),
+  };
+  delete records[path.resolve(root)];
   await atomicWrite(registryFile(), JSON.stringify(records, null, 2));
 }
 export async function knownRoots() {

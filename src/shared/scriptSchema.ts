@@ -68,6 +68,10 @@ const entity = z
     id: idSchema,
     name: z.string().trim().min(1),
     description: z.string(),
+    accentColor: z
+      .string()
+      .regex(/^#[0-9a-f]{6}$/i)
+      .optional(),
   })
   .strict();
 export const storySchema = z

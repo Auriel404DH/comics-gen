@@ -1,3 +1,7 @@
+import { ImageRegion } from "./ImageRegion";
+import { PageInspector, type InspectorTab } from "./PageInspector";
+import { PromptResourceContext } from "./PromptResourceContext";
+import { VisualSolutionPicker } from "./VisualSolutionPicker";
 import { Thumbnail } from "./VisualThumbnail";
 import { SavePageStyle, PromptReferencePicker } from "./VisualResources";
 import { useEffect, useRef, useState } from "react";
@@ -21,17 +25,25 @@ import {
   type Region,
 } from "./pageWorkflow";
 import type { Run } from "../setup/Setup";
-import { PageFinalState, WorkingScript } from "./WorkingScript";
+import { WorkingScript } from "./WorkingScript";
+import { ContinuityPanel, PromptContinuityNotice } from "./ContinuityPanel";
+import { PageTextControls } from "./PageTextControls";
+import { TextLayerOverlay } from "./TextLayerOverlay";
+import type { PageLettering } from "../../shared/pageLettering";
+import { pageLettering } from "../../shared/scriptLettering";
+import { VersionComparison } from "./VersionComparison";
 function ImageView({
   asset,
   editing,
   region,
   onRegion,
+  overlay,
 }: {
   asset: Asset;
   editing: boolean;
   region?: Region;
   onRegion: (region?: Region) => void;
+  overlay?: React.ReactNode;
 }) {
   const src = useAsset(asset),
     [zoom, setZoom] = useState(100),
@@ -106,16 +118,9 @@ function ImageView({
             <p>Загрузка изображения…</p>
           )}
           {editing && region && (
-            <div
-              className="edit-region"
-              style={{
-                left: `${region.x * 100}%`,
-                top: `${region.y * 100}%`,
-                width: `${region.width * 100}%`,
-                height: `${region.height * 100}%`,
-              }}
-            />
+            <ImageRegion className="edit-region" region={region} />
           )}
+          {src && overlay}
         </div>
       </div>
     </>
@@ -528,6 +533,7 @@ function PromptOutput({
         Скопировать запрос
       </button>
       {copied && <small role="status">Запрос скопирован</small>}
+      <PromptResourceContext prompt={prompt} />
       <details>
         <summary>Текст запроса</summary>
         <textarea
@@ -547,7 +553,9 @@ function PromptOutput({
             <div className="attachment" key={id} title={id}>
               <Thumbnail asset={p.assets[id]} />
               <span>
-                {p.style.exampleAssetIds.includes(id)
+                {(prompt.resourceContext?.style.exampleAssetIds ?? []).includes(
+                  id,
+                )
                   ? "Пример стиля"
                   : "Референс"}{" "}
                 {index + 1}
@@ -584,10 +592,13 @@ export function VisualWorkspace({
   const items = references
     ? entities.map((e) => p.references[e.id])
     : includedPages(p);
+  const [propertyTab, setPropertyTab] = useState<InspectorTab>("page");
   const [selectedId, setSelectedId] = useState<string | undefined>(
       items[0]?.id,
     ),
     [editing, setEditing] = useState(false),
+    [comparing, setComparing] = useState(false),
+    [textLayerId, setTextLayerId] = useState<string>(),
     [region, setRegion] = useState<Region>(),
     [instruction, setInstruction] = useState(""),
     [promptId, setPromptId] = useState<string>(),
@@ -597,6 +608,7 @@ export function VisualWorkspace({
     current = visual && activeVersion(visual);
   const entity = entities.find((e) => e.id === visual?.id);
   useEffect(() => {
+    setTextLayerId(undefined);
     setEditing(false);
     setRegion(undefined);
     setInstruction("");
@@ -623,6 +635,17 @@ export function VisualWorkspace({
       work(getVisual(q), q);
       return q;
     });
+  const updateLettering = (lettering: PageLettering) =>
+    update((v) => {
+      const version = activeVersion(v)!;
+      if (!version) {
+        v.letteringPlan = lettering;
+        return;
+      }
+      version.textMode = lettering.textMode;
+      version.textLayers = lettering.textLayers;
+      version.approved = false;
+    });
   const prompt =
     visual.prompts.find((v) => v.id === promptId) ??
     visual.prompts.find((v) => v.id === visual.pendingPromptId) ??
@@ -641,7 +664,10 @@ export function VisualWorkspace({
         promptRefs,
       ).id;
     });
-    if (ok) setPromptId(id);
+    if (ok) {
+      setPromptId(id);
+      setPropertyTab("prompt");
+    }
   };
   return (
     <main className="visual-workspace">
@@ -676,6 +702,28 @@ export function VisualWorkspace({
             editing={editing}
             region={region}
             onRegion={setRegion}
+            overlay={
+              !references && (
+                <TextLayerOverlay
+                  page={current}
+                  asset={p.assets[current.assetId]}
+                  selectedId={textLayerId}
+                  onSelect={(id) => {
+                    setTextLayerId(id);
+                    setPropertyTab("text");
+                  }}
+                  editing={editing}
+                  onChange={(layer) =>
+                    updateLettering({
+                      ...current,
+                      textLayers: current.textLayers?.map((item) =>
+                        item.id === layer.id ? layer : item,
+                      ),
+                    })
+                  }
+                />
+              )
+            }
           />
         ) : (
           <div className="empty-state">
@@ -688,126 +736,246 @@ export function VisualWorkspace({
           </div>
         )}
       </section>
-      <aside className="page-properties">
-        <h2>{entity?.name ?? `Страница ${items.indexOf(visual) + 1}`}</h2>
-        {entity && <p>{entity.description}</p>}
-        <section
-          className="property-section"
-          aria-label="Сценарий и постановка"
-        >
-          <h3>Сценарий и постановка</h3>
-          <PageScript p={p} id={visual.id} />
-          {!references && (
-            <>
-              <WorkingScript key={p.id} p={p} />
-              <details>
-                <summary>Порядок страницы</summary>
-                <PageOrderControls p={p} visual={visual} />
-              </details>
-              <label>
-                Действия и пожелания страницы · English
-                <textarea
-                  value={visual.brief ?? ""}
-                  onChange={(e) =>
-                    update((v) => {
-                      v.brief = e.target.value;
-                    })
-                  }
-                />
-              </label>
-            </>
-          )}
-        </section>
-        <section className="property-section" aria-label="Запрос для ChatGPT">
-          <h3>Запрос для ChatGPT</h3>
-          <StyleExport p={p} run={run} />
-          <PromptReferencePicker
-            p={p}
-            currentAssetId={current?.assetId}
-            selected={promptRefs}
-            onChange={setPromptRefs}
-          />
-          <button
-            className="prepare-prompt"
-            disabled={!ready}
-            onClick={() => generate("generate")}
-          >
-            Подготовить промпт
-          </button>
-          <PromptOutput prompt={prompt} p={p} run={run} />
-        </section>
-        <section className="property-section" aria-label="Результат и правки">
-          <h3>Результат и правки</h3>
-          <button
-            className="import-result"
-            onClick={() =>
-              void run(async () => {
-                const asset = await window.comics.importImage();
-                if (asset) update((v, q) => addImage(q, v, asset, !references));
-              })
-            }
-          >
-            Импортировать {current ? "новую версию" : "изображение"}
-          </button>
-          {current && (
-            <>
+      <PageInspector
+        title={entity?.name ?? `Страница ${items.indexOf(visual) + 1}`}
+        version={
+          current
+            ? `Версия ${visual.versions.indexOf(current) + 1} из ${visual.versions.length}`
+            : "Изображение ещё не добавлено"
+        }
+        status={versionStatus(visual)}
+        active={propertyTab}
+        onChange={setPropertyTab}
+        actions={
+          <>
+            <div className="inspector-action-row">
               <button
-                className={current.approved ? undefined : "primary"}
+                className="import-result"
                 onClick={() =>
-                  update((v) => {
-                    activeVersion(v)!.approved = !current.approved;
+                  void run(async () => {
+                    const asset = await window.comics.importImage();
+                    if (asset)
+                      update((v, q) => addImage(q, v, asset, !references));
                   })
                 }
               >
-                {current.approved ? "Снять утверждение" : "Утвердить версию"}
+                Импортировать {current ? "новую версию" : "изображение"}
               </button>
-              <label>
-                Заметка к версии
-                <input
-                  value={current.note ?? ""}
-                  onChange={(e) =>
+              {current && (
+                <button
+                  onClick={() =>
                     update((v) => {
-                      activeVersion(v)!.note = e.target.value;
+                      activeVersion(v)!.approved = !current.approved;
                     })
                   }
-                />
-              </label>
-              {!references && (
-                <PageFinalState
-                  visual={visual}
-                  onChange={(value) =>
-                    update((v) => {
-                      activeVersion(v)!.finalState = value;
-                    })
-                  }
-                />
+                >
+                  {current.approved ? "Снять утверждение" : "Утвердить версию"}
+                </button>
               )}
-              <SavePageStyle
-                key={resourcesKey}
-                assetId={current.assetId}
-                run={run}
-              />
-              <EditControls
-                ready={ready}
-                instruction={instruction}
-                setInstruction={setInstruction}
-                editing={editing}
-                setEditing={setEditing}
-                region={region}
-                setRegion={setRegion}
-                onGenerate={generate}
-              />
-            </>
-          )}
-        </section>
-        <VisualHistory
+            </div>
+          </>
+        }
+        panels={[
+          {
+            id: "page",
+            label: "Страница",
+            content: (
+              <>
+                {entity && (
+                  <p className="inspector-description">{entity.description}</p>
+                )}
+                <section
+                  className="property-section"
+                  aria-label="Сценарий и постановка"
+                >
+                  <h3>Сценарий и постановка</h3>
+                  <PageScript p={p} id={visual.id} />
+                  {!references && (
+                    <>
+                      <WorkingScript key={p.id} p={p} />
+                      <details>
+                        <summary>Порядок страницы</summary>
+                        <PageOrderControls p={p} visual={visual} />
+                      </details>
+                      <label>
+                        Действия и пожелания страницы · English
+                        <textarea
+                          value={visual.brief ?? ""}
+                          onChange={(e) =>
+                            update((v) => {
+                              v.brief = e.target.value;
+                            })
+                          }
+                        />
+                      </label>
+                    </>
+                  )}
+                </section>
+                <section
+                  className="property-section"
+                  aria-label="Результат и правки"
+                >
+                  <h3>Результат и правки</h3>
+                  {current && (
+                    <>
+                      <label>
+                        Заметка к версии
+                        <input
+                          value={current.note ?? ""}
+                          onChange={(e) =>
+                            update((v) => {
+                              activeVersion(v)!.note = e.target.value;
+                            })
+                          }
+                        />
+                      </label>
+                      <SavePageStyle
+                        key={resourcesKey}
+                        assetId={current.assetId}
+                        run={run}
+                      />
+                      <EditControls
+                        ready={ready}
+                        instruction={instruction}
+                        setInstruction={setInstruction}
+                        editing={editing}
+                        setEditing={setEditing}
+                        region={region}
+                        setRegion={setRegion}
+                        onGenerate={generate}
+                      />
+                    </>
+                  )}
+                </section>
+              </>
+            ),
+          },
+          ...(!references
+            ? [
+                {
+                  id: "text" as const,
+                  label: "Текст",
+                  content: (
+                    <>
+                      {!references && (
+                        <PageTextControls
+                          key={current?.id ?? visual.id}
+                          page={pageLettering(visual)}
+                          asset={
+                            current ? p.assets[current.assetId] : undefined
+                          }
+                          selectedId={textLayerId}
+                          onSelect={setTextLayerId}
+                          onChange={updateLettering}
+                          pageId={visual.id}
+                          run={run}
+                          project={p}
+                          visual={visual}
+                          onAccent={(id, color) =>
+                            changeProject((project) => {
+                              project.story.characters.find(
+                                (character) => character.id === id,
+                              )!.accentColor = color;
+                              return project;
+                            })
+                          }
+                        />
+                      )}
+                    </>
+                  ),
+                },
+                {
+                  id: "continuity" as const,
+                  label: "Переход",
+                  content: (
+                    <ContinuityPanel
+                      key={visual.id}
+                      project={p}
+                      visual={visual}
+                    />
+                  ),
+                },
+              ]
+            : []),
+          {
+            id: "prompt",
+            label: "Запрос",
+            content: (
+              <>
+                <section
+                  className="property-section"
+                  aria-label="Запрос для ChatGPT"
+                >
+                  <h3>Запрос для ChatGPT</h3>
+                  <StyleExport p={p} run={run} />
+                  {!references && (
+                    <VisualSolutionPicker p={p} visual={visual} run={run} />
+                  )}
+                  <PromptReferencePicker
+                    p={p}
+                    currentAssetId={current?.assetId}
+                    selected={promptRefs}
+                    onChange={setPromptRefs}
+                  />
+                  <button
+                    className="prepare-prompt"
+                    disabled={!ready}
+                    onClick={() => generate("generate")}
+                  >
+                    Подготовить промпт
+                  </button>
+                  <PromptOutput prompt={prompt} p={p} run={run} />
+                  {!references && (
+                    <PromptContinuityNotice
+                      project={p}
+                      visual={visual}
+                      prompt={prompt}
+                    />
+                  )}
+                </section>
+              </>
+            ),
+          },
+          {
+            id: "history",
+            label: "Версии",
+            content: (
+              <>
+                <VisualHistory
+                  visual={visual}
+                  promptId={prompt?.id}
+                  onVersion={(id) =>
+                    update((target) => selectVersion(target, id))
+                  }
+                  onPrompt={(id) => {
+                    setPromptId(id);
+                    setPropertyTab("prompt");
+                  }}
+                  run={run}
+                />
+                <button
+                  disabled={visual.versions.length < 2}
+                  onClick={() => setComparing(true)}
+                >
+                  Сравнить версии
+                </button>
+              </>
+            ),
+          },
+        ]}
+      />
+      {comparing && (
+        <VersionComparison
+          key={visual.id}
+          project={p}
           visual={visual}
-          promptId={prompt?.id}
-          onVersion={(id) => update((target) => selectVersion(target, id))}
-          onPrompt={setPromptId}
-          run={run}
+          onClose={() => setComparing(false)}
+          onActivate={(id) => {
+            update((target) => selectVersion(target, id));
+            setComparing(false);
+          }}
         />
-      </aside>
+      )}
     </main>
   );
 }

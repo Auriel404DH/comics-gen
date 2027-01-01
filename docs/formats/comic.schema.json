@@ -51,9 +51,17 @@
               },
               "description": {
                 "type": "string"
+              },
+              "accentColor": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
               }
             },
-            "required": ["id", "name", "description"],
+            "required": [
+              "id",
+              "name",
+              "description"
+            ],
             "additionalProperties": false
           }
         },
@@ -74,14 +82,24 @@
               },
               "description": {
                 "type": "string"
+              },
+              "accentColor": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
               }
             },
-            "required": ["id", "name", "description"],
+            "required": [
+              "id",
+              "name",
+              "description"
+            ],
             "additionalProperties": false
           }
         }
       },
-      "required": ["title"],
+      "required": [
+        "title"
+      ],
       "additionalProperties": false
     },
     "pages": {
@@ -182,7 +200,11 @@
                         "pattern": "^[A-Za-z0-9_-]+$"
                       }
                     },
-                    "required": ["id", "kind", "text"],
+                    "required": [
+                      "id",
+                      "kind",
+                      "text"
+                    ],
                     "additionalProperties": false
                   }
                 },
@@ -220,7 +242,11 @@
                       },
                       "intensity": {
                         "type": "string",
-                        "enum": ["subtle", "moderate", "strong"]
+                        "enum": [
+                          "subtle",
+                          "moderate",
+                          "strong"
+                        ]
                       },
                       "textId": {
                         "type": "string",
@@ -246,11 +272,15 @@
                           }
                         },
                         "then": {
-                          "required": ["textId"]
+                          "required": [
+                            "textId"
+                          ]
                         },
                         "else": {
                           "not": {
-                            "required": ["textId"]
+                            "required": [
+                              "textId"
+                            ]
                           }
                         }
                       }
@@ -258,16 +288,27 @@
                   }
                 }
               },
-              "required": ["id", "action"],
+              "required": [
+                "id",
+                "action"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["id", "frames"],
+        "required": [
+          "id",
+          "frames"
+        ],
         "additionalProperties": false
       }
     }
   },
-  "required": ["schemaVersion", "scenarioId", "story", "pages"],
+  "required": [
+    "schemaVersion",
+    "scenarioId",
+    "story",
+    "pages"
+  ],
   "additionalProperties": false
 }

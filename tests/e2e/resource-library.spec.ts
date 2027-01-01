@@ -1,5 +1,6 @@
 import { chromium, expect, test } from "@playwright/test";
 import { preview } from "vite";
+import { createProject, emptyVisual } from "../../src/shared/model";
 
 test("opens standalone libraries and edits structured JSON without losing unsaved changes", async () => {
   const server = await preview({
@@ -16,8 +17,18 @@ test("opens standalone libraries and edits structured JSON without losing unsave
     const page = await browser.newPage();
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.addInitScript(() => {
+    const sample = createProject();
+    sample.setup = "ready";
+    sample.pages = [
+      {
+        ...emptyVisual("page-one"),
+        brief: "A quiet reaction and a large silhouette",
+      },
+    ];
+    await page.addInitScript((sample: any) => {
+      let currentProject = sample;
       const files = new Map<string, any>();
+      const histories = new Map<string, any[]>();
       Object.defineProperty(window, "comics", {
         value: {
           onBeforeClose: () => {},
@@ -26,20 +37,60 @@ test("opens standalone libraries and edits structured JSON without losing unsave
           listResources: async (kind: string) =>
             [...files.values()]
               .filter((file) => file.kind === kind)
-              .map((file) => ({ kind, ...file.definition })),
+              .map((file) => ({
+                kind,
+                ...file.definition,
+                solution:
+                  file.kind === "solution" ? file.definition : undefined,
+              })),
           readResource: async (_kind: string, id: string) =>
             structuredClone(files.get(id)),
           listStyleHistory: async () => [],
+          listSolutionHistory: async (id: string) =>
+            (histories.get(id) ?? []).map((file) => ({
+              ...file.definition.version,
+              createdAt: "",
+              note: "Saved",
+            })),
+          readSolutionVersion: async (id: string, versionId: string) =>
+            structuredClone(
+              histories
+                .get(id)!
+                .find((file) => file.definition.version.id === versionId),
+            ),
           listStyles: async () => [],
+          createProject: async () => structuredClone(currentProject),
+          saveProject: async (project: any) => {
+            currentProject = structuredClone(project);
+          },
+          selectLibrarySolution: async (id: string, pageId: string) => {
+            const project = structuredClone(currentProject);
+            project.pages.find(
+              (page: any) => page.id === pageId,
+            ).visualSolutions = [structuredClone(files.get(id).definition)];
+            project.revision++;
+            currentProject = project;
+            return structuredClone(project);
+          },
           saveResource: async (file: any) => {
-            files.set(file.definition.id, structuredClone(file));
-            return file;
+            const saved = structuredClone(file);
+            if (saved.kind === "solution") {
+              const history = histories.get(saved.definition.id) ?? [];
+              saved.definition.version = {
+                id: `version-${history.length + 1}`,
+                number: history.length + 1,
+              };
+              history.push(structuredClone(saved));
+              histories.set(saved.definition.id, history);
+            }
+            files.set(saved.definition.id, saved);
+            return structuredClone(saved);
           },
           deleteResource: async (_kind: string, id: string) => files.delete(id),
           exportResource: async () => true,
         },
       });
-    });
+    }, sample);
     await page.goto("http://127.0.0.1:4193");
     await page
       .getByRole("button", { name: "Библиотека стилей", exact: true })
@@ -96,6 +147,146 @@ test("opens standalone libraries and edits structured JSON without losing unsave
       .click();
     await expect(
       page.getByText("Библиотека пока пуста.", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Визуальные решения", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", {
+        name: "Библиотека визуальных решений",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Создать визуальное решение", exact: true })
+      .click();
+    const solution = JSON.parse(await editor.inputValue());
+    solution.definition.name = "Tall figure with reaction insets";
+    solution.definition.take =
+      "A large silhouette anchors smaller adjacent panels";
+    solution.definition.ignore = "Source cast and drawing technique";
+    solution.definition.tags = ["scale", "reaction"];
+    solution.definition.status = "favorite";
+    await editor.fill(JSON.stringify(solution));
+    await expect(
+      page.getByRole("button", { name: "Мои комиксы", exact: true }),
+    ).toBeDisabled();
+    await page
+      .getByRole("button", { name: "Сохранить JSON", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", {
+        name: solution.definition.name,
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Экспортировать JSON", exact: true }),
+    ).toBeEnabled();
+    const search = page.getByRole("searchbox", { name: "Поиск приёмов" });
+    await search.fill("REACTION scale");
+    await expect(
+      page.getByText("Найдено: 1 из 1", { exact: true }),
+    ).toBeVisible();
+    await search.fill("missing");
+    await expect(
+      page.getByText("Найдено: 0 из 1", { exact: true }),
+    ).toBeVisible();
+    await search.fill("");
+    await page
+      .getByRole("combobox", { name: "Тип приёма", exact: true })
+      .selectOption("angle");
+    await expect(
+      page.getByText("Найдено: 0 из 1", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("combobox", { name: "Тип приёма", exact: true })
+      .selectOption("composition");
+    await page
+      .getByRole("combobox", { name: "Статус карточки", exact: true })
+      .selectOption("favorite");
+    await expect(
+      page.getByText("Найдено: 1 из 1", { exact: true }),
+    ).toBeVisible();
+    const revision = JSON.parse(await editor.inputValue());
+    revision.definition.take = "A diagonal transition";
+    await editor.fill(JSON.stringify(revision));
+    await page
+      .getByRole("button", { name: "Сохранить JSON", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", {
+        name: "История карточки · версия 2",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Посмотреть версию 1", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Восстановить в черновик", exact: true })
+      .click();
+    expect(JSON.parse(await editor.inputValue()).definition.take).toBe(
+      solution.definition.take,
+    );
+    await expect(
+      page.getByRole("button", { name: "Мои комиксы", exact: true }),
+    ).toBeDisabled();
+    await page
+      .getByRole("button", { name: "Сохранить JSON", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", {
+        name: "История карточки · версия 3",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Стили", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Библиотека стилей", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Мои комиксы", exact: true })
+      .click();
+    await page.getByRole("button", { name: /Создать комикс/ }).click();
+    await page.getByRole("button", { name: "Страницы", exact: true }).click();
+    await page.getByRole("tab", { name: "Запрос", exact: true }).click();
+    await page.getByText("Визуальные решения · 0", { exact: true }).click();
+    await page
+      .getByRole("button", { name: "Подобрать приёмы", exact: true })
+      .click();
+    const apply = page.getByRole("button", {
+      name: `Применить «${solution.definition.name}»`,
+      exact: true,
+    });
+    await expect(apply).toBeVisible();
+    await expect(
+      page.getByText("Визуальные решения · 0", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", {
+        name: `Не предлагать «${solution.definition.name}» на этой странице`,
+        exact: true,
+      })
+      .click();
+    await expect(apply).toHaveCount(0);
+    await page.getByText("Исключённые приёмы · 1", { exact: true }).click();
+    await page
+      .getByRole("button", { name: "Вернуть в подбор", exact: true })
+      .click();
+    await expect(apply).toBeVisible();
+    await page
+      .getByRole("checkbox", {
+        name: "Предлагать приёмы автоматически",
+        exact: true,
+      })
+      .check();
+    await apply.click();
+    await expect(
+      page.getByText("Визуальные решения · 1", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Убрать со страницы", exact: true }),
     ).toBeVisible();
     expect(errors).toEqual([]);
   } finally {

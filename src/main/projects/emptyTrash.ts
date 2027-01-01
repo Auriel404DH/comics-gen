@@ -4,6 +4,7 @@ import path from "node:path";
 import { comicsRoot, forgetProjects } from "./projectRegistry";
 import { scanProjects } from "./scanProjects";
 import { repository, activeRoot, setActiveRoot } from "./projectSession";
+import { isProjectFolderName } from "./projectFolder";
 
 async function managedFolder(root: string, id: string) {
   const base = await realpath(comicsRoot()),
@@ -15,7 +16,7 @@ async function managedFolder(root: string, id: string) {
   if (
     (await lstat(root)).isSymbolicLink() ||
     !same(path.dirname(target), base) ||
-    !same(path.basename(target), id)
+    !isProjectFolderName(path.basename(target), id)
   )
     throw Error(
       "Папка находится вне управляемого хранилища. Её можно удалить вручную.",

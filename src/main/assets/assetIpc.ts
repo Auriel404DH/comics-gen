@@ -1,3 +1,4 @@
+import { projectExportsRoot } from "../dataPaths";
 import { decodeImage } from "./imageInfo";
 import { ipcMain, dialog, shell } from "electron";
 import {
@@ -77,7 +78,7 @@ export function registerAssetIpc() {
       definition: project.style,
       images,
     });
-    const exportsRoot = path.join(requireRoot(), "exports");
+    const exportsRoot = projectExportsRoot(project.id, requireRoot());
     await mkdir(exportsRoot, { recursive: true });
     const folder = await mkdtemp(path.join(exportsRoot, "style-"));
     const filename = path.join(folder, `${project.style.id}.style.json`);

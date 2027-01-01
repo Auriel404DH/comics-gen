@@ -47,12 +47,13 @@ test("creates a comic from idea to approved pages, survives restart, reuses its 
     ],
   };
   const executablePath = path.resolve(
-    "out/Comic Studio-win32-x64/Comic Studio.exe",
+    "node_modules/electron/dist/electron.exe",
   );
   const launch = () =>
     electron.launch({
       executablePath,
 
+      args: [path.resolve(".")],
       env: { ...process.env, COMIC_TEST_ROOT: root },
     });
   let app: Awaited<ReturnType<typeof launch>> | undefined;
@@ -105,6 +106,8 @@ test("creates a comic from idea to approved pages, survives restart, reuses its 
           filePaths: [input],
         });
       }, file);
+    await page.getByRole("button", { name: "Персонажи", exact: true }).click();
+    await page.getByRole("tab", { name: "Запрос", exact: true }).click();
     await page
       .getByRole("button", { name: "Подготовить промпт", exact: true })
       .click();
@@ -120,6 +123,7 @@ test("creates a comic from idea to approved pages, survives restart, reuses its 
       .getByRole("button", { name: "Утвердить версию", exact: true })
       .click();
     await page.getByRole("button", { name: "Страницы", exact: true }).click();
+    await page.getByRole("tab", { name: "Запрос", exact: true }).click();
     await page
       .getByRole("button", { name: "Подготовить промпт", exact: true })
       .click();
@@ -130,6 +134,7 @@ test("creates a comic from idea to approved pages, survives restart, reuses its 
     await page
       .getByRole("button", { name: "Утвердить версию", exact: true })
       .click();
+    await page.getByRole("tab", { name: "Страница", exact: true }).click();
     await page.getByLabel("Выделить область исправления").check();
     await page.getByLabel("X %", { exact: true }).fill("10");
     await page.getByLabel("Y %", { exact: true }).fill("10");
@@ -142,12 +147,16 @@ test("creates a comic from idea to approved pages, survives restart, reuses its 
     await expect(page.getByLabel("Подготовленный промпт")).toHaveValue(
       /Return the entire corrected image/,
     );
+    await page.getByRole("tab", { name: "Переход", exact: true }).click();
     await page
       .getByLabel("Фактическое состояние в конце страницы — English")
       .fill("The lantern is raised; his left hand is empty.");
+    await page.getByRole("tab", { name: "Страница", exact: true }).click();
     await page.getByText("Обновить рабочий сценарий", { exact: true }).click();
     const workingScript = page.getByLabel("Рабочий сценарий JSON");
-    await workingScript.fill(await workingScript.inputValue());
+    const revisedScript = JSON.parse(await workingScript.inputValue());
+    revisedScript.story.details = "Preserve the raised lantern between pages.";
+    await workingScript.fill(JSON.stringify(revisedScript));
     await page
       .getByRole("button", { name: "Сохранить рабочий сценарий", exact: true })
       .click();
@@ -155,6 +164,7 @@ test("creates a comic from idea to approved pages, survives restart, reuses its 
     await page
       .getByRole("button", { name: "Импортировать новую версию", exact: true })
       .click();
+    await page.getByRole("tab", { name: "Версии", exact: true }).click();
     await page.getByText("Версии · 2", { exact: true }).click();
     await page
       .getByRole("button", { name: "Версия 1 · утверждена", exact: true })
@@ -179,6 +189,9 @@ test("creates a comic from idea to approved pages, survives restart, reuses its 
     await page
       .getByRole("button", { name: "Мои комиксы", exact: true })
       .click();
+    await expect(
+      page.getByRole("heading", { name: "Мои комиксы", exact: true }),
+    ).toBeVisible();
     const folders = (await readdir(root, { withFileTypes: true })).filter(
       (d) => d.isDirectory() && !d.name.startsWith("."),
     );

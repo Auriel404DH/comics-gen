@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createProject, emptyVisual } from "./model";
 import { projectSchema, assetSchema } from "./projectSchema";
 import { idSchema, scriptSchema, styleSchema } from "./scriptSchema";
+import { contextBriefSchema } from "./contextBrief";
 const entity = z.object({
   id: idSchema,
   name: z.string(),
@@ -50,8 +51,16 @@ const legacySchema = z.object({
   library: projectSchema.shape.library.optional(),
 });
 export function migrateProject(raw: unknown) {
-  if ((raw as { schemaVersion?: unknown })?.schemaVersion !== 1)
-    return projectSchema.parse(raw);
+  if ((raw as { schemaVersion?: unknown })?.schemaVersion !== 1) {
+    const project = projectSchema.parse(raw);
+    const previous = z
+      .object({
+        chat: z.object({ brief: contextBriefSchema.optional() }).optional(),
+      })
+      .parse(raw);
+    project.contextBrief ??= previous.chat?.brief;
+    return projectSchema.parse(project);
+  }
   const old = legacySchema.parse(raw),
     p = createProject();
   p.id = old.id;

@@ -1,4 +1,5 @@
 import { dialog, ipcMain } from "electron";
+import { registerProjectResourceIpc } from "./projectResources";
 import { readFile, stat } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -27,11 +28,28 @@ import { registerCharacterVariantIpc } from "./characterVariantIpc";
 import { readResourceFile, writeResourceFile } from "./resourceDialogs";
 import { registerStyleEvolutionIpc } from "./styleEvolutionIpc";
 
-const kindSchema = z.enum(["style", "character"]);
+import {
+  listSolutionEntries,
+  removeSolutionDefinition,
+  selectLibrarySolution,
+  getSolutionEntry,
+  solutionHistory,
+} from "./solutionRepository";
+import { idSchema } from "../../shared/scriptSchema";
+
+const kindSchema = z.enum(["style", "character", "solution"]);
 async function listResources(
   kind: ResourceKind,
   includeHidden = false,
 ): Promise<LibraryItem[]> {
+  if (kind === "solution")
+    return (await listSolutionEntries()).map((entry) => ({
+      kind,
+      id: entry.solution.id,
+      name: entry.solution.name,
+      description: entry.solution.description,
+      solution: entry.solution,
+    }));
   if (kind === "style")
     return (await listStyleEntries(includeHidden)).map((entry) => ({
       kind,
@@ -103,7 +121,7 @@ async function addExample(raw: unknown, variantId?: string) {
       dataUrl: await encodeReference(await limitedRead(filename)),
     });
     if (file.kind === "style") file.definition.exampleAssetIds.push(id);
-    else if (variantId) {
+    else if (file.kind === "character" && variantId) {
       const variant = file.definition.styleVariants?.find(
         (item) => item.id === variantId,
       );
@@ -114,6 +132,23 @@ async function addExample(raw: unknown, variantId?: string) {
   return resourceFileSchema.parse(file);
 }
 export function registerResourceIpc() {
+  registerProjectResourceIpc();
+  ipcMain.handle("solutions:history", async (_e, id: unknown) =>
+    solutionHistory(await getSolutionEntry(idSchema.parse(id))).map((item) => ({
+      id: item.solution.version!.id,
+      number: item.solution.version!.number,
+      createdAt: item.createdAt,
+      note: item.note,
+    })),
+  );
+  ipcMain.handle(
+    "solutions:read-version",
+    (_e, id: unknown, versionId: unknown) =>
+      readResource("solution", idSchema.parse(id), idSchema.parse(versionId)),
+  );
+  ipcMain.handle("solutions:select", (_e, id: unknown, pageId: unknown) =>
+    selectLibrarySolution(idSchema.parse(id), idSchema.parse(pageId)),
+  );
   registerStyleEvolutionIpc();
   registerCharacterVariantIpc();
   ipcMain.handle("resources:list", (_e, kind: unknown) =>
@@ -158,6 +193,7 @@ export function registerResourceIpc() {
     });
     if (result.response !== 1) return false;
     if (type === "style") await removeStyleDefinition(id);
+    else if (type === "solution") await removeSolutionDefinition(id);
     else await removeCharacterDefinition(id);
     return true;
   });

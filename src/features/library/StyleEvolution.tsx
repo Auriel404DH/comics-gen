@@ -1,10 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ResourceFile } from "../../shared/resourceSchema";
-import {
-  styleResourceChanges,
-  type StyleRevision,
-} from "../../shared/styleEvolution";
-import { showError } from "../projects/projectStore";
+import { styleResourceChanges } from "../../shared/styleEvolution";
+import { useResourceHistory } from "./useResourceHistory";
 import type { Run } from "../setup/Setup";
 
 export function StyleEvolution({
@@ -29,21 +26,8 @@ export function StyleEvolution({
   run: Run;
 }) {
   const [goal, setGoal] = useState(""),
-    [history, setHistory] = useState<StyleRevision[]>([]),
     [preview, setPreview] = useState<ResourceFile>();
-  useEffect(() => {
-    if (!saved) return;
-    let active = true;
-    void window.comics
-      .listStyleHistory(initial.definition.id)
-      .then((items) => {
-        if (active) setHistory(items);
-      })
-      .catch(showError);
-    return () => {
-      active = false;
-    };
-  }, [saved, initial.definition.id]);
+  const history = useResourceHistory("style", initial.definition.id, saved);
   if (initial.kind !== "style") return null;
   const changes =
     current?.kind === "style"

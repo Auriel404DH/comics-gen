@@ -4,10 +4,14 @@ import path from "node:path";
 import { repository, requireRoot, setActiveRoot } from "./projectSession";
 import { comicsRoot, rememberProject } from "./projectRegistry";
 import { createProject, type Project } from "../../shared/model";
+import { projectFolderName, renameProjectFolder } from "./projectFolder";
 export function registerProjectIpc() {
   ipcMain.handle("project:create", async () => {
     const p = createProject();
-    const root = path.join(comicsRoot(), p.id);
+    const root = path.join(
+      comicsRoot(),
+      projectFolderName(p.story.title, p.id),
+    );
     await mkdir(root, { recursive: true });
     if ((await readdir(root)).includes("manifest.json"))
       throw Error(
@@ -33,6 +37,7 @@ export function registerProjectIpc() {
     const existing = await repository.load(root);
     if (p.id !== existing.id) throw Error("Неверный проект");
     await repository.save(root, p);
+    setActiveRoot(await renameProjectFolder(root, p.story.title, p.id));
   });
   ipcMain.handle("script:read", async () => {
     const r = await dialog.showOpenDialog({

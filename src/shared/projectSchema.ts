@@ -1,6 +1,17 @@
-import { characterSchema } from "./resourceSchema";
+import { characterSchema, solutionSchema } from "./resourceSchema";
 import { characterAssetIds } from "./characterVariants";
 import { z } from "zod";
+import { pageLetteringSchema } from "./pageLettering";
+import { publicationSchema, coverSettingsSchema } from "./publicationSchema";
+import { resourceContextSchema } from "./libraryResources";
+import { contextBriefSchema } from "./contextBrief";
+import { regionSchema } from "./imageRegion";
+export { regionSchema } from "./imageRegion";
+import {
+  continuityMemorySchema,
+  continuityReviewSchema,
+  continuitySnapshotSchema,
+} from "./continuitySchema";
 import {
   idSchema,
   ideaSchema,
@@ -28,18 +39,11 @@ export const assetSchema = z.object({
   thumbnailPath: safePath.optional(),
   editorPath: safePath.optional(),
 });
-export const regionSchema = z
-  .object({
-    x: z.number().min(0).max(1),
-    y: z.number().min(0).max(1),
-    width: z.number().positive().max(1),
-    height: z.number().positive().max(1),
-  })
-  .refine(
-    (r) => r.x + r.width <= 1.00001 && r.y + r.height <= 1.00001,
-    "Область за пределами изображения",
-  );
 const prompt = z.object({
+  resourceContext: resourceContextSchema.optional(),
+  coverPlan: z.string().optional(),
+  continuity: continuitySnapshotSchema.optional(),
+  letteringPlan: pageLetteringSchema.optional(),
   id: idSchema,
   text: z.string(),
   createdAt: z.string(),
@@ -56,15 +60,28 @@ export const visualSchema = z
     id: idSchema,
     excluded: z.boolean().optional(),
     brief: z.string().optional(),
+    visualSolutions: z.array(solutionSchema).optional(),
+    letteringPlan: pageLetteringSchema.optional(),
+    continuityReview: continuityReviewSchema.optional(),
+    continuityTransition: z.string().max(8000).optional(),
+    solutionPreferences: z
+      .object({
+        autoSuggest: z.boolean().default(false),
+        excludedIds: z.array(idSchema).default([]),
+        purpose: z.string().max(2000).default(""),
+      })
+      .optional(),
     versions: z.array(
       z.object({
         id: idSchema,
         assetId: idSchema,
+        ...pageLetteringSchema.shape,
         createdAt: z.string(),
         styleId: idSchema.optional(),
         promptId: idSchema.optional(),
         approved: z.boolean(),
         finalState: z.string().optional(),
+        endMemory: continuityMemorySchema.optional(),
         note: z.string().optional(),
         sourceVersionId: idSchema.optional(),
       }),
@@ -106,6 +123,7 @@ export const visualSchema = z
   });
 const projectDataSchema = z.object({
   schemaVersion: z.literal(2),
+  contextBrief: contextBriefSchema.optional(),
   id: idSchema,
   revision: z.number().int().nonnegative(),
   story: storySchema,
@@ -116,7 +134,11 @@ const projectDataSchema = z.object({
   script: scriptSchema.nullable(),
   references: z.record(z.string(), visualSchema),
   characterDesigns: z.record(z.string(), characterSchema).optional(),
+  characterLibraryIds: z.record(idSchema, idSchema).optional(),
   pages: z.array(visualSchema),
+  cover: visualSchema.optional(),
+  publication: publicationSchema.optional(),
+  coverSettings: coverSettingsSchema.optional(),
   assets: z.record(z.string(), assetSchema),
   globalInstructions: z.string(),
   scrollSpeed: z.number().min(20).max(1000),
@@ -128,6 +150,16 @@ const projectDataSchema = z.object({
     coverAssetId: idSchema.optional(),
   }),
 });
+function contextAssetIds(
+  snapshot: z.infer<typeof resourceContextSchema> | undefined,
+) {
+  if (!snapshot) return [];
+  return [
+    ...snapshot.style.exampleAssetIds,
+    ...Object.values(snapshot.characters).flatMap(characterAssetIds),
+    ...snapshot.visualSolutions.flatMap((s) => s.referenceAssetIds),
+  ];
+}
 function validateAssetLinks(
   p: z.infer<typeof projectDataSchema>,
   ctx: z.RefinementCtx,
@@ -142,11 +174,34 @@ function validateAssetLinks(
   for (const [id, a] of Object.entries(p.assets))
     if (id !== a.id) report("Неверный ключ изображения");
   if (p.library.coverAssetId) refs.push(p.library.coverAssetId);
-  const visuals = [...p.pages, ...Object.values(p.references)];
+  const visuals = [
+    ...p.pages,
+    ...Object.values(p.references),
+    ...(p.cover ? [p.cover] : []),
+  ];
+  if (p.cover && p.pages.some((page) => page.id === p.cover!.id))
+    report("ID обложки совпадает с ID страницы истории");
+  refs.push(
+    ...(p.coverSettings?.participants.flatMap((slot) =>
+      slot.portraitAssetId ? [slot.portraitAssetId] : [],
+    ) ?? []),
+  );
   refs.push(
     ...visuals.flatMap((v) => v.versions.map((version) => version.assetId)),
   );
   refs.push(...visuals.flatMap((v) => v.prompts.flatMap((q) => q.assetIds)));
+  refs.push(
+    ...visuals.flatMap((v) =>
+      v.prompts.flatMap((q) => contextAssetIds(q.resourceContext)),
+    ),
+  );
+  refs.push(
+    ...visuals.flatMap((v) =>
+      (v.visualSolutions ?? []).flatMap(
+        (solution) => solution.referenceAssetIds,
+      ),
+    ),
+  );
   refs.push(
     ...visuals.flatMap((v) =>
       v.prompts.flatMap((q) => q.references?.map((r) => r.assetId) ?? []),

@@ -2,7 +2,7 @@ import { writeFile, rename, copyFile, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 export async function atomicWrite(
   file: string,
-  data: string,
+  data: string | Uint8Array,
   backup?: string,
 ): Promise<void> {
   const temp = `${file}.${randomUUID()}.tmp`;

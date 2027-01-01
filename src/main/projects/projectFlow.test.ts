@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, rmdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { importScript } from "../../features/pages/pageWorkflow";
@@ -27,6 +27,7 @@ vi.mock("electron", () => ({
   clipboard: {},
 }));
 import { registerProjectIpc } from "./projectIpc";
+import { projectFolderName } from "./projectFolder";
 import { registerLibraryIpc } from "./libraryIpc";
 import { registerScriptIpc } from "./scriptIpc";
 import { repository, setActiveRoot } from "./projectSession";
@@ -91,7 +92,9 @@ it("keeps independent projects and idea snapshots while detecting duplicate scen
   expect((await invoke("ideas:list"))[0].description).toBe(
     "Changed shared idea",
   );
-  const original = await repository.load(path.join(root, first.id));
+  const original = await repository.load(
+    path.join(root, projectFolderName(imported.story.title, first.id)),
+  );
   expect(original.idea!.description).toBe("A light in the snow");
   expect(original.style.description).not.toBe(next.style.description);
   expect(original.script).toEqual(next.script);
@@ -107,7 +110,7 @@ it("persists standalone pages through trash, restoration and archive", async () 
   p.pages.push({ id: "standalone", versions: [], prompts: [] });
   p.revision++;
   await invoke("project:save", p);
-  const folder = path.join(root, p.id);
+  const folder = path.join(root, projectFolderName(p.story.title, p.id));
   await invoke("library:status", folder, "archived");
   await invoke("library:status", folder, "trashed");
   await expect(invoke("library:open", folder)).rejects.toThrow();
@@ -121,10 +124,64 @@ it("persists standalone pages through trash, restoration and archive", async () 
   ).rejects.toThrow();
 });
 
+it("renames the folder and registry when the comic title changes", async () => {
+  const project = await invoke("project:create");
+  const previousFolder = path.join(
+    root,
+    projectFolderName(project.story.title, project.id),
+  );
+  project.story.title = "Two Suns: a / new story?";
+  project.revision++;
+  await invoke("project:save", project);
+  const folder = path.join(
+    root,
+    projectFolderName(project.story.title, project.id),
+  );
+  expect(path.basename(folder)).toBe(
+    `Two Suns a new story (${project.id.slice(0, 8)})`,
+  );
+  await expect(stat(previousFolder)).rejects.toThrow();
+  const cards = await invoke("library:list");
+  expect(cards.errors).toEqual([]);
+  expect(cards.projects.map((p: any) => p.root)).toEqual([folder]);
+  project.story.details = "Saved after the rename";
+  project.revision++;
+  await invoke("project:save", project);
+  expect((await repository.load(folder)).story.details).toBe(
+    project.story.details,
+  );
+});
+
+it("keeps the original folder when the new folder name is occupied", async () => {
+  const project = await invoke("project:create");
+  const folder = path.join(
+    root,
+    projectFolderName(project.story.title, project.id),
+  );
+  project.story.title = "Occupied";
+  const destination = path.join(
+    root,
+    projectFolderName(project.story.title, project.id),
+  );
+  await mkdir(destination);
+  project.revision++;
+  await expect(invoke("project:save", project)).rejects.toThrow(
+    "уже существует",
+  );
+  expect((await repository.load(folder)).story.title).toBe("Occupied");
+  await rmdir(destination);
+  await invoke("project:save", project);
+  expect((await invoke("library:list")).errors).toEqual([]);
+  expect((await repository.load(destination)).id).toBe(project.id);
+});
+
 it("empties only confirmed managed trash and keeps active comics", async () => {
   const trashed = await invoke("project:create"),
     kept = await invoke("project:create");
-  const folder = path.join(root, trashed.id);
+  const folder = path.join(
+    root,
+    projectFolderName(trashed.story.title, trashed.id),
+  );
   await invoke("library:status", folder, "trashed");
   expect((await invoke("library:empty-trash")).deleted).toBe(0);
   expect(await stat(folder)).toBeDefined();
@@ -138,7 +195,10 @@ it("empties only confirmed managed trash and keeps active comics", async () => {
 });
 it("rechecks trash status after the confirmation dialog", async () => {
   const project = await invoke("project:create"),
-    folder = path.join(root, project.id);
+    folder = path.join(
+      root,
+      projectFolderName(project.story.title, project.id),
+    );
   await invoke("library:status", folder, "trashed");
   fake.response = 1;
   fake.onConfirm = async () => {

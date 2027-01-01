@@ -1,6 +1,13 @@
 import type { LibraryItem, ResourceFile, ResourceKind } from "./resourceSchema";
 import type { Project, Style, Asset, Idea, ScriptDocument } from "./model";
 import type { StyleRevision } from "./styleEvolution";
+import type { ComicSeries } from "./publicationSchema";
+import type { SolutionRevision } from "./solutionHistory";
+import type {
+  ResourceTarget,
+  ResourceComparison,
+  ResourceUpdate,
+} from "./libraryResources";
 export type ProjectCard = {
   root: string;
   id: string;
@@ -13,6 +20,20 @@ export type ProjectCard = {
 export type ScriptOwner = Pick<ProjectCard, "root" | "id" | "title" | "status">;
 export type LibraryStyle = Style & { builtIn?: boolean };
 export interface DesktopBridge {
+  exportContext(mode: "full" | "update"): Promise<
+    | { status: "cancelled" }
+    | { status: "unchanged" }
+    | { status: "exported"; folder: string; mode: "full" | "update"; exportId: string; imageCount: number; openError?: string }
+  >;
+  compareProjectResource(target: ResourceTarget): Promise<ResourceComparison>;
+  updateProjectResource(update: ResourceUpdate): Promise<Project>;
+  listSeries(): Promise<ComicSeries[]>;
+  saveSeries(series: ComicSeries): Promise<ComicSeries>;
+  exportPublicationImages(): Promise<string | null>;
+  exportPageImage(pageId: string): Promise<boolean>;
+  listSolutionHistory(id: string): Promise<SolutionRevision[]>;
+  readSolutionVersion(id: string, versionId: string): Promise<ResourceFile>;
+  selectLibrarySolution(id: string, pageId: string): Promise<Project>;
   listResources(kind: ResourceKind): Promise<LibraryItem[]>;
   readResource(kind: ResourceKind, id: string): Promise<ResourceFile>;
   saveResource(

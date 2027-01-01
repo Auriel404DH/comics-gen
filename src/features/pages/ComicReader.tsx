@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { activeVersion, type Asset, type Project } from "../../shared/model";
+import {
+  activeVersion,
+  type Asset,
+  type Project,
+  type Visual,
+} from "../../shared/model";
+import { LetteringImage } from "./TextLayerOverlay";
 import { useAsset } from "../frames/useAsset";
 import {
   changeProject,
@@ -7,12 +13,25 @@ import {
   showError,
 } from "../projects/projectStore";
 import type { Run } from "../setup/Setup";
-import { includedPages } from "./pageWorkflow";
 import { scrollDuration } from "../../shared/videoPlan";
-function PageImage({ asset, loaded }: { asset: Asset; loaded: () => void }) {
+import { publicationVisuals } from "../../shared/publication";
+function PageImage({
+  asset,
+  loaded,
+  page,
+  label,
+}: {
+  asset: Asset;
+  loaded: () => void;
+  page: Visual;
+  label: string;
+}) {
   const src = useAsset(asset);
   return src ? (
-    <img src={src} alt="Страница комикса" onLoad={loaded} />
+    <div className="reader-page">
+      <img src={src} alt={label} onLoad={loaded} />
+      <LetteringImage page={activeVersion(page)!} asset={asset} />
+    </div>
   ) : (
     <div style={{ aspectRatio: "9 / 16" }}>Загрузка…</div>
   );
@@ -26,7 +45,7 @@ export function ComicReader({
   video: boolean;
   run: Run;
 }) {
-  const pages = includedPages(p);
+  const pages = publicationVisuals(p, video ? "video" : "reader");
   const assets = pages.map((v) => {
     const current = activeVersion(v);
     return current ? p.assets[current.assetId] : undefined;
@@ -84,6 +103,12 @@ export function ComicReader({
             <PageImage
               key={pages[i].id}
               asset={a!}
+              page={pages[i]}
+              label={
+                p.cover?.id === pages[i].id
+                  ? "Обложка выпуска"
+                  : "Страница комикса"
+              }
               loaded={() =>
                 setLoaded((previous) => {
                   if (previous.has(a!.id)) return previous;

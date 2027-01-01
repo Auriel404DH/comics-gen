@@ -1,11 +1,13 @@
+import { ResourceUse } from "./ResourceUse";
 import { useState } from "react";
 import {
   resourceFileSchema,
   copyResource,
   type ResourceFile,
 } from "../../shared/resourceSchema";
-import { flushProject, setProject, showError } from "../projects/projectStore";
+import { showError } from "../projects/projectStore";
 import { StyleEvolution } from "./StyleEvolution";
+import { SolutionHistory } from "./SolutionHistory";
 import { ReferenceNotes } from "./ReferenceNotes";
 import { CharacterVariants } from "./CharacterVariants";
 import { characterAssetIds } from "../../shared/characterVariants";
@@ -44,7 +46,6 @@ export function ResourceEditor({
   const [draft, setDraft] = useState(editorText(initial)),
     [images, setImages] = useState(initial.images),
     [dirty, setDirty] = useState(false),
-    [target, setTarget] = useState(""),
     [versionNote, setVersionNote] = useState(""),
     [variantId, setVariantId] = useState(initialVariantId);
   const markDirty = (value: boolean) => {
@@ -75,6 +76,10 @@ export function ResourceEditor({
       );
       if (file.definition.referenceNotes)
         delete file.definition.referenceNotes[id];
+    } else if (file.kind === "solution") {
+      file.definition.referenceAssetIds =
+        file.definition.referenceAssetIds.filter((assetId) => assetId !== id);
+      file.images = file.images.filter((image) => image.id !== id);
     } else {
       const variant = file.definition.styleVariants?.find(
         (item) => item.id === variantId,
@@ -122,10 +127,20 @@ export function ResourceEditor({
           Встроенная запись доступна для чтения. Для правок создай копию.
         </p>
       )}
+      {initial.kind === "solution" && (
+        <p className="muted">
+          Опишите принцип в description, применение в whenToUse, назначение в
+          artisticPurpose, темп в pacing, эмоции в emotionalEffect,
+          совместимость в compatibility, ограничения в limitations / avoid и
+          заимствуемый приём в take. Изображения служат референсами постановки,
+          а не задают стиль или сюжет.
+        </p>
+      )}
       <label>
         Определение JSON
         <textarea
           className="resource-json mono"
+          aria-label="Определение JSON"
           spellCheck={false}
           readOnly={builtIn}
           value={draft}
@@ -234,6 +249,25 @@ export function ResourceEditor({
           />
         </>
       )}
+      {initial.kind === "solution" && (
+        <>
+          <label>
+            Комментарий к новой версии
+            <input
+              value={versionNote}
+              maxLength={2000}
+              onChange={(event) => setVersionNote(event.target.value)}
+            />
+          </label>
+          <SolutionHistory
+            initial={initial}
+            saved={saved}
+            dirty={dirty}
+            replaceDraft={replaceDraft}
+            run={run}
+          />
+        </>
+      )}
       <h3>Референсы</h3>
       {current?.kind === "character" && (
         <CharacterVariants
@@ -298,60 +332,13 @@ export function ResourceEditor({
         </button>
       )}
       {project && saved && (
-        <div className="resource-use">
-          {initial.kind === "character" && (
-            <p className="muted">
-              Для комикса автоматически выбирается вариант под стиль «
-              {project.style.name}». Если его нет — используются общие
-              характеристики.
-            </p>
-          )}
-          <h3>Использовать в «{project.story.title}»</h3>
-          {initial.kind === "character" && (
-            <label>
-              Персонаж проекта
-              <select
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
-              >
-                <option value="">Добавить нового</option>
-                {project.story.characters.map((character) => (
-                  <option key={character.id} value={character.id}>
-                    {character.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <button
-            className="primary"
-            disabled={dirty}
-            onClick={() =>
-              void run(async () => {
-                await flushProject();
-                const p =
-                  initial.kind === "style"
-                    ? await window.comics.selectLibraryStyle(
-                        initial.definition.id,
-                      )
-                    : await window.comics.selectLibraryCharacter(
-                        initial.definition.id,
-                        target || undefined,
-                      );
-                setProject(p);
-                onUse();
-              })
-            }
-          >
-            {initial.kind === "style"
-              ? "Выбрать стиль для комикса"
-              : "Добавить персонажа в комикс"}
-          </button>
-          <p className="muted">
-            В комиксе сохраняется отдельная копия. Изменения библиотеки не
-            меняют готовые страницы.
-          </p>
-        </div>
+        <ResourceUse
+          initial={initial}
+          project={project}
+          dirty={dirty}
+          run={run}
+          onUse={onUse}
+        />
       )}
     </section>
   );

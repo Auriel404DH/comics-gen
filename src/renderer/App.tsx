@@ -1,3 +1,5 @@
+import { ContextExportControls } from "../features/context/ContextExportControls";
+import { ContextBrief } from "../features/context/ContextBrief";
 import { ResourceLibrary } from "../features/library/ResourceLibrary";
 import type { ResourceKind } from "../shared/resourceSchema";
 import { useEffect, useState } from "react";
@@ -16,14 +18,25 @@ import { VisualWorkspace } from "../features/pages/VisualWorkspace";
 import { ScriptStep, StyleStep } from "../features/setup/Setup";
 import { includedPages } from "../features/pages/pageWorkflow";
 import { ComicReader } from "../features/pages/ComicReader";
+import { SeriesSettings } from "../features/projects/SeriesSettings";
+import { CoverWorkspace } from "../features/pages/CoverWorkspace";
+import { ProjectResources } from "../features/library/ProjectResources";
 type View =
-  "info" | "script" | "characters" | "locations" | "pages" | "reader" | "video";
+  | "info"
+  | "script"
+  | "characters"
+  | "locations"
+  | "pages"
+  | "reader"
+  | "video"
+  | "cover";
 const navigation: [View, string][] = [
   ["info", "Комикс"],
   ["script", "Сценарий"],
   ["characters", "Персонажи"],
   ["locations", "Локации"],
   ["pages", "Страницы"],
+  ["cover", "Обложка"],
   ["reader", "Читать"],
   ["video", "Экспорт"],
 ];
@@ -31,6 +44,18 @@ function ProjectInfo({ p, run }: { p: Project; run: Run }) {
   return (
     <main className="setup-form project-info">
       <h1>О комиксе</h1>
+      <SeriesSettings project={p} run={run} />
+      <ProjectResources project={p} run={run} />
+      <button
+        onClick={() =>
+          void run(async () => {
+            await flushProject();
+            await window.comics.exportPublicationImages();
+          })
+        }
+      >
+        Экспортировать PNG выпуска
+      </button>
       <label>
         Название · English
         <input
@@ -47,6 +72,7 @@ function ProjectInfo({ p, run }: { p: Project; run: Run }) {
         <summary>Выбрать или настроить стиль</summary>
         <StyleStep run={run} keepWorkspace />
       </details>
+      <ContextBrief project={p} />
       <h2>Идея</h2>
       <p>{p.idea?.description ?? p.story.idea}</p>
       <h2>Стиль · {p.style.name}</h2>
@@ -141,6 +167,7 @@ function ScriptView({ p, run }: { p: Project; run: Run }) {
 function Workspace({ p, view, run }: { p: Project; view: View; run: Run }) {
   if (view === "info") return <ProjectInfo p={p} run={run} />;
   if (view === "script") return <ScriptView p={p} run={run} />;
+  if (view === "cover") return <CoverWorkspace p={p} run={run} />;
   if (view === "reader" || view === "video")
     return <ComicReader key={view} p={p} video={view === "video"} run={run} />;
   return <VisualWorkspace key={p.id + view} p={p} kind={view} run={run} />;
@@ -233,6 +260,10 @@ export function App() {
         <button disabled={busy} onClick={() => setLibrary("character")}>
           Библиотека персонажей
         </button>
+        <button disabled={busy} onClick={() => setLibrary("solution")}>
+          Библиотека визуальных решений
+        </button>
+        <ContextExportControls busy={busy} run={run} />
         <span className="brand">Comic Studio</span>
         <strong>{p.story.title}</strong>
         <span className="save-state" role="status">

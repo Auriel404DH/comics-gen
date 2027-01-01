@@ -1,7 +1,8 @@
-import { app, ipcMain, shell } from "electron";
+import { ipcMain, shell } from "electron";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { ideasFile } from "../dataPaths";
 import { ideaSchema } from "../../shared/scriptSchema";
 import { knownRoots, rememberProject } from "./projectRegistry";
 import { listProjectCards } from "./projectCards";
@@ -50,7 +51,7 @@ export function registerLibraryIpc() {
     );
     if (error) throw Error(error);
   });
-  const file = path.join(app.getPath("userData"), "ideas.json");
+  const file = ideasFile();
   const readIdeas = async () => {
     try {
       return z

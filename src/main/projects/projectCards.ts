@@ -3,10 +3,12 @@ import path from "node:path";
 import type { Project } from "../../shared/model";
 import type { ProjectCard } from "../../shared/bridge";
 import { scanProjects } from "./scanProjects";
+import { activeVersion } from "../../shared/model";
 
 function coverAsset(project: Project) {
   const id =
     project.library?.coverAssetId ??
+    (project.cover && activeVersion(project.cover)?.assetId) ??
     project.pages
       .filter((page) => !page.excluded)
       .map((page) => {

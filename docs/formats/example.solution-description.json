@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "kind": "solution",
+  "definition": {
+    "id": "silence-with-insets",
+    "name": "Silence with small reaction panels",
+    "description": "One quiet dominant image contains a sequence of small reactions.",
+    "type": "rhythm",
+    "artisticPurpose": "Make hesitation visible without adding dialogue.",
+    "whenToUse": "A silent decision or delayed response.",
+    "pacing": "Slow the dominant beat while preserving a short sequence.",
+    "emotionalEffect": "Anticipation and uncertainty.",
+    "compatibility": "Negative space and overlapping panels with clear reading order.",
+    "limitations": "Keep the dominant action and important gestures readable.",
+    "take": "The contrast between sustained silence and small changes in expression.",
+    "ignore": "Source characters, story, dialogue and drawing style.",
+    "avoid": "Fast action requiring an unbroken spatial progression.",
+    "referenceAssetIds": ["reference-one"]
+  },
+  "references": [{ "id": "reference-one", "filename": "reference.png" }]
+}

@@ -488,3 +488,142 @@ it("stores styled character references, exports and updates one variant, and pre
       .styleVariants,
   ).toHaveLength(2);
 });
+
+it("stores, exports and imports visual solutions with images and conflict-safe copies", async () => {
+  const file = newResource("solution", "tall-figure");
+  if (file.kind !== "solution") throw Error();
+  file.definition.name = "Tall figure with insets";
+  file.definition.take =
+    "A tall silhouette anchors small adjacent reaction panels";
+  file.definition.ignore =
+    "Do not copy the source cast, text, plot or painting style";
+  file.definition.tags = ["scale", "insets"];
+  const saved = await invoke("resources:save", await withImage(file));
+  expect(saved.kind).toBe("solution");
+  expect(saved.definition.version.number).toBe(1);
+  expect(saved.images).toHaveLength(1);
+  expect(await invoke("resources:list", "solution")).toMatchObject([
+    { id: "tall-figure", name: file.definition.name },
+  ]);
+  fake.save = path.join(root, "solution.solution.json");
+  expect(await invoke("resources:export", "solution", "tall-figure")).toBe(
+    true,
+  );
+  const exported = JSON.parse(await readFile(fake.save, "utf8"));
+  expect(exported).toEqual(saved);
+  fake.open = [fake.save];
+  const copy = await invoke("resources:import", "solution");
+  expect(copy.definition.id).not.toBe(saved.definition.id);
+  expect(copy.definition.take).toBe(saved.definition.take);
+  expect(copy.images).toHaveLength(1);
+  expect(await invoke("resources:list", "solution")).toHaveLength(2);
+});
+
+it("applies independent solution snapshots to a page and preserves prompt history after library changes and deletion", async () => {
+  const file = newResource("solution", "diagonal");
+  if (file.kind !== "solution") throw Error();
+  file.definition.take = "Use a diagonal transition to reveal the reaction";
+  file.definition.ignore = "Ignore source dialogue and cast";
+  const saved = await invoke("resources:save", await withImage(file));
+  let p = await repository.load(project);
+  const page = appendPage(p);
+  page.brief = "One character notices the glass.";
+  p.revision++;
+  await repository.save(project, p);
+  const style = structuredClone(p.style);
+  p = await invoke("solutions:select", saved.definition.id, page.id);
+  const snapshot = p.pages[0].visualSolutions![0];
+  expect(snapshot.take).toBe(file.definition.take);
+  expect(snapshot.version!.number).toBe(1);
+  expect(snapshot.referenceAssetIds[0]).not.toBe(
+    saved.definition.referenceAssetIds[0],
+  );
+  const imageId = snapshot.referenceAssetIds[0];
+  expect(
+    (await readFile(path.join(project, p.assets[imageId].path))).length,
+  ).toBeGreaterThan(0);
+  const prompt = preparePrompt(p, p.pages[0], false, "generate");
+  expect(prompt.text).toContain(file.definition.take);
+  expect(prompt.text).toContain(file.definition.ignore);
+  expect(prompt.text).toContain("not a drawing style");
+  expect(prompt.assetIds).toContain(imageId);
+  expect(p.style).toEqual(style);
+  const originalPrompt = prompt.text;
+  p.revision++;
+  await repository.save(project, p);
+  saved.definition.take = "Changed library direction";
+  const updated = await invoke("resources:save", saved, saved.definition.id);
+  expect(updated.definition.version.number).toBe(2);
+  fake.response = 1;
+  await invoke("resources:delete", "solution", saved.definition.id);
+  p = await repository.load(project);
+  expect(p.pages[0].visualSolutions![0]).toEqual(snapshot);
+  expect(p.pages[0].prompts[0].text).toBe(originalPrompt);
+  expect(
+    (await readFile(path.join(project, p.assets[imageId].path))).length,
+  ).toBeGreaterThan(0);
+  expect(await invoke("resources:list", "solution")).toEqual([]);
+});
+
+it("rejects incomplete visual solution imports without creating a catalog entry", async () => {
+  const file = newResource("solution", "bad-solution");
+  if (file.kind !== "solution") throw Error();
+  file.definition.referenceAssetIds = ["missing"];
+  await expect(invoke("resources:save", file)).rejects.toThrow();
+  expect(await invoke("resources:list", "solution")).toEqual([]);
+  expect(() =>
+    invoke("solutions:select", "bad-solution", "../outside"),
+  ).toThrow();
+});
+
+it("keeps solution history with old images, restores as a new revision and rejects stale writes", async () => {
+  const file = newResource("solution", "history-card");
+  const first = await invoke(
+    "resources:save",
+    await withImage(file),
+    undefined,
+    "Original reference",
+  );
+  const changed = structuredClone(first);
+  changed.definition.take = "A different rhythm";
+  changed.definition.referenceAssetIds = [];
+  changed.images = [];
+  const second = await invoke(
+    "resources:save",
+    changed,
+    first.definition.id,
+    "Remove the image",
+  );
+  const history = await invoke("solutions:history", first.definition.id);
+  expect(history.map((item: any) => item.number)).toEqual([1, 2]);
+  expect(history[0].note).toBe("Original reference");
+  const historical = await invoke(
+    "solutions:read-version",
+    first.definition.id,
+    history[0].id,
+  );
+  expect(historical).toEqual(first);
+  expect(historical.images).toHaveLength(1);
+  await expect(
+    invoke("resources:save", first, first.definition.id),
+  ).rejects.toThrow("уже обновлена");
+  historical.definition.version = second.definition.version;
+  const restored = await invoke(
+    "resources:save",
+    historical,
+    first.definition.id,
+    "Restore original",
+  );
+  expect(restored.definition.version.number).toBe(3);
+  expect(restored.images).toHaveLength(1);
+  expect(
+    (await invoke("solutions:read-version", first.definition.id, history[1].id))
+      .definition.take,
+  ).toBe("A different rhythm");
+  await expect(
+    invoke("solutions:read-version", first.definition.id, "unknown"),
+  ).rejects.toThrow("не найдена");
+  expect(
+    (await invoke("resources:list", "solution"))[0].solution.version.number,
+  ).toBe(3);
+});

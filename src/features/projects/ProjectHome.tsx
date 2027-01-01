@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ResourceKind } from "../../shared/resourceSchema";
 import type { ProjectCard } from "../../shared/bridge";
 import { showError } from "./projectStore";
 const labels = {
@@ -18,7 +19,7 @@ export function ProjectHome({
 }: {
   busy: boolean;
   error: string;
-  onLibrary: (kind: "style" | "character") => void;
+  onLibrary: (kind: ResourceKind) => void;
   onCreate: () => void;
   onOpen: () => void;
   onContinue: (root: string) => void;
@@ -59,6 +60,9 @@ export function ProjectHome({
           </button>
           <button disabled={busy} onClick={() => onLibrary("character")}>
             Библиотека персонажей
+          </button>
+          <button disabled={busy} onClick={() => onLibrary("solution")}>
+            Библиотека визуальных решений
           </button>
           <button disabled={busy} onClick={onOpen}>
             Открыть папку проекта

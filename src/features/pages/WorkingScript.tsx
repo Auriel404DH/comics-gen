@@ -6,24 +6,35 @@ import { updateWorkingScript } from "./pageWorkflow";
 export function PageFinalState({
   visual,
   onChange,
+  compact = false,
 }: {
   visual: Visual;
   onChange: (value: string) => void;
+  compact?: boolean;
 }) {
   const current = activeVersion(visual);
   if (!current) return null;
   return (
     <label>
-      Фактическое состояние в конце страницы — English
+      {compact
+        ? "Чем заканчивается страница"
+        : "Фактическое состояние в конце страницы — English"}
       <textarea
+        aria-label="Фактическое состояние в конце страницы — English"
         value={current.finalState ?? ""}
-        placeholder="Who is where, gaze, held objects, unfinished action, emotion…"
+        placeholder={
+          compact
+            ? "Кто где стоит, что держит, какое действие ещё не завершено"
+            : "Who is where, gaze, held objects, unfinished action, emotion…"
+        }
         onChange={(e) => onChange(e.target.value)}
       />
-      <small>
-        Описывайте выбранную версию изображения. Продолжение получит это
-        состояние и предыдущую утверждённую страницу.
-      </small>
+      {!compact && (
+        <small>
+          Описывайте выбранную версию изображения. Продолжение получит это
+          состояние и предыдущую утверждённую страницу.
+        </small>
+      )}
     </label>
   );
 }

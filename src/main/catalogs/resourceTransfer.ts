@@ -23,10 +23,33 @@ import {
   styleAssetRoot,
 } from "../styles/styleRepository";
 
+import {
+  solutionRoot,
+  getSolutionEntry,
+  listSolutionEntries,
+  saveSolutionDefinition,
+} from "./solutionRepository";
+
+function resourceFolder(kind: ResourceFile["kind"]) {
+  return kind === "style"
+    ? styleAssetRoot()
+    : kind === "solution"
+      ? solutionRoot()
+      : characterRoot();
+}
+async function resourceEntries(kind: ResourceFile["kind"]) {
+  return kind === "style"
+    ? listStyleEntries(true)
+    : kind === "solution"
+      ? listSolutionEntries()
+      : listCharacterEntries();
+}
 const resourceAssetIds = (file: ResourceFile) =>
   file.kind === "style"
     ? file.definition.exampleAssetIds
-    : characterAssetIds(file.definition);
+    : file.kind === "solution"
+      ? file.definition.referenceAssetIds
+      : characterAssetIds(file.definition);
 function normalizeReference(bytes: Buffer) {
   return sharp(bytes, { limitInputPixels: 40_000_000 })
     .autoOrient()
@@ -48,21 +71,30 @@ export async function readResource(
   id: string,
   versionId?: string,
 ): Promise<ResourceFile> {
-  let entry =
-    kind === "style" ? await getStyleEntry(id) : await getCharacterEntry(id);
-  if (versionId && "style" in entry) {
-    const snapshot = styleHistory(entry).find(
-      (item) => item.style.version?.id === versionId,
-    );
-    if (!snapshot) throw Error("Версия стиля не найдена");
-    entry = snapshot;
-  }
-  const definition = "style" in entry ? entry.style : entry.character;
-  const folder = kind === "style" ? styleAssetRoot() : characterRoot();
+  const entry =
+    kind === "style"
+      ? await getStyleEntry(id, versionId)
+      : kind === "solution"
+        ? await getSolutionEntry(id, versionId)
+        : await getCharacterEntry(id);
+  const definition =
+    "style" in entry
+      ? entry.style
+      : "solution" in entry
+        ? entry.solution
+        : entry.character;
+  const folder =
+    kind === "style"
+      ? styleAssetRoot()
+      : kind === "solution"
+        ? solutionRoot()
+        : characterRoot();
   const ids =
-    "exampleAssetIds" in definition
-      ? definition.exampleAssetIds
-      : characterAssetIds(definition);
+    "style" in entry
+      ? entry.style.exampleAssetIds
+      : "solution" in entry
+        ? entry.solution.referenceAssetIds
+        : characterAssetIds(entry.character);
   const images = [];
   for (const imageId of ids) {
     const asset = entry.assets[imageId];
@@ -131,6 +163,9 @@ async function persistDefinition(
     }
     for (const asset of Object.values(assets)) stageStyleAsset(asset);
     await saveStyleDefinition(file.definition, note);
+  } else if (file.kind === "solution") {
+    file.definition.referenceAssetIds = remapped;
+    await saveSolutionDefinition(file.definition, assets, note);
   } else {
     const replacements = new Map(ids.map((id, i) => [id, remapped[i]]));
     file.definition.referenceAssetIds = file.definition.referenceAssetIds.map(
@@ -155,15 +190,15 @@ export async function saveResource(
     throw Error(
       "В JSON отсутствует изображение для указанного референса. Добавь его или убери ID.",
     );
-  const folder = file.kind === "style" ? styleAssetRoot() : characterRoot();
-  const entries =
-    file.kind === "style"
-      ? await listStyleEntries(true)
-      : await listCharacterEntries();
+  const folder = resourceFolder(file.kind);
+  const entries = await resourceEntries(file.kind);
   const existing = entries.find(
     (entry) =>
-      ("style" in entry ? entry.style.id : entry.character.id) ===
-      file.definition.id,
+      ("style" in entry
+        ? entry.style.id
+        : "solution" in entry
+          ? entry.solution.id
+          : entry.character.id) === file.definition.id,
   );
   // Decode every input before writing anything, so malformed imports leave no files behind.
   const prepared: Awaited<ReturnType<typeof prepareReference>>[] = [];
@@ -202,9 +237,7 @@ export async function saveResource(
   } catch (error) {
     // A definition write can succeed before a later metadata write fails.
     // Never remove files that the catalog has already committed.
-    const committed = await (
-      file.kind === "style" ? listStyleEntries(true) : listCharacterEntries()
-    )
+    const committed = await resourceEntries(file.kind)
       .then(
         (entries) =>
           new Set(

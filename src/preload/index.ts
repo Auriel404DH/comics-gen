@@ -1,6 +1,21 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { DesktopBridge } from "../shared/bridge";
 const bridge: DesktopBridge = {
+  exportContext: (mode) => ipcRenderer.invoke("context:export", mode),
+  compareProjectResource: (target) =>
+    ipcRenderer.invoke("project-resources:compare", target),
+  updateProjectResource: (update) =>
+    ipcRenderer.invoke("project-resources:update", update),
+  listSeries: () => ipcRenderer.invoke("series:list"),
+  saveSeries: (series) => ipcRenderer.invoke("series:save", series),
+  exportPublicationImages: () =>
+    ipcRenderer.invoke("publication:export-images"),
+  exportPageImage: (pageId) => ipcRenderer.invoke("page:export-image", pageId),
+  listSolutionHistory: (id) => ipcRenderer.invoke("solutions:history", id),
+  readSolutionVersion: (id, versionId) =>
+    ipcRenderer.invoke("solutions:read-version", id, versionId),
+  selectLibrarySolution: (id, pageId) =>
+    ipcRenderer.invoke("solutions:select", id, pageId),
   listResources: (kind) => ipcRenderer.invoke("resources:list", kind),
   readResource: (kind, id) => ipcRenderer.invoke("resources:read", kind, id),
   saveResource: (file, originalId, note) =>

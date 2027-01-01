@@ -9,6 +9,27 @@ import { uid, type Project } from "../../shared/model";
 import { showError } from "../projects/projectStore";
 import type { Run } from "../setup/Setup";
 import { ResourceEditor } from "./ResourceEditor";
+import { SolutionSearch } from "./SolutionSearch";
+import {
+  filterSolutions,
+  type SolutionFilter,
+} from "../../shared/solutionSelection";
+
+const libraryNames = {
+  style: "Библиотека стилей",
+  character: "Библиотека персонажей",
+  solution: "Библиотека визуальных решений",
+};
+const kindNames = {
+  style: "Стили",
+  character: "Персонажи",
+  solution: "Визуальные решения",
+};
+const createNames = {
+  style: "стиль",
+  character: "персонажа",
+  solution: "визуальное решение",
+};
 
 export function ResourceLibrary({
   kind,
@@ -27,6 +48,11 @@ export function ResourceLibrary({
   onBack: () => void;
   onSwitch: (kind: ResourceKind) => void;
 }) {
+  const [filter, setFilter] = useState<SolutionFilter>({
+    query: "",
+    type: "",
+    status: "",
+  });
   const [items, setItems] = useState<LibraryItem[]>([]),
     [selected, setSelected] = useState<ResourceFile>(),
     [builtIn, setBuiltIn] = useState(false),
@@ -71,9 +97,7 @@ export function ResourceLibrary({
       <header className="home-header">
         <div>
           <span className="eyebrow">COMIC STUDIO</span>
-          <h1>
-            {kind === "style" ? "Библиотека стилей" : "Библиотека персонажей"}
-          </h1>
+          <h1>{libraryNames[kind]}</h1>
           <p className="muted">
             Одна запись — один JSON. Создавай здесь или импортируй
             подготовленный файл.
@@ -83,12 +107,17 @@ export function ResourceLibrary({
           <button disabled={busy || dirty} onClick={onBack}>
             {project ? "Вернуться к комиксу" : "Мои комиксы"}
           </button>
-          <button
-            disabled={busy || dirty}
-            onClick={() => onSwitch(kind === "style" ? "character" : "style")}
-          >
-            {kind === "style" ? "Персонажи" : "Стили"}
-          </button>
+          {(["style", "character", "solution"] as const)
+            .filter((value) => value !== kind)
+            .map((value) => (
+              <button
+                key={value}
+                disabled={busy || dirty}
+                onClick={() => onSwitch(value)}
+              >
+                {kindNames[value]}
+              </button>
+            ))}
         </div>
       </header>
       {error && (
@@ -102,7 +131,7 @@ export function ResourceLibrary({
             disabled={dirty}
             onClick={() => select(newResource(kind, uid()))}
           >
-            Создать {kind === "style" ? "стиль" : "персонажа"}
+            Создать {createNames[kind]}
           </button>
           <button disabled={dirty} onClick={importFile}>
             Импортировать JSON
@@ -115,28 +144,39 @@ export function ResourceLibrary({
         )}
         <div className="resource-layout">
           <aside className="resource-list" aria-label="Записи библиотеки">
+            {kind === "solution" && (
+              <SolutionSearch value={filter} onChange={setFilter} />
+            )}
+            {kind === "solution" && (
+              <p role="status">
+                Найдено: {filterSolutions(items, filter).length} из{" "}
+                {items.length}
+              </p>
+            )}
             {!items.length && <p className="muted">Библиотека пока пуста.</p>}
-            {items.map((item) => (
-              <button
-                key={item.id}
-                disabled={dirty}
-                aria-pressed={selected?.definition.id === item.id && saved}
-                onClick={() =>
-                  void run(async () =>
-                    select(
-                      await window.comics.readResource(kind, item.id),
-                      !!item.builtIn,
-                      true,
-                    ),
-                  )
-                }
-              >
-                <strong>{item.name}</strong>
-                <small>
-                  {item.builtIn ? "Встроенный" : "Пользовательский"}
-                </small>
-              </button>
-            ))}
+            {(kind === "solution" ? filterSolutions(items, filter) : items).map(
+              (item) => (
+                <button
+                  key={item.id}
+                  disabled={dirty}
+                  aria-pressed={selected?.definition.id === item.id && saved}
+                  onClick={() =>
+                    void run(async () =>
+                      select(
+                        await window.comics.readResource(kind, item.id),
+                        !!item.builtIn,
+                        true,
+                      ),
+                    )
+                  }
+                >
+                  <strong>{item.name}</strong>
+                  <small>
+                    {item.builtIn ? "Встроенный" : "Пользовательский"}
+                  </small>
+                </button>
+              ),
+            )}
           </aside>
           {selected ? (
             <ResourceEditor

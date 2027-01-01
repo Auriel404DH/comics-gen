@@ -2,8 +2,37 @@ import { expect, it } from "vitest";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
-import { defaultStyle } from "../../shared/model";
+import { defaultStyle, createProject } from "../../shared/model";
 import { ProjectRepository } from "./projectRepository";
+it("preserves original chat state once while migrating creative agreements", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "comic-context-migrate-"));
+  try {
+    const raw = {
+      ...createProject(),
+      chat: {
+        brief: { agreements: "Keep the glass" },
+        packets: [{ old: "data" }],
+      },
+    };
+    const bytes = JSON.stringify(raw);
+    await writeFile(path.join(root, "manifest.json"), bytes);
+    const repository = new ProjectRepository();
+    const project = await repository.load(root);
+    expect(project.contextBrief?.agreements).toBe("Keep the glass");
+    expect(project).not.toHaveProperty("chat");
+    await repository.save(root, project);
+    expect(
+      await readFile(path.join(root, "manifest.pre-context.json"), "utf8"),
+    ).toBe(bytes);
+    project.revision++;
+    await repository.save(root, project);
+    expect(
+      await readFile(path.join(root, "manifest.pre-context.json"), "utf8"),
+    ).toBe(bytes);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
 it("opens v1 without writing and preserves the exact original on the first v2 save", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "comic-migrate-"));
   try {

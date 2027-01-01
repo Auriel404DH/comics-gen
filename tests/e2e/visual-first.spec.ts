@@ -10,9 +10,8 @@ test("assembles standalone pages, edits, restores pages and comics through trash
   let app: Awaited<ReturnType<typeof electron.launch>> | undefined;
   try {
     app = await electron.launch({
-      executablePath: path.resolve(
-        "out/Comic Studio-win32-x64/Comic Studio.exe",
-      ),
+      executablePath: path.resolve("node_modules/electron/dist/electron.exe"),
+      args: [path.resolve(".")],
       env: { ...process.env, COMIC_TEST_ROOT: root },
     });
     const page = await app.firstWindow();
@@ -49,9 +48,15 @@ test("assembles standalone pages, edits, restores pages and comics through trash
     await page
       .getByRole("button", { name: "Утвердить версию", exact: true })
       .click();
+    if (
+      !(await page
+        .getByRole("button", { name: "Исключить из выпуска", exact: true })
+        .isVisible())
+    )
+      await page.getByText("Порядок страницы", { exact: true }).click();
     await page.getByRole("button", { name: "Ниже", exact: true }).click();
     await page
-      .getByLabel("Пожелания к перегенерации или исправлению · English")
+      .getByLabel("Пожелание к перегенерации или исправление · English")
       .fill("Change the lettering only");
     await page
       .getByRole("button", { name: "Подготовить исправление", exact: true })
@@ -59,6 +64,13 @@ test("assembles standalone pages, edits, restores pages and comics through trash
     await expect(page.getByLabel("Подготовленный промпт")).toHaveValue(
       /Apply the requested change wherever needed/,
     );
+    await page.getByRole("tab", { name: "Страница", exact: true }).click();
+    if (
+      !(await page
+        .getByRole("button", { name: "Исключить из выпуска", exact: true })
+        .isVisible())
+    )
+      await page.getByText("Порядок страницы", { exact: true }).click();
     await page.getByRole("button", { name: "Исключить из выпуска" }).click();
     await page.getByText("Исключённые страницы", { exact: true }).click();
     await page
@@ -79,6 +91,9 @@ test("assembles standalone pages, edits, restores pages and comics through trash
     await page
       .getByRole("button", { name: "Мои комиксы", exact: true })
       .click();
+    await expect(
+      page.getByRole("heading", { name: "Мои комиксы", exact: true }),
+    ).toBeVisible();
     const folders = (await readdir(root, { withFileTypes: true })).filter(
       (d) => d.isDirectory() && !d.name.startsWith("."),
     );

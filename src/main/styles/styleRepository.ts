@@ -22,6 +22,7 @@ import {
 import {
   styleEntrySchema as entrySchema,
   nextStyleEntry,
+  styleHistory,
   type StyleEntry,
 } from "./styleHistory";
 import { loadBuiltInStyles, installBuiltInReferences } from "./builtInStyles";
@@ -30,8 +31,10 @@ import {
   requireRoot,
   activeRoot,
 } from "../projects/projectSession";
+import { libraryRoot, bundledStylesRoot } from "../dataPaths";
+
 const stagedExamples = new Map<string, Asset>();
-const root = () => path.join(app.getPath("userData"), "styles");
+const root = () => path.join(libraryRoot(), "styles");
 async function load(includeHidden = false): Promise<StyleEntry[]> {
   const folder = path.join(root(), "entries");
   const migrated = await readJson(
@@ -78,9 +81,11 @@ async function load(includeHidden = false): Promise<StyleEntry[]> {
     entrySchema,
     (entry) => entry.style.id,
   );
-  const directory = app.isPackaged
-    ? path.join(process.resourcesPath, "resources", "styles")
-    : path.join(app.getAppPath(), "resources", "styles");
+  const directory = bundledStylesRoot(
+    app.isPackaged
+      ? path.join(process.resourcesPath, "resources", "styles")
+      : path.join(app.getAppPath(), "resources", "styles"),
+  );
   const builtIns = await loadBuiltInStyles(directory);
   const ids = new Set(saved.map((entry) => entry.style.id));
   const entries = [
@@ -106,9 +111,19 @@ async function load(includeHidden = false): Promise<StyleEntry[]> {
 }
 export const styleAssetRoot = root;
 export const listStyleEntries = (includeHidden = false) => load(includeHidden);
-export async function getStyleEntry(id: string) {
+export async function getStyleEntry(
+  id: string,
+  versionId?: string,
+): Promise<StyleEntry> {
   const entry = (await load()).find((entry) => entry.style.id === id);
   if (!entry) throw Error("Стиль не найден");
+  if (versionId) {
+    const snapshot = styleHistory(entry).find(
+      (item) => item.style.version?.id === versionId,
+    );
+    if (!snapshot) throw Error("Версия стиля не найдена");
+    return snapshot;
+  }
   return entry;
 }
 export function stageStyleAsset(asset: Asset) {

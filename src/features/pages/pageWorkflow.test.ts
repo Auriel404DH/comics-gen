@@ -274,7 +274,7 @@ it("continues from the selected approved image and its version-specific final st
   addImage(p, p.pages[0], asset("replacement"), true);
   expect(activeVersion(p.pages[0])!.finalState).toBe("");
   expect(preparePrompt(p, p.pages[1], false, "generate").assetIds).toContain(
-    "replacement",
+    "previous-page",
   );
   selectVersion(p.pages[0], first.id);
   expect(preparePrompt(p, p.pages[1], false, "generate").assetIds).toContain(

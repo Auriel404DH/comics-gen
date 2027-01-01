@@ -10,6 +10,8 @@ import { registerScriptIpc } from "./projects/scriptIpc";
 import { registerLibraryIpc } from "./projects/libraryIpc";
 import { registerProjectIpc } from "./projects/projectIpc";
 import { isAllowedDevReload } from "./navigationPolicy";
+import { registerSeriesIpc } from "./projects/seriesIpc";
+import { registerContextExportIpc } from "./export/contextExportIpc";
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string;
 if (process.env.COMIC_TEST_ROOT && !app.isPackaged) {
@@ -97,6 +99,8 @@ if (ownsInstance && !squirrelStartup)
     registerResourceIpc();
     registerAssetIpc();
     registerExportIpc();
+    registerSeriesIpc();
+    registerContextExportIpc();
     createWindow();
   });
 app.on("window-all-closed", () => app.quit());

@@ -15,8 +15,10 @@ const fake = vi.hoisted(() => ({
   open: vi.fn(),
   copy: vi.fn(),
   reveal: vi.fn(),
+  profile: "",
 }));
 vi.mock("electron", () => ({
+  app: { getPath: () => fake.profile },
   ipcMain: {
     handle: (name: string, handler: (...args: any[]) => any) =>
       fake.handlers.set(name, handler),
@@ -35,6 +37,7 @@ const bundle = (ids: string[]) =>
 
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), "comic-prompt-bundle-"));
+  fake.profile = root;
   const projectRoot = path.join(root, "project");
   setActiveRoot(projectRoot);
   const project = createProject();
